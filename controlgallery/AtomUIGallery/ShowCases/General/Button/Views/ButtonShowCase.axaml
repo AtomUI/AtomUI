@@ -5,43 +5,263 @@
              xmlns:antdicons="https://atomui.net/icons/antdesign"
              xmlns:gallery="https://atomui.net/gallery-kit/desktop"
              xmlns:product="https://atomui.net/gallery"
+             xmlns:tokens="clr-namespace:AtomUI.Desktop.Controls.DesignTokens;assembly=AtomUI.Desktop.Controls"
+             xmlns:nav="using:AtomUI.GalleryKit.Desktop.Navigation"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:viewModels="clr-namespace:AtomUIGallery.ShowCases.Button"
              x:DataType="viewModels:ButtonViewModel">
     <UserControl.Resources>
         <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://AtomUIGallery/Workspace/Views/ExampleThemes.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <ControlTheme x:Key="ButtonPageHeading" TargetType="gallery:GalleryShowCaseHeader">
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <StackPanel Margin="28,14,28,10" Spacing="8" Container.Name="Head" Container.Sizing="Width">
+                            <StackPanel.Styles>
+                                <ContainerQuery Name="Head" Query="max-width: 504">
+                                    <Style Selector="TextBlock#PackageName">
+                                        <Setter Property="IsVisible" Value="False" />
+                                    </Style>
+                                </ContainerQuery>
+                                <Style Selector="TextBlock#LocalizedName[Text=Button]">
+                                    <Setter Property="IsVisible" Value="False" />
+                                </Style>
+                            </StackPanel.Styles>
+                            <Grid ColumnDefinitions="*,Auto,Auto">
+                                <StackPanel Orientation="Horizontal" Spacing="4" Margin="-7,0,0,0">
+                                    <atom:Button ButtonType="Text" Classes="example-tool" Click="HandleCatalogClick"
+                                                 Content="{product:CaseNavigationLangResource Components}" />
+                                    <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource GuideMuted}" Text="›" />
+                                    <atom:Button ButtonType="Text" Classes="example-tool" Click="HandleCategoryClick"
+                                                 Content="{TemplateBinding Category}" />
+                                </StackPanel>
+                                <atom:Button Name="Details" Grid.Column="1" Classes="example-tool" ButtonType="Text"
+                                             AutomationProperties.Name="{TemplateBinding Package}">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <v:GalleryGlyph Data="{StaticResource Gallery.box}" Width="14" Height="14" />
+                                        <TextBlock Name="PackageName" Text="{TemplateBinding Package}" />
+                                    </StackPanel>
+                                    <atom:Button.Flyout>
+                                        <atom:Flyout PopupHostMode="Overlay" Placement="BottomEdgeAlignedRight">
+                                            <Grid Margin="8,5" ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="18"
+                                                  DataContext="{Binding #PageHost.Header}" x:DataType="gallery:GalleryShowCaseHeader">
+                                                <TextBlock Text="{gallery:GalleryShowCaseHeaderLangResource NamespaceLabel}" />
+                                                <TextBlock Grid.Row="1" Text="{gallery:GalleryShowCaseHeaderLangResource PackageLabel}" />
+                                                <TextBlock Grid.Row="2" Text="{gallery:GalleryShowCaseHeaderLangResource BaseClassLabel}" />
+                                                <SelectableTextBlock Grid.Column="1" Text="{Binding Namespace}" />
+                                                <SelectableTextBlock Grid.Column="1" Grid.Row="1" Text="{Binding Package}" />
+                                                <SelectableTextBlock Grid.Column="1" Grid.Row="2" Text="{Binding BaseClass}" />
+                                            </Grid>
+                                        </atom:Flyout>
+                                    </atom:Button.Flyout>
+                                </atom:Button>
+                                <atom:Button Grid.Column="2" Width="30" ButtonType="Text" Classes="example-tool"
+                                             Click="HandleSettingsClick" atom:ToolTip.Tip="{product:CaseNavigationLangResource ThemeSettings}">
+                                    <v:GalleryGlyph Data="{StaticResource Gallery.palette}" />
+                                </atom:Button>
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" Spacing="11">
+                                <TextBlock Name="PageHeading" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource GuideInk}"
+                                           Text="{TemplateBinding Title}" />
+                                <TextBlock Name="LocalizedName" FontSize="16" FontWeight="Medium" Foreground="{DynamicResource GuideSub}"
+                                           VerticalAlignment="Center" Text="{TemplateBinding Subtitle}" />
+                                <Border Name="Status" CornerRadius="5" VerticalAlignment="Center" Background="{DynamicResource StatusTint}" Padding="7,3">
+                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                        <Ellipse Width="6" Height="6" Fill="{DynamicResource StatusInk}" />
+                                        <TextBlock FontSize="11" Foreground="{DynamicResource StatusInk}" Text="{TemplateBinding Status}" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                            <TextBlock Foreground="{DynamicResource GuideSub}" TextWrapping="Wrap" FontSize="13"
+                                       LineHeight="21" Text="{TemplateBinding Description}" />
+                        </StackPanel>
+                    </ControlTemplate>
+                </Setter>
+            </ControlTheme>
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="{x:Static tokens:TabStripTokenKey.InkBarColor}">#FF7474</SolidColorBrush>
                     <ControlTheme x:Key="GhostDemoBackdropTheme" TargetType="Border">
                         <Setter Property="Background" Value="{atom:SharedTokenResource ColorFillAlter}" />
                     </ControlTheme>
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Default">
+                    <SolidColorBrush x:Key="{x:Static tokens:TabStripTokenKey.InkBarColor}">#DF3639</SolidColorBrush>
                     <ControlTheme x:Key="GhostDemoBackdropTheme" TargetType="Border">
-                        <Setter Property="Background" Value="#767676" />
+                        <Setter Property="Background" Value="#797F8B" />
                     </ControlTheme>
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
-        <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
+    <UserControl.Styles>
+        <Style Selector="gallery|GalleryStickyTabsHost">
+            <!-- Keep the live toolbar in the page scope while pinned so the reader bindings stay attached. -->
+            <Setter Property="IsStickyMirrorEnabled" Value="False" />
+            <Setter Property="StickyBackground" Value="{DynamicResource GuidePaper}" />
+            <Setter Property="StickyBorderBrush" Value="{DynamicResource GuideEdge}" />
+        </Style>
+        <Style Selector="atom|Button.example-tool">
+            <Setter Property="SizeType" Value="Custom" />
+            <Setter Property="ContentPadding" Value="7,0" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource GuideSub}" />
+            <Style Selector="^:pointerover">
+                <Setter Property="Foreground" Value="{DynamicResource GuideInk}" />
+            </Style>
+        </Style>
+        <Style Selector="atom|TabStrip">
+            <Setter Property="HeaderStartEdgePadding" Value="0" />
+            <Setter Property="HeaderEndEdgePadding" Value="0" />
+            <Setter Property="HeaderEndExtraContent">
+                <Template>
+                    <StackPanel Name="ModeSwitch" Orientation="Horizontal" Spacing="8" DataContext="{Binding #Reader}"
+                                x:DataType="v:ExampleReader" VerticalAlignment="Center">
+                        <atom:Button Name="Directory" ButtonType="Text" Classes="example-tool"
+                                     AutomationProperties.Name="{gallery:GalleryReadingLangResource Index}" IsVisible="{Binding IsMenuVisible}">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <v:GalleryGlyph Data="{StaticResource Gallery.list}" Width="14" Height="14" />
+                                <TextBlock Name="IndexTitle" Text="{gallery:GalleryReadingLangResource Index}" />
+                                <v:GalleryGlyph Data="{StaticResource Gallery.chevron-down}" Width="13" Height="13" />
+                            </StackPanel>
+                            <atom:Button.Flyout>
+                                <atom:Flyout PopupHostMode="Overlay" Placement="BottomEdgeAlignedRight">
+                                    <atom:ListBox Width="214" MaxHeight="340" ItemsSource="{Binding Links}"
+                                                  SelectedIndex="{Binding SelectedIndex, Mode=OneWay}" Background="Transparent"
+                                                  BorderThickness="0" Padding="0" ItemContainerTheme="{StaticResource ExampleMenuRow}"
+                                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                        <atom:ListBox.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel />
+                                            </ItemsPanelTemplate>
+                                        </atom:ListBox.ItemsPanel>
+                                        <atom:ListBox.ItemTemplate>
+                                            <DataTemplate x:DataType="v:ExampleLink">
+                                                <atom:Button ButtonType="Text" HorizontalAlignment="Stretch"
+                                                             Foreground="{Binding $parent[atom:ListBoxItem].Foreground}"
+                                                             HorizontalContentAlignment="Stretch" Click="HandleJumpClick"
+                                                             Content="{Binding}" ContentTemplate="{StaticResource ExampleIndexLabel}" />
+                                            </DataTemplate>
+                                        </atom:ListBox.ItemTemplate>
+                                    </atom:ListBox>
+                                </atom:Flyout>
+                            </atom:Button.Flyout>
+                        </atom:Button>
+                        <Border Background="{DynamicResource CatalogPanel}" BorderBrush="{DynamicResource GuideEdge}"
+                                BorderThickness="1" CornerRadius="8" Padding="2" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                <atom:RadioButton Name="Browse" Theme="{StaticResource ExampleSwitch}" GroupName="ExampleMode"
+                                                  IsChecked="{Binding !IsReadingMode, Mode=OneWay}" Command="{Binding Browse}"
+                                                  atom:ToolTip.Tip="{gallery:GalleryReadingLangResource Browse}"
+                                                  AutomationProperties.Name="{gallery:GalleryReadingLangResource Browse}">
+                                    <v:GalleryGlyph Data="{StaticResource Gallery.layout-grid}" Width="14" Height="14" />
+                                </atom:RadioButton>
+                                <atom:RadioButton Name="FocusMode" Theme="{StaticResource ExampleSwitch}" GroupName="ExampleMode"
+                                                  IsChecked="{Binding IsReadingMode, Mode=OneWay}" Command="{Binding FocusExample}"
+                                                  atom:ToolTip.Tip="{gallery:GalleryReadingLangResource Focus}"
+                                                  AutomationProperties.Name="{gallery:GalleryReadingLangResource Focus}">
+                                    <v:GalleryGlyph Data="{StaticResource Gallery.panel-right-open}" Width="14" Height="14" />
+                                </atom:RadioButton>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Template>
+            </Setter>
+        </Style>
+        <Style Selector="atom|TabStripItem">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="{DynamicResource GuideSub}" />
+            <Style Selector="^:selected, ^:pointerover">
+                <Setter Property="Foreground" Value="{DynamicResource GuideAccent}" />
+            </Style>
+            <Style Selector="^:nth-child(1)">
+                <Setter Property="ContentTemplate">
+                    <DataTemplate x:DataType="x:String">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <v:GalleryGlyph Data="{StaticResource Gallery.square-code}" Width="15" Height="15" />
+                            <TextBlock Text="{Binding}" VerticalAlignment="Center" FontWeight="SemiBold" />
+                            <Border Background="{DynamicResource ExampleTint}" CornerRadius="8" Padding="6,1">
+                                <TextBlock FontSize="11" Text="{Binding #Reader.Links.Length}" Foreground="{DynamicResource GuideAccent}" />
+                            </Border>
+                        </StackPanel>
+                    </DataTemplate>
+                </Setter>
+            </Style>
+            <Style Selector="^:nth-child(2)">
+                <Setter Property="ContentTemplate">
+                    <DataTemplate x:DataType="x:String">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <v:GalleryGlyph Data="{StaticResource Gallery.scan-line}" Width="15" Height="15" />
+                            <TextBlock Text="{Binding}" VerticalAlignment="Center" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </DataTemplate>
+                </Setter>
+            </Style>
+        </Style>
+        <Style Selector="atom|TabStrip[SelectedIndex=1] StackPanel#ModeSwitch">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="gallery|ShowCaseItem">
+            <Setter Property="Theme" Value="{StaticResource ExampleCard}" />
+        </Style>
+        <Style Selector="v|ExampleReader[IsReadingMode=True] gallery|ShowCaseItem:not(.current)">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="v|ExampleReader[IsReadingMode=False] gallery|ShowCaseItem:not(.lead) /template/ TextBlock#CodeLabel">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="gallery|ShowCaseItem.lead /template/ Border#Caption, v|ExampleReader[IsReadingMode=True] gallery|ShowCaseItem /template/ Border#Caption">
+            <Setter Property="Grid.Row" Value="2" />
+            <Setter Property="BorderThickness" Value="0,1,0,0" />
+            <Setter Property="Padding" Value="16,13,12,13" />
+        </Style>
+        <Style Selector="gallery|ShowCaseItem.lead /template/ Border#Preview, v|ExampleReader[IsReadingMode=True] gallery|ShowCaseItem /template/ Border#Preview">
+            <Setter Property="MinHeight" Value="170" />
+            <Setter Property="CornerRadius" Value="12,12,0,0" />
+            <Setter Property="Background" Value="{DynamicResource ExampleWash}" />
+        </Style>
+        <Style Selector="v|ExampleReader[IsReadingMode=False] gallery|ShowCaseItem.lead /template/ Grid#More">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="gallery|ShowCasePanel[MaxColumns=1] gallery|ShowCaseItem /template/ TextBlock#Columns">
+            <Setter Property="Text" Value="{product:CaseNavigationLangResource TwoColumns}" />
+        </Style>
+    </UserControl.Styles>
+    <Grid Container.Name="PageWidth" Container.Sizing="Width" Background="{DynamicResource GuidePaper}" TextElement.FontFamily="Helvetica Neue, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif">
+        <Grid.Styles>
+            <ContainerQuery Name="PageWidth" Query="max-width: 719">
+                <Style Selector="atom|Button#ColumnSwitch">
+                    <Setter Property="IsVisible" Value="False" />
+                </Style>
+            </ContainerQuery>
+            <ContainerQuery Name="PageWidth" Query="max-width: 600">
+                <Style Selector="TextBlock#IndexTitle">
+                    <Setter Property="IsVisible" Value="False" />
+                </Style>
+            </ContainerQuery>
+        </Grid.Styles>
+        <gallery:GalleryShowCaseHost Name="PageHost" StickyContentPadding="28,0" MaxWidth="1056">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
-                    Title="Button"
+                    Theme="{StaticResource ButtonPageHeading}" Title="Button"
                     Category="{product:ButtonShowCaseLangResource ComponentCategory}"
                     Status="{product:ButtonShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:ButtonShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource General_Button}"
                     Description="{product:ButtonShowCaseLangResource PageDescription}"
-                    Namespace="AtomUI.Controls"
+                    Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
-                    BaseClass="AtomUIButton" />
+                    BaseClass="AbstractButton" />
             </gallery:GalleryShowCaseHost.Header>
 
             <gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
                 <DataTemplate x:DataType="viewModels:ButtonViewModel">
                     <gallery:SemanticPartPreview SemanticOwnerType="{x:Type atom:Button}">
                         <gallery:SemanticPartPreview.PreviewContent>
-                            <atom:Button Name="SemanticPartDemoButton"
+                            <atom:Button Name="SemanticPartDemoButton" HorizontalAlignment="Center"
                                          ButtonType="Primary"
                                          Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}"
                                          Content="{product:ButtonShowCaseLangResource SemanticPartDemoContent}" />
@@ -61,615 +281,617 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
-                <gallery:ShowCasePanel.Styles>
-                    <Style Selector="atom|Button">
-                        <Setter Property="Margin" Value="5" />
-                    </Style>
-                </gallery:ShowCasePanel.Styles>
+            <StackPanel Margin="28,17,28,30" Spacing="22">
+                <v:ExampleReader Name="Reader" Theme="{StaticResource ExampleLayout}">
+                    <gallery:ShowCasePanel Name="ExamplesContent"
+                                           LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                           IsScrollEnabled="False"
+                                           IsDeferredLoadingEnabled="True"
+                                           InitialDeferredLoadItemCount="1"
+                                           DeferredLoadViewportBuffer="24"
+                                           DeferredLoadBatchSize="2"
+                                           ContentMargin="0">
+                        <gallery:ShowCasePanel.Styles>
+                            <Style Selector="atom|Button">
+                                <Setter Property="Margin" Value="5" />
+                            </Style>
+                        </gallery:ShowCasePanel.Styles>
 
-                <gallery:ShowCaseItem
-                    SourceKey="button-type"
-                    Title="{product:ButtonShowCaseLangResource TypeTitle}"
-                    Description="{product:ButtonShowCaseLangResource TypeDescription}"
-                    IsDeferredContentEnabled="True">
-                    <gallery:ShowCaseItem.DeferredContentTemplate>
-                        <DataTemplate x:DataType="viewModels:ButtonViewModel">
-                    <WrapPanel HorizontalAlignment="Left" Orientation="Horizontal">
-                        <atom:Button ButtonType="Primary" Content="{product:ButtonShowCaseLangResource P2ContentPrimaryButton}" />
-                        <atom:Button Content="{product:ButtonShowCaseLangResource P2ContentDefaultButton}" />
-                        <atom:Button ButtonType="Dashed" Content="{product:ButtonShowCaseLangResource P2ContentDashed}" />
-                        <atom:Button ButtonType="Text" Content="{product:ButtonShowCaseLangResource P2ContentTextButton}" />
-                        <atom:Button ButtonType="Link" Content="{product:ButtonShowCaseLangResource P2ContentLinkButton}" />
-                    </WrapPanel>
-                        </DataTemplate>
-                    </gallery:ShowCaseItem.DeferredContentTemplate>
-                </gallery:ShowCaseItem>
+                        <gallery:ShowCaseItem
+                            SourceKey="button-type" Classes="lead" Span="Full"
+                            Title="{product:ButtonShowCaseLangResource TypeTitle}"
+                            Description="{product:ButtonShowCaseLangResource TypeDescription}"
+                            IsDeferredContentEnabled="True">
+                            <gallery:ShowCaseItem.DeferredContentTemplate>
+                                <DataTemplate x:DataType="viewModels:ButtonViewModel">
+                                    <atom:FlexPanel Wrap="Wrap" JustifyContent="Center" AlignItems="Center">
+                                        <atom:Button ButtonType="Primary" Content="{product:ButtonShowCaseLangResource P2ContentPrimaryButton}" />
+                                        <atom:Button Content="{product:ButtonShowCaseLangResource P2ContentDefaultButton}" />
+                                        <atom:Button ButtonType="Dashed" Content="{product:ButtonShowCaseLangResource P2ContentDashed}" />
+                                        <atom:Button ButtonType="Text" Content="{product:ButtonShowCaseLangResource P2ContentTextButton}" />
+                                        <atom:Button ButtonType="Link" Content="{product:ButtonShowCaseLangResource P2ContentLinkButton}" />
+                                    </atom:FlexPanel>
+                                </DataTemplate>
+                            </gallery:ShowCaseItem.DeferredContentTemplate>
+                        </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
-                    SourceKey="button-shape"
-                    Title="{product:ButtonShowCaseLangResource ButtonShapeTitle}"
-                    Description="{product:ButtonShowCaseLangResource ButtonShapeDescription}"
-                    IsDeferredContentEnabled="True">
-                    <gallery:ShowCaseItem.DeferredContentTemplate>
-                        <DataTemplate x:DataType="viewModels:ButtonViewModel">
-                    <StackPanel Orientation="Vertical">
-                        <WrapPanel HorizontalAlignment="Left" Orientation="Horizontal" Margin="0, 0, 0, 20">
-                            <atom:Button ButtonType="Primary" Content="{product:ButtonShowCaseLangResource P2ContentPrimary}" />
-                            <atom:Button Content="{product:ButtonShowCaseLangResource P2ContentDefault}" />
+                        <gallery:ShowCaseItem
+                            SourceKey="button-shape"
+                            Title="{product:ButtonShowCaseLangResource ButtonShapeTitle}"
+                            Description="{product:ButtonShowCaseLangResource ButtonShapeDescription}"
+                            IsDeferredContentEnabled="True">
+                            <gallery:ShowCaseItem.DeferredContentTemplate>
+                                <DataTemplate x:DataType="viewModels:ButtonViewModel">
+                                    <StackPanel Orientation="Vertical">
+                                        <atom:FlexPanel Wrap="Wrap" JustifyContent="Center" AlignItems="Center" Margin="0,0,0,12">
+                                            <atom:Button ButtonType="Primary" Content="{product:ButtonShowCaseLangResource P2ContentPrimary}" />
+                                            <atom:Button Content="{product:ButtonShowCaseLangResource P2ContentDefault}" />
+                                            <atom:Button ButtonType="Text" Content="{product:ButtonShowCaseLangResource P2ContentText}" />
+                                            <atom:Button ButtonType="Link" Content="{product:ButtonShowCaseLangResource P2ContentLink}" />
+                                        </atom:FlexPanel>
+                                        <atom:FlexPanel Wrap="Wrap" JustifyContent="Center" AlignItems="Center" Margin="0,0,0,12">
+                                            <atom:Button ButtonType="Primary" Shape="Round" Content="{product:ButtonShowCaseLangResource P2ContentPrimary}" />
+                                            <atom:Button Shape="Round" Content="{product:ButtonShowCaseLangResource P2ContentDefault}" />
+                                            <atom:Button ButtonType="Text" Shape="Round" Content="{product:ButtonShowCaseLangResource P2ContentText}" />
+                                            <atom:Button ButtonType="Link" Shape="Round" Content="{product:ButtonShowCaseLangResource P2ContentLink}" />
+                                        </atom:FlexPanel>
+                                        <StackPanel HorizontalAlignment="Center" Spacing="10" Orientation="Horizontal">
+                                            <atom:Button ButtonType="Primary" Shape="Circle" Content="{product:ButtonShowCaseLangResource P2ContentAa}" />
+                                            <atom:Button Shape="Circle" Content="{product:ButtonShowCaseLangResource P2ContentAa}" />
+                                            <atom:Button ButtonType="Text" Shape="Circle" Content="{product:ButtonShowCaseLangResource P2ContentAa}" />
+                                            <atom:Button ButtonType="Link" Shape="Circle" Content="{product:ButtonShowCaseLangResource P2ContentAa}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </gallery:ShowCaseItem.DeferredContentTemplate>
+                        </gallery:ShowCaseItem>
 
-                            <atom:Button ButtonType="Text" Content="{product:ButtonShowCaseLangResource P2ContentText}" />
-                            <atom:Button ButtonType="Link" Content="{product:ButtonShowCaseLangResource P2ContentLink}" />
-                        </WrapPanel>
-                        <WrapPanel HorizontalAlignment="Left" Orientation="Horizontal" Margin="0, 0, 0, 20">
-                            <atom:Button ButtonType="Primary" Shape="Round" Content="{product:ButtonShowCaseLangResource P2ContentPrimary}" />
-                            <atom:Button Shape="Round" Content="{product:ButtonShowCaseLangResource P2ContentDefault}" />
-                            <atom:Button ButtonType="Text" Shape="Round" Content="{product:ButtonShowCaseLangResource P2ContentText}" />
-                            <atom:Button ButtonType="Link" Shape="Round" Content="{product:ButtonShowCaseLangResource P2ContentLink}" />
-                        </WrapPanel>
-                        <StackPanel HorizontalAlignment="Left" Spacing="10" Orientation="Horizontal" Margin="0, 0, 0, 20">
-                            <atom:Button ButtonType="Primary" Shape="Circle" Content="{product:ButtonShowCaseLangResource P2ContentAa}" />
-                            <atom:Button Shape="Circle" Content="{product:ButtonShowCaseLangResource P2ContentAa}" />
-                            <atom:Button ButtonType="Text" Shape="Circle" Content="{product:ButtonShowCaseLangResource P2ContentAa}" />
-                            <atom:Button ButtonType="Link" Shape="Circle" Content="{product:ButtonShowCaseLangResource P2ContentAa}" />
-                        </StackPanel>
-                    </StackPanel>
-
-                        </DataTemplate>
-                    </gallery:ShowCaseItem.DeferredContentTemplate>
-                </gallery:ShowCaseItem>
-
-                <gallery:ShowCaseItem
-                    SourceKey="button-size"
-                    Title="{product:ButtonShowCaseLangResource SizeTitle}"
-                    Description="{product:ButtonShowCaseLangResource SizeDescription}"
-                    IsDeferredContentEnabled="True">
-                    <gallery:ShowCaseItem.Styles>
-                        <Style Selector="atom|Button.size-demo-button[SizeType=Custom]">
-                            <Setter Property="Height" Value="44" />
-                            <Setter Property="ContentPadding" Value="18,0" />
-                            <Setter Property="FontSize" Value="15" />
-                            <Setter Property="IconWidth" Value="18" />
-                            <Setter Property="IconHeight" Value="18" />
-                        </Style>
-                        <Style Selector="atom|Button.size-demo-button[SizeType=Custom]:icononly">
-                            <Setter Property="Padding" Value="12" />
-                        </Style>
-                        <Style Selector="atom|Button.size-demo-button[SizeType=Custom]:icononly:loading">
-                            <Setter Property="IconWidth" Value="20" />
-                            <Setter Property="IconHeight" Value="20" />
-                        </Style>
-                    </gallery:ShowCaseItem.Styles>
-                    <gallery:ShowCaseItem.DeferredContentTemplate>
-                        <DataTemplate x:DataType="viewModels:ButtonViewModel">
-                    <DockPanel>
-                        <WrapPanel ItemSpacing="5" LineSpacing="8" DockPanel.Dock="Top"
-                                   Container.Name="SizeOptions" Container.Sizing="Width">
-                            <WrapPanel.Styles>
-                                <ContainerQuery Name="SizeOptions" Query="max-width: 380">
-                                    <Style Selector="atom|OptionButtonGroup">
-                                        <Setter Property="SizeType" Value="Small" />
-                                    </Style>
-                                </ContainerQuery>
-                            </WrapPanel.Styles>
-                            <atom:TextBlock VerticalAlignment="Center" Text="{product:ButtonShowCaseLangResource P2TextExpandDirection}" />
-                            <atom:OptionButtonGroup ButtonStyle="Outline"
+                        <gallery:ShowCaseItem
+                            SourceKey="button-size"
+                            Title="{product:ButtonShowCaseLangResource SizeTitle}"
+                            Description="{product:ButtonShowCaseLangResource SizeDescription}"
+                            IsDeferredContentEnabled="True">
+                            <gallery:ShowCaseItem.Styles>
+                                <Style Selector="atom|Button.size-demo-button[SizeType=Custom]">
+                                    <Setter Property="Height" Value="44" />
+                                    <Setter Property="ContentPadding" Value="18,0" />
+                                    <Setter Property="FontSize" Value="15" />
+                                    <Setter Property="IconWidth" Value="18" />
+                                    <Setter Property="IconHeight" Value="18" />
+                                </Style>
+                                <Style Selector="atom|Button.size-demo-button[SizeType=Custom]:icononly">
+                                    <Setter Property="Padding" Value="12" />
+                                </Style>
+                                <Style Selector="atom|Button.size-demo-button[SizeType=Custom]:icononly:loading">
+                                    <Setter Property="IconWidth" Value="20" />
+                                    <Setter Property="IconHeight" Value="20" />
+                                </Style>
+                            </gallery:ShowCaseItem.Styles>
+                            <gallery:ShowCaseItem.DeferredContentTemplate>
+                                <DataTemplate x:DataType="viewModels:ButtonViewModel">
+                                    <DockPanel>
+                                        <atom:FlexPanel Wrap="Wrap" JustifyContent="Center" AlignItems="Center"
+                                                ColumnSpacing="5" RowSpacing="8" DockPanel.Dock="Top"
+                                                Container.Name="SizeOptions" Container.Sizing="Width">
+                                            <atom:FlexPanel.Styles>
+                                                <ContainerQuery Name="SizeOptions" Query="max-width: 380">
+                                                    <Style Selector="atom|OptionButtonGroup">
+                                                        <Setter Property="SizeType" Value="Small" />
+                                                    </Style>
+                                                </ContainerQuery>
+                                            </atom:FlexPanel.Styles>
+                                            <atom:TextBlock VerticalAlignment="Center" Text="{product:ButtonShowCaseLangResource P2TextExpandDirection}" />
+                                            <atom:OptionButtonGroup ButtonStyle="Outline"
                                                     OptionChecked="HandleButtonSizeTypeOptionChecked">
-                                <atom:OptionButton IsChecked="True" Content="{product:ButtonShowCaseLangResource P2ContentLarge}" />
-                                <atom:OptionButton Content="{product:ButtonShowCaseLangResource P2ContentDefault}" />
-                                <atom:OptionButton Content="{product:ButtonShowCaseLangResource P2ContentSmall}" />
-                                <atom:OptionButton Content="{product:ButtonShowCaseLangResource P2ContentCustom}" />
-                            </atom:OptionButtonGroup>
-                        </WrapPanel>
+                                                <atom:OptionButton IsChecked="True" Content="{product:ButtonShowCaseLangResource P2ContentLarge}" />
+                                                <atom:OptionButton Content="{product:ButtonShowCaseLangResource P2ContentDefault}" />
+                                                <atom:OptionButton Content="{product:ButtonShowCaseLangResource P2ContentSmall}" />
+                                                <atom:OptionButton Content="{product:ButtonShowCaseLangResource P2ContentCustom}" />
+                                            </atom:OptionButtonGroup>
+                                        </atom:FlexPanel>
+                                        <StackPanel Orientation="Vertical" Margin="0, 20, 0, 0" Spacing="10">
+                                            <atom:FlexPanel Wrap="Wrap" JustifyContent="Center" AlignItems="Center">
+                                                <atom:Button Classes="size-demo-button" ButtonType="Primary" SizeType="{Binding ButtonSizeType}" Content="{product:ButtonShowCaseLangResource P2ContentPrimary}" />
+                                                <atom:Button Classes="size-demo-button" ButtonType="Dashed" SizeType="{Binding ButtonSizeType}" Content="{product:ButtonShowCaseLangResource P2ContentDashed}" />
+                                                <atom:Button Classes="size-demo-button" ButtonType="Default" SizeType="{Binding ButtonSizeType}" Content="{product:ButtonShowCaseLangResource P2ContentDefault}" />
+                                                <atom:Button Classes="size-demo-button" ButtonType="Link" SizeType="{Binding ButtonSizeType}" Content="{product:ButtonShowCaseLangResource P2ContentLink}" />
+                                            </atom:FlexPanel>
+                                            <atom:FlexPanel Wrap="Wrap" JustifyContent="Center" AlignItems="Center">
+                                                <atom:Button Classes="size-demo-button" ButtonType="Primary" Shape="Default"
+                                                        Icon="{antdicons:AntDesignIconProvider Kind=DownloadOutlined}"
+                                                        SizeType="{Binding ButtonSizeType}" />
+                                                <atom:Button Classes="size-demo-button" ButtonType="Dashed" Shape="Default"
+                                                        Icon="{antdicons:AntDesignIconProvider Kind=DownloadOutlined}"
+                                                        SizeType="{Binding ButtonSizeType}" />
+                                                <atom:Button Classes="size-demo-button" ButtonType="Primary" Shape="Circle"
+                                                        Icon="{antdicons:AntDesignIconProvider Kind=DownloadOutlined}"
+                                                        SizeType="{Binding ButtonSizeType}" />
+                                                <atom:Button Classes="size-demo-button" ButtonType="Primary" Shape="Round"
+                                                        Icon="{antdicons:AntDesignIconProvider Kind=DownloadOutlined}"
+                                                        SizeType="{Binding ButtonSizeType}" />
+                                                <atom:Button Classes="size-demo-button" ButtonType="Primary" Shape="Round"
+                                                        Icon="{antdicons:AntDesignIconProvider Kind=DownloadOutlined}"
+                                                        SizeType="{Binding ButtonSizeType}" Content="{product:ButtonShowCaseLangResource P2ContentDownload}" />
+                                                <atom:Button Classes="size-demo-button" ButtonType="Primary" Shape="Default"
+                                                        Icon="{antdicons:AntDesignIconProvider Kind=DownloadOutlined}"
+                                                        SizeType="{Binding ButtonSizeType}" Content="{product:ButtonShowCaseLangResource P2ContentDownload}" />
+                                            </atom:FlexPanel>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </gallery:ShowCaseItem.DeferredContentTemplate>
+                        </gallery:ShowCaseItem>
 
-                        <StackPanel Orientation="Vertical" Margin="0, 20, 0, 0" Spacing="10">
-                            <WrapPanel>
-                                <atom:Button Classes="size-demo-button" ButtonType="Primary" SizeType="{Binding ButtonSizeType}" Content="{product:ButtonShowCaseLangResource P2ContentPrimary}" />
-                                <atom:Button Classes="size-demo-button" ButtonType="Dashed" SizeType="{Binding ButtonSizeType}" Content="{product:ButtonShowCaseLangResource P2ContentDashed}" />
-                                <atom:Button Classes="size-demo-button" ButtonType="Default" SizeType="{Binding ButtonSizeType}" Content="{product:ButtonShowCaseLangResource P2ContentDefault}" />
-                                <atom:Button Classes="size-demo-button" ButtonType="Link" SizeType="{Binding ButtonSizeType}" Content="{product:ButtonShowCaseLangResource P2ContentLink}" />
-                            </WrapPanel>
-                            <WrapPanel>
-                                <atom:Button Classes="size-demo-button" ButtonType="Primary" Shape="Default"
-                                             Icon="{antdicons:AntDesignIconProvider Kind=DownloadOutlined}"
-                                             SizeType="{Binding ButtonSizeType}" />
-                                <atom:Button Classes="size-demo-button" ButtonType="Dashed" Shape="Default"
-                                             Icon="{antdicons:AntDesignIconProvider Kind=DownloadOutlined}"
-                                             SizeType="{Binding ButtonSizeType}" />
-                                <atom:Button Classes="size-demo-button" ButtonType="Primary" Shape="Circle"
-                                             Icon="{antdicons:AntDesignIconProvider Kind=DownloadOutlined}"
-                                             SizeType="{Binding ButtonSizeType}" />
-                                <atom:Button Classes="size-demo-button" ButtonType="Primary" Shape="Round"
-                                             Icon="{antdicons:AntDesignIconProvider Kind=DownloadOutlined}"
-                                             SizeType="{Binding ButtonSizeType}" />
-                                <atom:Button Classes="size-demo-button" ButtonType="Primary" Shape="Round"
-                                             Icon="{antdicons:AntDesignIconProvider Kind=DownloadOutlined}"
-                                             SizeType="{Binding ButtonSizeType}" Content="{product:ButtonShowCaseLangResource P2ContentDownload}" />
-                                <atom:Button Classes="size-demo-button" ButtonType="Primary" Shape="Default"
-                                             Icon="{antdicons:AntDesignIconProvider Kind=DownloadOutlined}"
-                                             SizeType="{Binding ButtonSizeType}" Content="{product:ButtonShowCaseLangResource P2ContentDownload}" />
-                            </WrapPanel>
-                        </StackPanel>
-                    </DockPanel>
-                        </DataTemplate>
-                    </gallery:ShowCaseItem.DeferredContentTemplate>
-                </gallery:ShowCaseItem>
+                        <gallery:ShowCaseItem
+                            SourceKey="button-icon"
+                            Title="{product:ButtonShowCaseLangResource IconTitle}"
+                            Description="{product:ButtonShowCaseLangResource IconDescription}"
+                            IsDeferredContentEnabled="True">
+                            <gallery:ShowCaseItem.DeferredContentTemplate>
+                                <DataTemplate x:DataType="viewModels:ButtonViewModel">
+                                    <StackPanel Orientation="Vertical">
+                                        <atom:FlexPanel Wrap="Wrap" JustifyContent="Center" AlignItems="Center">
+                                            <atom:Button ButtonType="Primary" Shape="Circle"
+                                                    Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" />
+                                            <atom:Button ButtonType="Primary" Shape="Round"
+                                                    Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentSearch}" />
+                                            <atom:Button ButtonType="Default" Shape="Circle"
+                                                    Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" />
+                                            <atom:Button ButtonType="Default" Shape="Round"
+                                                    Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentSearch}" />
+                                            <atom:Button ButtonType="Text" Shape="Default"
+                                                    Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentSearch}" />
+                                            <atom:Button ButtonType="Link" Shape="Default"
+                                                    Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentSearch}" />
+                                            <atom:Button ButtonType="Dashed" Shape="Circle"
+                                                    Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" />
+                                            <atom:Button ButtonType="Link" Shape="Default"
+                                                    Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentSearch}" />
+                                        </atom:FlexPanel>
+                                        <atom:FlexPanel Wrap="Wrap" JustifyContent="Center" AlignItems="Center">
+                                            <atom:Button ButtonType="Primary" IsDanger="True"
+                                                    Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentSearch}" />
+                                            <atom:Button ButtonType="Default" Shape="Round" IsDanger="True"
+                                                    Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentSearch}" />
+                                            <atom:Button ButtonType="Text" Shape="Default" IsDanger="True"
+                                                    Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentSearch}" />
+                                            <atom:Button ButtonType="Link" Shape="Default" IsDanger="True"
+                                                    Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentSearch}" />
+                                            <atom:Button ButtonType="Dashed" Shape="Circle" IsDanger="True"
+                                                    Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" />
+                                            <atom:Button ButtonType="Dashed" Shape="Default" IsDanger="True"
+                                                    Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentSearch}" />
+                                        </atom:FlexPanel>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </gallery:ShowCaseItem.DeferredContentTemplate>
+                        </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
-                    SourceKey="button-icon"
-                    Title="{product:ButtonShowCaseLangResource IconTitle}"
-                    Description="{product:ButtonShowCaseLangResource IconDescription}"
-                    IsDeferredContentEnabled="True">
-                    <gallery:ShowCaseItem.DeferredContentTemplate>
-                        <DataTemplate x:DataType="viewModels:ButtonViewModel">
-                    <StackPanel Orientation="Vertical">
-                        <WrapPanel HorizontalAlignment="Left" Orientation="Horizontal">
-                            <atom:Button ButtonType="Primary" Shape="Circle"
-                                         Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" />
-                            <atom:Button ButtonType="Primary" Shape="Round"
-                                         Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentSearch}" />
-
-                            <atom:Button ButtonType="Default" Shape="Circle"
-                                         Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" />
-                            <atom:Button ButtonType="Default" Shape="Round"
-                                         Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentSearch}" />
-
-                            <atom:Button ButtonType="Text" Shape="Default"
-                                         Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentSearch}" />
-
-                            <atom:Button ButtonType="Link" Shape="Default"
-                                         Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentSearch}" />
-
-                            <atom:Button ButtonType="Dashed" Shape="Circle"
-                                         Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" />
-                            <atom:Button ButtonType="Link" Shape="Default"
-                                         Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentSearch}" />
-
-                        </WrapPanel>
-                        <WrapPanel HorizontalAlignment="Left" Orientation="Horizontal">
-                            <atom:Button ButtonType="Primary" IsDanger="True"
-                                         Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentSearch}" />
-
-                            <atom:Button ButtonType="Default" Shape="Round" IsDanger="True"
-                                         Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentSearch}" />
-
-                            <atom:Button ButtonType="Text" Shape="Default" IsDanger="True"
-                                         Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentSearch}" />
-
-                            <atom:Button ButtonType="Link" Shape="Default" IsDanger="True"
-                                         Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentSearch}" />
-
-                            <atom:Button ButtonType="Dashed" Shape="Circle" IsDanger="True"
-                                         Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" />
-                            <atom:Button ButtonType="Dashed" Shape="Default" IsDanger="True"
-                                         Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentSearch}" />
-                        </WrapPanel>
-                    </StackPanel>
-
-                        </DataTemplate>
-                    </gallery:ShowCaseItem.DeferredContentTemplate>
-                </gallery:ShowCaseItem>
-
-                <gallery:ShowCaseItem
-                    SourceKey="button-icon-placement"
-                    Title="{product:ButtonShowCaseLangResource IconPlacementTitle}"
-                    Description="{product:ButtonShowCaseLangResource IconPlacementDescription}"
-                    BadgeText="v6.0.6"
-                    IsDeferredContentEnabled="True">
-                    <gallery:ShowCaseItem.DeferredContentTemplate>
-                        <DataTemplate x:DataType="viewModels:ButtonViewModel">
-                            <StackPanel Orientation="Vertical"
-                                        Spacing="16">
-                                <StackPanel Orientation="Horizontal"
-                                            Spacing="5">
-                                    <atom:TextBlock VerticalAlignment="Center"
+                        <gallery:ShowCaseItem
+                            SourceKey="button-icon-placement"
+                            Title="{product:ButtonShowCaseLangResource IconPlacementTitle}"
+                            Description="{product:ButtonShowCaseLangResource IconPlacementDescription}"
+                            BadgeText="v6.0.6"
+                            IsDeferredContentEnabled="True">
+                            <gallery:ShowCaseItem.DeferredContentTemplate>
+                                <DataTemplate x:DataType="viewModels:ButtonViewModel">
+                                    <StackPanel Orientation="Vertical"
+                                            Spacing="16">
+                                        <WrapPanel HorizontalAlignment="Center" Orientation="Horizontal"
+                                                ItemSpacing="5" LineSpacing="6">
+                                            <atom:TextBlock VerticalAlignment="Center"
                                                     Text="{product:ButtonShowCaseLangResource P2TextIconPlacement}" />
-                                    <atom:OptionButtonGroup ButtonStyle="Outline"
-                                                            OptionChecked="HandleButtonIconPlacementOptionChecked">
-                                        <atom:OptionButton IsChecked="True"
-                                                           Content="{product:ButtonShowCaseLangResource P2ContentStart}" />
-                                        <atom:OptionButton Content="{product:ButtonShowCaseLangResource P2ContentEnd}" />
-                                    </atom:OptionButtonGroup>
-                                </StackPanel>
+                                            <atom:OptionButtonGroup ButtonStyle="Outline"
+                                                    OptionChecked="HandleButtonIconPlacementOptionChecked">
+                                                <atom:OptionButton IsChecked="True"
+                                                        Content="{product:ButtonShowCaseLangResource P2ContentStart}" />
+                                                <atom:OptionButton Content="{product:ButtonShowCaseLangResource P2ContentEnd}" />
+                                            </atom:OptionButtonGroup>
+                                        </WrapPanel>
+                                        <atom:FlexPanel Wrap="Wrap" JustifyContent="Center" AlignItems="Center">
+                                            <atom:Button ButtonType="Primary"
+                                                    Shape="Circle"
+                                                    Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}"
+                                                    IconPlacement="{Binding ButtonIconPlacement}" />
+                                            <atom:Button ButtonType="Primary"
+                                                    Shape="Round"
+                                                    Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}"
+                                                    IconPlacement="{Binding ButtonIconPlacement}"
+                                                    Content="{product:ButtonShowCaseLangResource P2ContentSearch}" />
+                                            <atom:Button ButtonType="Default"
+                                                    Shape="Circle"
+                                                    Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}"
+                                                    IconPlacement="{Binding ButtonIconPlacement}" />
+                                            <atom:Button ButtonType="Default"
+                                                    Shape="Round"
+                                                    Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}"
+                                                    IconPlacement="{Binding ButtonIconPlacement}"
+                                                    Content="{product:ButtonShowCaseLangResource P2ContentSearch}" />
+                                            <atom:Button ButtonType="Text"
+                                                    Shape="Default"
+                                                    Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}"
+                                                    IconPlacement="{Binding ButtonIconPlacement}"
+                                                    Content="{product:ButtonShowCaseLangResource P2ContentSearch}" />
+                                            <atom:Button ButtonType="Link"
+                                                    Shape="Default"
+                                                    Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}"
+                                                    IconPlacement="{Binding ButtonIconPlacement}"
+                                                    Content="{product:ButtonShowCaseLangResource P2ContentSearch}" />
+                                            <atom:Button ButtonType="Dashed"
+                                                    Shape="Circle"
+                                                    Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}"
+                                                    IconPlacement="{Binding ButtonIconPlacement}" />
+                                            <atom:Button ButtonType="Dashed"
+                                                    Shape="Default"
+                                                    Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}"
+                                                    IconPlacement="{Binding ButtonIconPlacement}"
+                                                    Content="{product:ButtonShowCaseLangResource P2ContentSearch}" />
+                                        </atom:FlexPanel>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </gallery:ShowCaseItem.DeferredContentTemplate>
+                        </gallery:ShowCaseItem>
 
-                                <WrapPanel HorizontalAlignment="Left"
-                                           Orientation="Horizontal">
-                                    <atom:Button ButtonType="Primary"
-                                                 Shape="Circle"
-                                                 Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}"
-                                                 IconPlacement="{Binding ButtonIconPlacement}" />
-                                    <atom:Button ButtonType="Primary"
-                                                 Shape="Round"
-                                                 Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}"
-                                                 IconPlacement="{Binding ButtonIconPlacement}"
-                                                 Content="{product:ButtonShowCaseLangResource P2ContentSearch}" />
-                                    <atom:Button ButtonType="Default"
-                                                 Shape="Circle"
-                                                 Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}"
-                                                 IconPlacement="{Binding ButtonIconPlacement}" />
-                                    <atom:Button ButtonType="Default"
-                                                 Shape="Round"
-                                                 Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}"
-                                                 IconPlacement="{Binding ButtonIconPlacement}"
-                                                 Content="{product:ButtonShowCaseLangResource P2ContentSearch}" />
-                                    <atom:Button ButtonType="Text"
-                                                 Shape="Default"
-                                                 Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}"
-                                                 IconPlacement="{Binding ButtonIconPlacement}"
-                                                 Content="{product:ButtonShowCaseLangResource P2ContentSearch}" />
-                                    <atom:Button ButtonType="Link"
-                                                 Shape="Default"
-                                                 Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}"
-                                                 IconPlacement="{Binding ButtonIconPlacement}"
-                                                 Content="{product:ButtonShowCaseLangResource P2ContentSearch}" />
-                                    <atom:Button ButtonType="Dashed"
-                                                 Shape="Circle"
-                                                 Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}"
-                                                 IconPlacement="{Binding ButtonIconPlacement}" />
-                                    <atom:Button ButtonType="Dashed"
-                                                 Shape="Default"
-                                                 Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}"
-                                                 IconPlacement="{Binding ButtonIconPlacement}"
-                                                 Content="{product:ButtonShowCaseLangResource P2ContentSearch}" />
-                                </WrapPanel>
-                            </StackPanel>
-                        </DataTemplate>
-                    </gallery:ShowCaseItem.DeferredContentTemplate>
-                </gallery:ShowCaseItem>
+                        <gallery:ShowCaseItem
+                            SourceKey="button-loading"
+                            Title="{product:ButtonShowCaseLangResource LoadingTitle}"
+                            Description="{product:ButtonShowCaseLangResource LoadingDescription}"
+                            IsDeferredContentEnabled="True">
+                            <gallery:ShowCaseItem.DeferredContentTemplate>
+                                <DataTemplate x:DataType="viewModels:ButtonViewModel">
+                                    <StackPanel Spacing="5">
+                                        <atom:FlexPanel Wrap="Wrap" JustifyContent="Center" AlignItems="Center">
+                                            <atom:Button ButtonType="Primary"
+                                                    Click="HandleLoadingBtnClick"
+                                                    Icon="{antdicons:AntDesignIconProvider Kind=PoweroffOutlined}" />
+                                            <atom:Button ButtonType="Primary" IsLoading="True" Content="{product:ButtonShowCaseLangResource P2ContentLoading}" />
+                                            <atom:Button ButtonType="Primary" SizeType="Small" IsLoading="True" Content="{product:ButtonShowCaseLangResource P2ContentLoading}">
+                                                <atom:Button.LoadingIcon>
+                                                    <antdicons:SyncOutlined LoadingAnimation="Spin" />
+                                                </atom:Button.LoadingIcon>
+                                            </atom:Button>
+                                            <atom:Button ButtonType="Primary" IsLoading="True"
+                                                    Icon="{antdicons:AntDesignIconProvider Kind=PoweroffOutlined}" />
+                                        </atom:FlexPanel>
+                                        <atom:FlexPanel Wrap="Wrap" JustifyContent="Center" AlignItems="Center">
+                                            <atom:Button ButtonType="Primary" Click="HandleLoadingBtnClick" Content="{product:ButtonShowCaseLangResource P2ContentClickMe}" />
+                                            <atom:Button ButtonType="Primary"
+                                                    Click="HandleLoadingBtnClick"
+                                                    Icon="{antdicons:AntDesignIconProvider Kind=PoweroffOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentClickMe}" />
+                                            <atom:Button ButtonType="Primary"
+                                                    Click="HandleLoadingBtnClick"
+                                                    Icon="{antdicons:AntDesignIconProvider Kind=PoweroffOutlined}" />
+                                        </atom:FlexPanel>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </gallery:ShowCaseItem.DeferredContentTemplate>
+                        </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
-                    SourceKey="button-loading"
-                    Title="{product:ButtonShowCaseLangResource LoadingTitle}"
-                    Description="{product:ButtonShowCaseLangResource LoadingDescription}"
-                    IsDeferredContentEnabled="True">
-                    <gallery:ShowCaseItem.DeferredContentTemplate>
-                        <DataTemplate x:DataType="viewModels:ButtonViewModel">
-                    <StackPanel HorizontalAlignment="Stretch" Orientation="Vertical" Margin="10">
-                        <atom:Button ButtonType="Primary"
-                                     Click="HandleLoadingBtnClick"
-                                     Icon="{antdicons:AntDesignIconProvider Kind=PoweroffOutlined}" />
-                        <WrapPanel>
-                            <atom:Button ButtonType="Primary" IsLoading="True" Content="{product:ButtonShowCaseLangResource P2ContentLoading}" />
-                            <atom:Button ButtonType="Primary" SizeType="Small" IsLoading="True" Content="{product:ButtonShowCaseLangResource P2ContentLoading}">
-                                <atom:Button.LoadingIcon>
-                                    <antdicons:SyncOutlined LoadingAnimation="Spin" />
-                                </atom:Button.LoadingIcon>
-                            </atom:Button>
-                            <atom:Button ButtonType="Primary" IsLoading="True"
-                                         Icon="{antdicons:AntDesignIconProvider Kind=PoweroffOutlined}" />
-                        </WrapPanel>
-                        <WrapPanel>
-                            <atom:Button ButtonType="Primary" Click="HandleLoadingBtnClick" Content="{product:ButtonShowCaseLangResource P2ContentClickMe}" />
-                            <atom:Button ButtonType="Primary"
-                                         Click="HandleLoadingBtnClick"
-                                         Icon="{antdicons:AntDesignIconProvider Kind=PoweroffOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentClickMe}" />
-                            <atom:Button ButtonType="Primary"
-                                         Click="HandleLoadingBtnClick"
-                                         Icon="{antdicons:AntDesignIconProvider Kind=PoweroffOutlined}" />
-                        </WrapPanel>
+                        <gallery:ShowCaseItem
+                            SourceKey="button-block" Span="Full"
+                            Title="{product:ButtonShowCaseLangResource BlockButtonTitle}"
+                            Description="{product:ButtonShowCaseLangResource BlockButtonDescription}"
+                            IsDeferredContentEnabled="True">
+                            <gallery:ShowCaseItem.DeferredContentTemplate>
+                                <DataTemplate x:DataType="viewModels:ButtonViewModel">
+                                    <StackPanel HorizontalAlignment="Stretch" Orientation="Vertical" Margin="10">
+                                        <atom:Button ButtonType="Primary" HorizontalAlignment="Stretch" Content="{product:ButtonShowCaseLangResource P2ContentPrimary}" />
+                                        <atom:Button ButtonType="Default" HorizontalAlignment="Stretch" Content="{product:ButtonShowCaseLangResource P2ContentDefault}" />
+                                        <atom:Button ButtonType="Dashed" HorizontalAlignment="Stretch" Content="{product:ButtonShowCaseLangResource P2ContentDashed}" />
+                                        <atom:Button ButtonType="Text" HorizontalAlignment="Stretch" Content="{product:ButtonShowCaseLangResource P2ContentText}" />
+                                        <atom:Button ButtonType="Link" HorizontalAlignment="Stretch" Content="{product:ButtonShowCaseLangResource P2ContentLink}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </gallery:ShowCaseItem.DeferredContentTemplate>
+                        </gallery:ShowCaseItem>
 
-                    </StackPanel>
-                        </DataTemplate>
-                    </gallery:ShowCaseItem.DeferredContentTemplate>
-                </gallery:ShowCaseItem>
+                        <gallery:ShowCaseItem
+                            SourceKey="button-danger"
+                            Title="{product:ButtonShowCaseLangResource DangerButtonsTitle}"
+                            Description="{product:ButtonShowCaseLangResource DangerButtonsDescription}"
+                            IsDeferredContentEnabled="True">
+                            <gallery:ShowCaseItem.DeferredContentTemplate>
+                                <DataTemplate x:DataType="viewModels:ButtonViewModel">
+                                    <atom:FlexPanel Wrap="Wrap" JustifyContent="Center" AlignItems="Center">
+                                        <atom:Button ButtonType="Primary" IsDanger="True" Content="{product:ButtonShowCaseLangResource P2ContentPrimary}" />
+                                        <atom:Button ButtonType="Default" IsDanger="True" Content="{product:ButtonShowCaseLangResource P2ContentDefault}" />
+                                        <atom:Button ButtonType="Dashed" IsDanger="True" Content="{product:ButtonShowCaseLangResource P2ContentDashed}" />
+                                        <atom:Button ButtonType="Text" IsDanger="True" Content="{product:ButtonShowCaseLangResource P2ContentText}" />
+                                        <atom:Button ButtonType="Link" IsDanger="True" Content="{product:ButtonShowCaseLangResource P2ContentLink}" />
+                                    </atom:FlexPanel>
+                                </DataTemplate>
+                            </gallery:ShowCaseItem.DeferredContentTemplate>
+                        </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
-                    SourceKey="button-block"
-                    Title="{product:ButtonShowCaseLangResource BlockButtonTitle}"
-                    Description="{product:ButtonShowCaseLangResource BlockButtonDescription}"
-                    IsDeferredContentEnabled="True">
-                    <gallery:ShowCaseItem.DeferredContentTemplate>
-                        <DataTemplate x:DataType="viewModels:ButtonViewModel">
-                    <StackPanel HorizontalAlignment="Stretch" Orientation="Vertical" Margin="10">
-                        <atom:Button ButtonType="Primary" HorizontalAlignment="Stretch" Content="{product:ButtonShowCaseLangResource P2ContentPrimary}" />
-                        <atom:Button ButtonType="Default" HorizontalAlignment="Stretch" Content="{product:ButtonShowCaseLangResource P2ContentDefault}" />
-                        <atom:Button ButtonType="Dashed" HorizontalAlignment="Stretch" Content="{product:ButtonShowCaseLangResource P2ContentDashed}" />
-                        <atom:Button ButtonType="Text" HorizontalAlignment="Stretch" Content="{product:ButtonShowCaseLangResource P2ContentText}" />
-                        <atom:Button ButtonType="Link" HorizontalAlignment="Stretch" Content="{product:ButtonShowCaseLangResource P2ContentLink}" />
-                    </StackPanel>
-                        </DataTemplate>
-                    </gallery:ShowCaseItem.DeferredContentTemplate>
-                </gallery:ShowCaseItem>
+                        <gallery:ShowCaseItem
+                            SourceKey="button-ghost"
+                            Title="{product:ButtonShowCaseLangResource GhostButtonTitle}"
+                            Description="{product:ButtonShowCaseLangResource GhostButtonDescription}"
+                            IsDeferredContentEnabled="True">
+                            <gallery:ShowCaseItem.DeferredContentTemplate>
+                                <DataTemplate x:DataType="viewModels:ButtonViewModel">
+                                    <atom:ThemeConfigProvider Config="{x:Static viewModels:ButtonViewModel.GhostDemoThemeConfig}">
+                                        <Border Theme="{DynamicResource GhostDemoBackdropTheme}" CornerRadius="9"
+                                                Margin="0"
+                                                Padding="10">
+                                            <StackPanel Orientation="Vertical">
+                                                <atom:FlexPanel Wrap="Wrap" JustifyContent="Center" AlignItems="Center">
+                                                    <atom:Button ButtonType="Primary" IsGhost="True" Content="{product:ButtonShowCaseLangResource P2ContentPrimary}" />
+                                                    <atom:Button ButtonType="Default" IsGhost="True" Content="{product:ButtonShowCaseLangResource P2ContentDefault}" />
+                                                    <atom:Button ButtonType="Dashed" IsGhost="True" Content="{product:ButtonShowCaseLangResource P2ContentDashed}" />
+                                                    <atom:Button ButtonType="Text" IsGhost="True" Content="{product:ButtonShowCaseLangResource P2ContentText}" />
+                                                    <atom:Button ButtonType="Link" IsGhost="True" Content="{product:ButtonShowCaseLangResource P2ContentLink}" />
+                                                    <atom:Button ButtonType="Primary" IsDanger="True" IsGhost="True" Content="{product:ButtonShowCaseLangResource P2ContentDanger}" />
+                                                </atom:FlexPanel>
+                                                <atom:FlexPanel Wrap="Wrap" JustifyContent="Center" AlignItems="Center">
+                                                    <atom:Button ButtonType="Primary" IsGhost="True"
+                                                            Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentPrimary}" />
+                                                    <atom:Button ButtonType="Default" IsGhost="True"
+                                                            Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentDefault}" />
+                                                    <atom:Button ButtonType="Text" IsGhost="True"
+                                                            Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentText}" />
+                                                    <atom:Button ButtonType="Link" IsGhost="True"
+                                                            Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentLink}" />
+                                                    <atom:Button ButtonType="Primary" IsDanger="True" IsGhost="True"
+                                                            Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentDanger}" />
+                                                </atom:FlexPanel>
+                                            </StackPanel>
+                                        </Border>
+                                    </atom:ThemeConfigProvider>
+                                </DataTemplate>
+                            </gallery:ShowCaseItem.DeferredContentTemplate>
+                        </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
-                    SourceKey="button-danger"
-                    Title="{product:ButtonShowCaseLangResource DangerButtonsTitle}"
-                    Description="{product:ButtonShowCaseLangResource DangerButtonsDescription}"
-                    IsDeferredContentEnabled="True">
-                    <gallery:ShowCaseItem.DeferredContentTemplate>
-                        <DataTemplate x:DataType="viewModels:ButtonViewModel">
-                    <WrapPanel HorizontalAlignment="Stretch" Orientation="Horizontal">
-                        <atom:Button ButtonType="Primary" IsDanger="True" Content="{product:ButtonShowCaseLangResource P2ContentPrimary}" />
-                        <atom:Button ButtonType="Default" IsDanger="True" Content="{product:ButtonShowCaseLangResource P2ContentDefault}" />
-                        <atom:Button ButtonType="Dashed" IsDanger="True" Content="{product:ButtonShowCaseLangResource P2ContentDashed}" />
-                        <atom:Button ButtonType="Text" IsDanger="True" Content="{product:ButtonShowCaseLangResource P2ContentText}" />
-                        <atom:Button ButtonType="Link" IsDanger="True" Content="{product:ButtonShowCaseLangResource P2ContentLink}" />
-                    </WrapPanel>
-                        </DataTemplate>
-                    </gallery:ShowCaseItem.DeferredContentTemplate>
-                </gallery:ShowCaseItem>
+                        <gallery:ShowCaseItem
+                            SourceKey="button-disabled" Span="Full"
+                            Title="{product:ButtonShowCaseLangResource DisabledTitle}"
+                            Description="{product:ButtonShowCaseLangResource DisabledDescription}"
+                            IsDeferredContentEnabled="True">
+                            <gallery:ShowCaseItem.DeferredContentTemplate>
+                                <DataTemplate x:DataType="viewModels:ButtonViewModel">
+                                    <atom:FlexPanel Wrap="Wrap" JustifyContent="Center" AlignItems="FlexStart" ColumnSpacing="32" RowSpacing="10">
+                                        <StackPanel>
+                                            <WrapPanel>
+                                                <atom:Button ButtonType="Primary" Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentPrimary}" />
+                                                <atom:Button ButtonType="Primary" IsEnabled="False"
+                                                        Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentPrimaryDisabled}" />
+                                            </WrapPanel>
+                                            <WrapPanel>
+                                                <atom:Button ButtonType="Default" Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentDefault}" />
+                                                <atom:Button ButtonType="Default" IsEnabled="False" Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentDefaultDisabled}" />
+                                            </WrapPanel>
+                                            <WrapPanel>
+                                                <atom:Button ButtonType="Dashed" Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentDashed}" />
+                                                <atom:Button ButtonType="Dashed" IsEnabled="False"
+                                                        Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentDashedDisabled}" />
+                                            </WrapPanel>
+                                            <WrapPanel>
+                                                <atom:Button ButtonType="Text" Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentText}" />
+                                                <atom:Button ButtonType="Text" IsEnabled="False"
+                                                        Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentTextDisabled}" />
+                                            </WrapPanel>
+                                            <WrapPanel>
+                                                <atom:Button ButtonType="Link" Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentLink}" />
+                                                <atom:Button ButtonType="Link" IsEnabled="False"
+                                                        Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentLinkDisabled}" />
+                                            </WrapPanel>
+                                        </StackPanel>
+                                        <StackPanel>
+                                            <WrapPanel>
+                                                <atom:Button ButtonType="Primary" IsDanger="True"
+                                                        Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentDangerPrimary}" />
+                                                <atom:Button ButtonType="Primary" IsDanger="True" IsEnabled="False"
+                                                        Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentDangerPrimaryDisabled}" />
+                                            </WrapPanel>
+                                            <WrapPanel>
+                                                <atom:Button ButtonType="Default" IsDanger="True"
+                                                        Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentDangerDefault}" />
+                                                <atom:Button ButtonType="Default" IsDanger="True" IsEnabled="False"
+                                                        Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentDangerDefaultDisabled}" />
+                                            </WrapPanel>
+                                            <WrapPanel>
+                                                <atom:Button ButtonType="Text" IsDanger="True"
+                                                        Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentDangerText}" />
+                                                <atom:Button ButtonType="Text" IsDanger="True" IsEnabled="False"
+                                                        Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentDangerTextDisabled}" />
+                                            </WrapPanel>
+                                            <WrapPanel>
+                                                <atom:Button ButtonType="Link" IsDanger="True"
+                                                        Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentDangerLink}" />
+                                                <atom:Button ButtonType="Link" IsDanger="True" IsEnabled="False"
+                                                        Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentDangerLinkDisabled}" />
+                                            </WrapPanel>
+                                            <atom:ThemeConfigProvider Config="{x:Static viewModels:ButtonViewModel.GhostDemoThemeConfig}">
+                                                <Border Theme="{DynamicResource GhostDemoBackdropTheme}" CornerRadius="9">
+                                                    <WrapPanel>
+                                                        <atom:Button IsGhost="True" Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentGhost}" />
+                                                        <atom:Button IsGhost="True" IsEnabled="False"
+                                                                Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentGhostDisabled}" />
+                                                    </WrapPanel>
+                                                </Border>
+                                            </atom:ThemeConfigProvider>
+                                        </StackPanel>
+                                    </atom:FlexPanel>
+                                </DataTemplate>
+                            </gallery:ShowCaseItem.DeferredContentTemplate>
+                        </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
-                    SourceKey="button-ghost"
-                    Title="{product:ButtonShowCaseLangResource GhostButtonTitle}"
-                    Description="{product:ButtonShowCaseLangResource GhostButtonDescription}"
-                    IsDeferredContentEnabled="True">
-                    <gallery:ShowCaseItem.DeferredContentTemplate>
-                        <DataTemplate x:DataType="viewModels:ButtonViewModel">
-                    <atom:ThemeConfigProvider Config="{x:Static viewModels:ButtonViewModel.GhostDemoThemeConfig}">
-                        <Border Theme="{DynamicResource GhostDemoBackdropTheme}"
-                                Margin="10"
-                                Padding="10">
-                            <StackPanel Orientation="Vertical">
-                                <WrapPanel HorizontalAlignment="Stretch" Orientation="Horizontal">
-                                    <atom:Button ButtonType="Primary" IsGhost="True" Content="{product:ButtonShowCaseLangResource P2ContentPrimary}" />
-                                    <atom:Button ButtonType="Default" IsGhost="True" Content="{product:ButtonShowCaseLangResource P2ContentDefault}" />
-                                    <atom:Button ButtonType="Dashed" IsGhost="True" Content="{product:ButtonShowCaseLangResource P2ContentDashed}" />
-                                    <atom:Button ButtonType="Text" IsGhost="True" Content="{product:ButtonShowCaseLangResource P2ContentText}" />
-                                    <atom:Button ButtonType="Link" IsGhost="True" Content="{product:ButtonShowCaseLangResource P2ContentLink}" />
-                                    <atom:Button ButtonType="Primary" IsDanger="True" IsGhost="True" Content="{product:ButtonShowCaseLangResource P2ContentDanger}" />
-                                </WrapPanel>
-                                <WrapPanel HorizontalAlignment="Stretch" Orientation="Horizontal">
-                                    <atom:Button ButtonType="Primary" IsGhost="True"
-                                                 Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentPrimary}" />
-                                    <atom:Button ButtonType="Default" IsGhost="True"
-                                                 Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentDefault}" />
-                                    <atom:Button ButtonType="Text" IsGhost="True"
-                                                 Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentText}" />
-                                    <atom:Button ButtonType="Link" IsGhost="True"
-                                                 Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentLink}" />
-                                    <atom:Button ButtonType="Primary" IsDanger="True" IsGhost="True"
-                                                 Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentDanger}" />
-                                </WrapPanel>
-                            </StackPanel>
-                        </Border>
-                    </atom:ThemeConfigProvider>
-                        </DataTemplate>
-                    </gallery:ShowCaseItem.DeferredContentTemplate>
-                </gallery:ShowCaseItem>
+                        <gallery:ShowCaseItem
+                            SourceKey="button-gradient"
+                            Title="{product:ButtonShowCaseLangResource GradientButtonTitle}"
+                            Description="{product:ButtonShowCaseLangResource GradientButtonDescription}"
+                            BadgeText="v6.0.5"
+                            IsDeferredContentEnabled="True">
+                            <gallery:ShowCaseItem.DeferredContentTemplate>
+                                <DataTemplate x:DataType="viewModels:ButtonViewModel">
+                                    <atom:FlexPanel Wrap="Wrap" JustifyContent="Center" AlignItems="Center"
+                                                    ColumnSpacing="12" RowSpacing="10">
+                                        <atom:Button ButtonType="Primary"
+                                                Content="{product:ButtonShowCaseLangResource P2ContentGradient}">
+                                            <atom:Button.Background>
+                                                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                                                    <GradientStop Color="#5C47DA" Offset="0" />
+                                                    <GradientStop Color="#0778B2" Offset="1" />
+                                                </LinearGradientBrush>
+                                            </atom:Button.Background>
+                                        </atom:Button>
+                                        <atom:Button ButtonType="Primary"
+                                                Content="{product:ButtonShowCaseLangResource P2ContentWarmGradient}">
+                                            <atom:Button.Background>
+                                                <LinearGradientBrush StartPoint="0%,100%" EndPoint="100%,0%">
+                                                    <GradientStop Color="#D94B25" Offset="0" />
+                                                    <GradientStop Color="#BC650B" Offset="1" />
+                                                </LinearGradientBrush>
+                                            </atom:Button.Background>
+                                        </atom:Button>
+                                    </atom:FlexPanel>
+                                </DataTemplate>
+                            </gallery:ShowCaseItem.DeferredContentTemplate>
+                        </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
-                    SourceKey="button-disabled"
-                    Title="{product:ButtonShowCaseLangResource DisabledTitle}"
-                    Description="{product:ButtonShowCaseLangResource DisabledDescription}"
-                    IsDeferredContentEnabled="True">
-                    <gallery:ShowCaseItem.DeferredContentTemplate>
-                        <DataTemplate x:DataType="viewModels:ButtonViewModel">
-                    <StackPanel>
-                        <WrapPanel>
-                            <atom:Button ButtonType="Primary" Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentPrimary}" />
-                            <atom:Button ButtonType="Primary" IsEnabled="False"
-                                         Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentPrimaryDisabled}" />
-                        </WrapPanel>
-                        <WrapPanel>
-                            <atom:Button ButtonType="Default" Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentDefault}" />
-                            <atom:Button ButtonType="Default" IsEnabled="False" Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentDefaultDisabled}" />
-                        </WrapPanel>
-                        <WrapPanel>
-                            <atom:Button ButtonType="Dashed" Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentDashed}" />
-                            <atom:Button ButtonType="Dashed" IsEnabled="False"
-                                         Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentDashedDisabled}" />
-                        </WrapPanel>
-                        <WrapPanel>
-                            <atom:Button ButtonType="Text" Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentText}" />
-                            <atom:Button ButtonType="Text" IsEnabled="False"
-                                         Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentTextDisabled}" />
-                        </WrapPanel>
-                        <WrapPanel>
-                            <atom:Button ButtonType="Link" Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentLink}" />
-                            <atom:Button ButtonType="Link" IsEnabled="False"
-                                         Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentLinkDisabled}" />
-                        </WrapPanel>
+                        <gallery:ShowCaseItem
+                            SourceKey="button-color-variant"
+                            Title="{product:ButtonShowCaseLangResource ColorVariantTitle}"
+                            Description="{product:ButtonShowCaseLangResource ColorVariantDescription}"
+                            Span="Full"
+                            BadgeText="v6.0.5"
+                            IsDeferredContentEnabled="True">
+                            <gallery:ShowCaseItem.DeferredContentTemplate>
+                                <DataTemplate x:DataType="viewModels:ButtonViewModel">
+                                    <atom:ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                        <Grid HorizontalAlignment="Center" ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8"
+                                                RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
+                                            <atom:TextBlock Grid.Row="0" Grid.Column="0"
+                                                    VerticalAlignment="Center"
+                                                    Text="{product:ButtonShowCaseLangResource P2ColorDefault}" />
+                                            <atom:Button Grid.Row="0" Grid.Column="1" Color="Default" Variant="Solid" Content="{product:ButtonShowCaseLangResource P2ContentSolid}" />
+                                            <atom:Button Grid.Row="0" Grid.Column="2" Color="Default" Content="{product:ButtonShowCaseLangResource P2ContentOutlined}" />
+                                            <atom:Button Grid.Row="0" Grid.Column="3" Variant="Dashed" Content="{product:ButtonShowCaseLangResource P2ContentDashed}" />
+                                            <atom:Button Grid.Row="0" Grid.Column="4" Color="Default" Variant="Filled" Content="{product:ButtonShowCaseLangResource P2ContentFilled}" />
+                                            <atom:Button Grid.Row="0" Grid.Column="5" Color="Default" Variant="Text" Content="{product:ButtonShowCaseLangResource P2ContentText}" />
+                                            <atom:Button Grid.Row="0" Grid.Column="6" Color="Default" Variant="Link" Content="{product:ButtonShowCaseLangResource P2ContentLink}" />
+                                            <atom:TextBlock Grid.Row="1" Grid.Column="0"
+                                                    VerticalAlignment="Center"
+                                                    Text="{product:ButtonShowCaseLangResource P2ColorPrimary}" />
+                                            <atom:Button Grid.Row="1" Grid.Column="1" Color="Primary" Variant="Solid" Content="{product:ButtonShowCaseLangResource P2ContentSolid}" />
+                                            <atom:Button Grid.Row="1" Grid.Column="2" Color="Primary" Content="{product:ButtonShowCaseLangResource P2ContentOutlined}" />
+                                            <atom:Button Grid.Row="1" Grid.Column="3" Color="Primary" Variant="Dashed" Content="{product:ButtonShowCaseLangResource P2ContentDashed}" />
+                                            <atom:Button Grid.Row="1" Grid.Column="4" Color="Primary" Variant="Filled" Content="{product:ButtonShowCaseLangResource P2ContentFilled}" />
+                                            <atom:Button Grid.Row="1" Grid.Column="5" Color="Primary" Variant="Text" Content="{product:ButtonShowCaseLangResource P2ContentText}" />
+                                            <atom:Button Grid.Row="1" Grid.Column="6" Color="Primary" Variant="Link" Content="{product:ButtonShowCaseLangResource P2ContentLink}" />
+                                            <atom:TextBlock Grid.Row="2" Grid.Column="0"
+                                                    VerticalAlignment="Center"
+                                                    Text="{product:ButtonShowCaseLangResource P2ColorDanger}" />
+                                            <atom:Button Grid.Row="2" Grid.Column="1" Color="Danger" Variant="Solid" Content="{product:ButtonShowCaseLangResource P2ContentSolid}" />
+                                            <atom:Button Grid.Row="2" Grid.Column="2" Color="Danger" Variant="Outlined" Content="{product:ButtonShowCaseLangResource P2ContentOutlined}" />
+                                            <atom:Button Grid.Row="2" Grid.Column="3" Color="Danger" Variant="Dashed" Content="{product:ButtonShowCaseLangResource P2ContentDashed}" />
+                                            <atom:Button Grid.Row="2" Grid.Column="4" Color="Danger" Variant="Filled" Content="{product:ButtonShowCaseLangResource P2ContentFilled}" />
+                                            <atom:Button Grid.Row="2" Grid.Column="5" Color="Danger" Variant="Text" Content="{product:ButtonShowCaseLangResource P2ContentText}" />
+                                            <atom:Button Grid.Row="2" Grid.Column="6" Color="Danger" Variant="Link" Content="{product:ButtonShowCaseLangResource P2ContentLink}" />
+                                            <atom:TextBlock Grid.Row="3" Grid.Column="0"
+                                                    VerticalAlignment="Center"
+                                                    Text="{product:ButtonShowCaseLangResource P2ColorPink}" />
+                                            <atom:Button Grid.Row="3" Grid.Column="1" Color="Pink" Variant="Solid" Content="{product:ButtonShowCaseLangResource P2ContentSolid}" />
+                                            <atom:Button Grid.Row="3" Grid.Column="2" Color="Pink" Variant="Outlined" Content="{product:ButtonShowCaseLangResource P2ContentOutlined}" />
+                                            <atom:Button Grid.Row="3" Grid.Column="3" Color="Pink" Variant="Dashed" Content="{product:ButtonShowCaseLangResource P2ContentDashed}" />
+                                            <atom:Button Grid.Row="3" Grid.Column="4" Color="Pink" Variant="Filled" Content="{product:ButtonShowCaseLangResource P2ContentFilled}" />
+                                            <atom:Button Grid.Row="3" Grid.Column="5" Color="Pink" Variant="Text" Content="{product:ButtonShowCaseLangResource P2ContentText}" />
+                                            <atom:Button Grid.Row="3" Grid.Column="6" Color="Pink" Variant="Link" Content="{product:ButtonShowCaseLangResource P2ContentLink}" />
+                                            <atom:TextBlock Grid.Row="4" Grid.Column="0"
+                                                    VerticalAlignment="Center"
+                                                    Text="{product:ButtonShowCaseLangResource P2ColorPurple}" />
+                                            <atom:Button Grid.Row="4" Grid.Column="1" Color="Purple" Variant="Solid" Content="{product:ButtonShowCaseLangResource P2ContentSolid}" />
+                                            <atom:Button Grid.Row="4" Grid.Column="2" Color="Purple" Variant="Outlined" Content="{product:ButtonShowCaseLangResource P2ContentOutlined}" />
+                                            <atom:Button Grid.Row="4" Grid.Column="3" Color="Purple" Variant="Dashed" Content="{product:ButtonShowCaseLangResource P2ContentDashed}" />
+                                            <atom:Button Grid.Row="4" Grid.Column="4" Color="Purple" Variant="Filled" Content="{product:ButtonShowCaseLangResource P2ContentFilled}" />
+                                            <atom:Button Grid.Row="4" Grid.Column="5" Color="Purple" Variant="Text" Content="{product:ButtonShowCaseLangResource P2ContentText}" />
+                                            <atom:Button Grid.Row="4" Grid.Column="6" Color="Purple" Variant="Link" Content="{product:ButtonShowCaseLangResource P2ContentLink}" />
+                                            <atom:TextBlock Grid.Row="5" Grid.Column="0"
+                                                    VerticalAlignment="Center"
+                                                    Text="{product:ButtonShowCaseLangResource P2ColorCyan}" />
+                                            <atom:Button Grid.Row="5" Grid.Column="1" Color="Cyan" Variant="Solid" Content="{product:ButtonShowCaseLangResource P2ContentSolid}" />
+                                            <atom:Button Grid.Row="5" Grid.Column="2" Color="Cyan" Variant="Outlined" Content="{product:ButtonShowCaseLangResource P2ContentOutlined}" />
+                                            <atom:Button Grid.Row="5" Grid.Column="3" Color="Cyan" Variant="Dashed" Content="{product:ButtonShowCaseLangResource P2ContentDashed}" />
+                                            <atom:Button Grid.Row="5" Grid.Column="4" Color="Cyan" Variant="Filled" Content="{product:ButtonShowCaseLangResource P2ContentFilled}" />
+                                            <atom:Button Grid.Row="5" Grid.Column="5" Color="Cyan" Variant="Text" Content="{product:ButtonShowCaseLangResource P2ContentText}" />
+                                            <atom:Button Grid.Row="5" Grid.Column="6" Color="Cyan" Variant="Link" Content="{product:ButtonShowCaseLangResource P2ContentLink}" />
+                                        </Grid>
+                                    </atom:ScrollViewer>
+                                </DataTemplate>
+                            </gallery:ShowCaseItem.DeferredContentTemplate>
+                        </gallery:ShowCaseItem>
 
-                        <WrapPanel>
-                            <atom:Button ButtonType="Primary" IsDanger="True"
-                                         Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentDangerPrimary}" />
-                            <atom:Button ButtonType="Primary" IsDanger="True" IsEnabled="False"
-                                         Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentDangerPrimaryDisabled}" />
-                        </WrapPanel>
-                        <WrapPanel>
-                            <atom:Button ButtonType="Default" IsDanger="True"
-                                         Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentDangerDefault}" />
-                            <atom:Button ButtonType="Default" IsDanger="True" IsEnabled="False"
-                                         Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentDangerDefaultDisabled}" />
-                        </WrapPanel>
-                        <WrapPanel>
-                            <atom:Button ButtonType="Text" IsDanger="True"
-                                         Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentDangerText}" />
-                            <atom:Button ButtonType="Text" IsDanger="True" IsEnabled="False"
-                                         Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentDangerTextDisabled}" />
-                        </WrapPanel>
-                        <WrapPanel>
-                            <atom:Button ButtonType="Link" IsDanger="True"
-                                         Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentDangerLink}" />
-                            <atom:Button ButtonType="Link" IsDanger="True" IsEnabled="False"
-                                         Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentDangerLinkDisabled}" />
-                        </WrapPanel>
-
-                        <atom:ThemeConfigProvider Config="{x:Static viewModels:ButtonViewModel.GhostDemoThemeConfig}">
-                            <Border Theme="{DynamicResource GhostDemoBackdropTheme}">
-                                <WrapPanel>
-                                    <atom:Button IsGhost="True" Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentGhost}" />
-                                    <atom:Button IsGhost="True" IsEnabled="False"
-                                                 Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}" Content="{product:ButtonShowCaseLangResource P2ContentGhostDisabled}" />
-                                </WrapPanel>
-                            </Border>
-                        </atom:ThemeConfigProvider>
-
-                    </StackPanel>
-                        </DataTemplate>
-                    </gallery:ShowCaseItem.DeferredContentTemplate>
-                </gallery:ShowCaseItem>
-
-                <gallery:ShowCaseItem
-                    SourceKey="button-gradient"
-                    Title="{product:ButtonShowCaseLangResource GradientButtonTitle}"
-                    Description="{product:ButtonShowCaseLangResource GradientButtonDescription}"
-                    BadgeText="v6.0.5"
-                    IsDeferredContentEnabled="True">
-                    <gallery:ShowCaseItem.DeferredContentTemplate>
-                        <DataTemplate x:DataType="viewModels:ButtonViewModel">
-                            <WrapPanel Orientation="Horizontal"
-                                       ItemSpacing="12"
-                                       LineSpacing="12">
-                                <atom:Button ButtonType="Primary"
-                                             Content="{product:ButtonShowCaseLangResource P2ContentGradient}">
-                                    <atom:Button.Background>
-                                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-                                            <GradientStop Color="#6253E1" Offset="0" />
-                                            <GradientStop Color="#04BEFE" Offset="1" />
-                                        </LinearGradientBrush>
-                                    </atom:Button.Background>
-                                </atom:Button>
-                                <atom:Button ButtonType="Primary"
-                                             Content="{product:ButtonShowCaseLangResource P2ContentWarmGradient}">
-                                    <atom:Button.Background>
-                                        <LinearGradientBrush StartPoint="0%,100%" EndPoint="100%,0%">
-                                            <GradientStop Color="#FF7A45" Offset="0" />
-                                            <GradientStop Color="#FFD666" Offset="1" />
-                                        </LinearGradientBrush>
-                                    </atom:Button.Background>
-                                </atom:Button>
-                            </WrapPanel>
-                        </DataTemplate>
-                    </gallery:ShowCaseItem.DeferredContentTemplate>
-                </gallery:ShowCaseItem>
-
-                <gallery:ShowCaseItem
-                    SourceKey="button-color-variant"
-                    Title="{product:ButtonShowCaseLangResource ColorVariantTitle}"
-                    Description="{product:ButtonShowCaseLangResource ColorVariantDescription}"
-                    IsOccupyEntireRow="True"
-                    BadgeText="v6.0.5"
-                    IsDeferredContentEnabled="True">
-                    <gallery:ShowCaseItem.DeferredContentTemplate>
-                        <DataTemplate x:DataType="viewModels:ButtonViewModel">
-                            <Grid ColumnDefinitions="72,Auto,Auto,Auto,Auto,Auto,Auto"
-                                  RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
-                                <atom:TextBlock Grid.Row="0" Grid.Column="0"
-                                                VerticalAlignment="Center"
-                                                Text="{product:ButtonShowCaseLangResource P2ColorDefault}" />
-                                <atom:Button Grid.Row="0" Grid.Column="1" Color="Default" Variant="Solid" Content="{product:ButtonShowCaseLangResource P2ContentSolid}" />
-                                <atom:Button Grid.Row="0" Grid.Column="2" Color="Default" Content="{product:ButtonShowCaseLangResource P2ContentOutlined}" />
-                                <atom:Button Grid.Row="0" Grid.Column="3" Variant="Dashed" Content="{product:ButtonShowCaseLangResource P2ContentDashed}" />
-                                <atom:Button Grid.Row="0" Grid.Column="4" Color="Default" Variant="Filled" Content="{product:ButtonShowCaseLangResource P2ContentFilled}" />
-                                <atom:Button Grid.Row="0" Grid.Column="5" Color="Default" Variant="Text" Content="{product:ButtonShowCaseLangResource P2ContentText}" />
-                                <atom:Button Grid.Row="0" Grid.Column="6" Color="Default" Variant="Link" Content="{product:ButtonShowCaseLangResource P2ContentLink}" />
-
-                                <atom:TextBlock Grid.Row="1" Grid.Column="0"
-                                                VerticalAlignment="Center"
-                                                Text="{product:ButtonShowCaseLangResource P2ColorPrimary}" />
-                                <atom:Button Grid.Row="1" Grid.Column="1" Color="Primary" Variant="Solid" Content="{product:ButtonShowCaseLangResource P2ContentSolid}" />
-                                <atom:Button Grid.Row="1" Grid.Column="2" Color="Primary" Content="{product:ButtonShowCaseLangResource P2ContentOutlined}" />
-                                <atom:Button Grid.Row="1" Grid.Column="3" Color="Primary" Variant="Dashed" Content="{product:ButtonShowCaseLangResource P2ContentDashed}" />
-                                <atom:Button Grid.Row="1" Grid.Column="4" Color="Primary" Variant="Filled" Content="{product:ButtonShowCaseLangResource P2ContentFilled}" />
-                                <atom:Button Grid.Row="1" Grid.Column="5" Color="Primary" Variant="Text" Content="{product:ButtonShowCaseLangResource P2ContentText}" />
-                                <atom:Button Grid.Row="1" Grid.Column="6" Color="Primary" Variant="Link" Content="{product:ButtonShowCaseLangResource P2ContentLink}" />
-
-                                <atom:TextBlock Grid.Row="2" Grid.Column="0"
-                                                VerticalAlignment="Center"
-                                                Text="{product:ButtonShowCaseLangResource P2ColorDanger}" />
-                                <atom:Button Grid.Row="2" Grid.Column="1" Color="Danger" Variant="Solid" Content="{product:ButtonShowCaseLangResource P2ContentSolid}" />
-                                <atom:Button Grid.Row="2" Grid.Column="2" Color="Danger" Variant="Outlined" Content="{product:ButtonShowCaseLangResource P2ContentOutlined}" />
-                                <atom:Button Grid.Row="2" Grid.Column="3" Color="Danger" Variant="Dashed" Content="{product:ButtonShowCaseLangResource P2ContentDashed}" />
-                                <atom:Button Grid.Row="2" Grid.Column="4" Color="Danger" Variant="Filled" Content="{product:ButtonShowCaseLangResource P2ContentFilled}" />
-                                <atom:Button Grid.Row="2" Grid.Column="5" Color="Danger" Variant="Text" Content="{product:ButtonShowCaseLangResource P2ContentText}" />
-                                <atom:Button Grid.Row="2" Grid.Column="6" Color="Danger" Variant="Link" Content="{product:ButtonShowCaseLangResource P2ContentLink}" />
-
-                                <atom:TextBlock Grid.Row="3" Grid.Column="0"
-                                                VerticalAlignment="Center"
-                                                Text="{product:ButtonShowCaseLangResource P2ColorPink}" />
-                                <atom:Button Grid.Row="3" Grid.Column="1" Color="Pink" Variant="Solid" Content="{product:ButtonShowCaseLangResource P2ContentSolid}" />
-                                <atom:Button Grid.Row="3" Grid.Column="2" Color="Pink" Variant="Outlined" Content="{product:ButtonShowCaseLangResource P2ContentOutlined}" />
-                                <atom:Button Grid.Row="3" Grid.Column="3" Color="Pink" Variant="Dashed" Content="{product:ButtonShowCaseLangResource P2ContentDashed}" />
-                                <atom:Button Grid.Row="3" Grid.Column="4" Color="Pink" Variant="Filled" Content="{product:ButtonShowCaseLangResource P2ContentFilled}" />
-                                <atom:Button Grid.Row="3" Grid.Column="5" Color="Pink" Variant="Text" Content="{product:ButtonShowCaseLangResource P2ContentText}" />
-                                <atom:Button Grid.Row="3" Grid.Column="6" Color="Pink" Variant="Link" Content="{product:ButtonShowCaseLangResource P2ContentLink}" />
-
-                                <atom:TextBlock Grid.Row="4" Grid.Column="0"
-                                                VerticalAlignment="Center"
-                                                Text="{product:ButtonShowCaseLangResource P2ColorPurple}" />
-                                <atom:Button Grid.Row="4" Grid.Column="1" Color="Purple" Variant="Solid" Content="{product:ButtonShowCaseLangResource P2ContentSolid}" />
-                                <atom:Button Grid.Row="4" Grid.Column="2" Color="Purple" Variant="Outlined" Content="{product:ButtonShowCaseLangResource P2ContentOutlined}" />
-                                <atom:Button Grid.Row="4" Grid.Column="3" Color="Purple" Variant="Dashed" Content="{product:ButtonShowCaseLangResource P2ContentDashed}" />
-                                <atom:Button Grid.Row="4" Grid.Column="4" Color="Purple" Variant="Filled" Content="{product:ButtonShowCaseLangResource P2ContentFilled}" />
-                                <atom:Button Grid.Row="4" Grid.Column="5" Color="Purple" Variant="Text" Content="{product:ButtonShowCaseLangResource P2ContentText}" />
-                                <atom:Button Grid.Row="4" Grid.Column="6" Color="Purple" Variant="Link" Content="{product:ButtonShowCaseLangResource P2ContentLink}" />
-
-                                <atom:TextBlock Grid.Row="5" Grid.Column="0"
-                                                VerticalAlignment="Center"
-                                                Text="{product:ButtonShowCaseLangResource P2ColorCyan}" />
-                                <atom:Button Grid.Row="5" Grid.Column="1" Color="Cyan" Variant="Solid" Content="{product:ButtonShowCaseLangResource P2ContentSolid}" />
-                                <atom:Button Grid.Row="5" Grid.Column="2" Color="Cyan" Variant="Outlined" Content="{product:ButtonShowCaseLangResource P2ContentOutlined}" />
-                                <atom:Button Grid.Row="5" Grid.Column="3" Color="Cyan" Variant="Dashed" Content="{product:ButtonShowCaseLangResource P2ContentDashed}" />
-                                <atom:Button Grid.Row="5" Grid.Column="4" Color="Cyan" Variant="Filled" Content="{product:ButtonShowCaseLangResource P2ContentFilled}" />
-                                <atom:Button Grid.Row="5" Grid.Column="5" Color="Cyan" Variant="Text" Content="{product:ButtonShowCaseLangResource P2ContentText}" />
-                                <atom:Button Grid.Row="5" Grid.Column="6" Color="Cyan" Variant="Link" Content="{product:ButtonShowCaseLangResource P2ContentLink}" />
-                            </Grid>
-                        </DataTemplate>
-                    </gallery:ShowCaseItem.DeferredContentTemplate>
-                </gallery:ShowCaseItem>
-
-                <gallery:ShowCaseItem
-                    SourceKey="button-semantic-part"
-                    Title="{product:ButtonShowCaseLangResource SemanticPartStyleTitle}"
-                    Description="{product:ButtonShowCaseLangResource SemanticPartStyleDescription}"
-                    IsOccupyEntireRow="True"
-                    BadgeText="v6.1.3"
-                    IsDeferredContentEnabled="True">
-                    <gallery:ShowCaseItem.DeferredContentTemplate>
-                        <DataTemplate x:DataType="viewModels:ButtonViewModel">
-                            <StackPanel Orientation="Horizontal"
-                                        HorizontalAlignment="Left"
-                                        Spacing="8">
-                                <StackPanel.Styles>
-                                    <Style Selector="atom|Button.semantic-part-demo">
-                                        <Setter Property="Margin" Value="0" />
-                                        <Setter Property="Padding" Value="16,8" />
-                                        <Setter Property="BorderBrush"
-                                                Value="{atom:SharedTokenResource ColorBorder}" />
-                                        <Setter Property="CornerRadius"
-                                                Value="{atom:SharedTokenResource BorderRadius}" />
-                                        <atom:ButtonIconStyle x:SetterTargetType="Control">
-                                            <Setter Property="Opacity" Value="0.8" />
-                                        </atom:ButtonIconStyle>
-                                        <atom:ButtonContentStyle x:SetterTargetType="ContentPresenter">
-                                            <Setter Property="Foreground"
-                                                    Value="{atom:SharedTokenResource ColorText}" />
-                                        </atom:ButtonContentStyle>
-                                    </Style>
-                                    <Style Selector="atom|Button.semantic-part-demo.semantic-object">
-                                        <Setter Property="Effect">
-                                            <DropShadowEffect OffsetX="0"
-                                                              OffsetY="1"
-                                                              BlurRadius="2"
-                                                              Color="#0D000000" />
-                                        </Setter>
-                                    </Style>
-                                    <Style Selector="atom|Button.semantic-part-demo[ButtonType=Primary]">
-                                        <Setter Property="Background" Value="#171717" />
-                                        <atom:ButtonContentStyle x:SetterTargetType="ContentPresenter">
-                                            <Setter Property="Foreground" Value="#FFFFFF" />
-                                        </atom:ButtonContentStyle>
-                                    </Style>
-                                </StackPanel.Styles>
-
-                                <atom:Button Classes="semantic-part-demo semantic-object"
-                                             Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}"
-                                             Content="{product:ButtonShowCaseLangResource P2ContentSemanticObject}" />
-                                <atom:Button Classes="semantic-part-demo"
-                                             ButtonType="Primary"
-                                             Content="{product:ButtonShowCaseLangResource P2ContentSemanticFunction}" />
-                            </StackPanel>
-                        </DataTemplate>
-                    </gallery:ShowCaseItem.DeferredContentTemplate>
-                </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                        <gallery:ShowCaseItem
+                            SourceKey="button-semantic-part"
+                            Title="{product:ButtonShowCaseLangResource SemanticPartStyleTitle}"
+                            Description="{product:ButtonShowCaseLangResource SemanticPartStyleDescription}"
+                            Span="Full"
+                            BadgeText="v6.1.3"
+                            IsDeferredContentEnabled="True">
+                            <gallery:ShowCaseItem.DeferredContentTemplate>
+                                <DataTemplate x:DataType="viewModels:ButtonViewModel">
+                                    <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center" ItemSpacing="8" LineSpacing="8">
+                                        <WrapPanel.Styles>
+                                            <Style Selector="atom|Button.semantic-part-demo">
+                                                <Setter Property="Margin" Value="0" />
+                                                <Setter Property="Padding" Value="16,8" />
+                                                <Setter Property="BorderBrush"
+                                                        Value="{atom:SharedTokenResource ColorBorder}" />
+                                                <Setter Property="CornerRadius"
+                                                        Value="{atom:SharedTokenResource BorderRadius}" />
+                                                <atom:ButtonIconStyle x:SetterTargetType="Control">
+                                                    <Setter Property="Opacity" Value="0.8" />
+                                                </atom:ButtonIconStyle>
+                                                <atom:ButtonContentStyle x:SetterTargetType="ContentPresenter">
+                                                    <Setter Property="Foreground"
+                                                            Value="{atom:SharedTokenResource ColorText}" />
+                                                </atom:ButtonContentStyle>
+                                            </Style>
+                                            <Style Selector="atom|Button.semantic-part-demo.semantic-object">
+                                                <Setter Property="Effect">
+                                                    <DropShadowEffect OffsetX="0"
+                                                            OffsetY="1"
+                                                            BlurRadius="2"
+                                                            Color="#0D000000" />
+                                                </Setter>
+                                            </Style>
+                                            <Style Selector="atom|Button.semantic-part-demo[ButtonType=Primary]">
+                                                <Setter Property="Background" Value="#171717" />
+                                                <atom:ButtonContentStyle x:SetterTargetType="ContentPresenter">
+                                                    <Setter Property="Foreground" Value="#FFFFFF" />
+                                                </atom:ButtonContentStyle>
+                                            </Style>
+                                        </WrapPanel.Styles>
+                                        <atom:Button Classes="semantic-part-demo semantic-object"
+                                                Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}"
+                                                Content="{product:ButtonShowCaseLangResource P2ContentSemanticObject}" />
+                                        <atom:Button Classes="semantic-part-demo"
+                                                ButtonType="Primary"
+                                                Content="{product:ButtonShowCaseLangResource P2ContentSemanticFunction}" />
+                                    </WrapPanel>
+                                </DataTemplate>
+                            </gallery:ShowCaseItem.DeferredContentTemplate>
+                        </gallery:ShowCaseItem>
+                    </gallery:ShowCasePanel>
+                </v:ExampleReader>
+                <WrapPanel Name="Related" ItemSpacing="6" LineSpacing="4">
+                    <TextBlock FontSize="13" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,8,0"
+                               Text="{product:CaseNavigationLangResource RelatedExamples}" Foreground="{DynamicResource GuideInk}" />
+                    <ItemsControl Name="RelatedLinks">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel ItemSpacing="6" LineSpacing="4" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="nav:GalleryCatalogEntry">
+                                <atom:Button Classes="example-tool" ButtonType="Text" Click="HandleRelatedClick"
+                                             Content="{Binding TechnicalName}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </WrapPanel>
+            </StackPanel>
         </gallery:GalleryShowCaseHost>
     </Grid>
 </UserControl>

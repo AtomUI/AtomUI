@@ -1,5 +1,7 @@
 using AtomUI.Controls;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Templates;
 using Avalonia.VisualTree;
 using D = AtomUI.Desktop.Controls;
 
@@ -48,6 +50,8 @@ internal static partial class Cases
     {
         yield return new(typeof(D.TopNav), "markup-navnode-switch-owner", DynamicResource, Subject: typeof(D.NavNode));
         yield return new(typeof(D.TimerStatistic), "timer-detach-reattach", Timer);
+        yield return new(typeof(DeferredContentControl), "viewport-retain-replace-detach", DeferredContent);
+        yield return new(typeof(AsyncImage), "lazy-viewport-detach-reenter", LazyImage);
         yield return new(typeof(AsyncImage), "decode-reload-replace-fallback", Image);
         yield return new(typeof(TextReveal), "animated-text-replay-interrupt", Motion);
         yield return new(typeof(D.ListBox), "recycle-scroll-reset", Virtualize);
@@ -78,6 +82,74 @@ internal static partial class Cases
         row.Check(ticks == stopped, "countdown continued after detach");
         await Mount(host, timer);
         await Program.Until(() => ticks > stopped + 1);
+    }
+
+    private sealed class DeferredRoot : Border, IDisposable
+    {
+        internal int Releases { get; private set; }
+
+        public void Dispose() => Releases++;
+    }
+
+    private static async Task DeferredContent(DemoWindow host, Observation row)
+    {
+        var builds = 0;
+        var target = new DeferredContentControl
+        {
+            Height = 60,
+            ContentTemplate = new FuncTemplate<Control>(() =>
+            {
+                builds++;
+                return new DeferredRoot { Child = new D.Button { Content = "Preview" } };
+            })
+        };
+        var parent = new Border { Child = target };
+        var stack = new StackPanel { Children = { new Border { Height = 240 }, parent } };
+        var scroll = new ScrollViewer { Height = 120, Content = stack };
+        await Mount(host, scroll);
+        row.Track(target);
+        row.Check(builds == 0, "created outside viewport");
+
+        scroll.Offset = new Vector(0, 240);
+        await Program.Until(() => target.Content is DeferredRoot { IsLoaded: true });
+        var first = (DeferredRoot)target.Content!;
+        row.Tree(first);
+        parent.IsVisible = false;
+        await Program.Frame(host);
+        row.Check(target.Content == first && first.Releases == 0, "hidden content was discarded");
+        parent.IsVisible = true;
+        target.ContentTemplate = new FuncTemplate<Control>(() => new DeferredRoot());
+        row.Check(first.Releases == 1 && first.Parent is null, "old template root still owned");
+        scroll.Offset = new Vector(0, 240);
+        await Program.Until(() => target.Content is DeferredRoot { IsLoaded: true });
+        var second = (DeferredRoot)target.Content!;
+        row.Track(second);
+        parent.Child = null;
+        row.Check(second.Releases == 1 && first.Releases == 1 && target.Content is null, "detach release count");
+        parent.IsVisible = false;
+        parent.IsVisible = true;
+        await Program.Frame(host);
+        row.Check(builds == 1 && target.Content is null, "observer survived detach");
+        row.Keep(scroll);
+    }
+
+    private static async Task LazyImage(DemoWindow host, Observation row)
+    {
+        var image = new AsyncImage { Width = 64, Height = 64, IsLazy = true, Source = new BytesImageSource(SampleImage()) };
+        var parent = new Border { IsVisible = false, Child = image };
+        var container = new Grid { Children = { parent } };
+        await Mount(host, container);
+        row.Track(image);
+        row.Check(image.LoadState == ImageLoadState.Idle, "loaded under hidden ancestor");
+        parent.Child = null;
+        parent.IsVisible = true;
+        await Program.Frame(host);
+        row.Check(!image.IsImageLoading && !image.IsImageLoaded, "detached lazy image started");
+        parent.Child = image;
+        await Program.Until(() => image.IsImageLoaded);
+        parent.Child = null;
+        row.Check(!image.IsImageLoaded && !image.IsImageLoading, "image not released");
+        row.Keep(container);
     }
 
     private static async Task Image(DemoWindow host, Observation row)

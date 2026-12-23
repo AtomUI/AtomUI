@@ -4,6 +4,9 @@
 候选包的验收范围和放行条件由 [NuGet 发布质量门禁规范](release-quality-gates.md)统一规定。
 使用 `project-version-release` 技能时，须按两份规范核对本次发布的实际证据。
 
+**常规发布默认跳过独立演练。** 用户授权正式发布后，只触发一次 Release 工作流，在同一次运行中完成打包、
+六道门禁验收和推送。只有用户明确要求演练，或需要验证首次接入、门禁放行条件变更时，才另行演练。
+
 ## 适用范围
 
 用户要求发布或准备 AtomUI 版本，或评审发布就绪时适用。正式 changelog 摘要仍由 `CHANGELOG.md` 与
@@ -135,11 +138,11 @@ NuGet 包到 nuget.org 的入口。推包使用 GitHub OIDC 换取临时 NuGet �
 
 ### 构建与推送
 
-1. 手动触发 workflow。`PublishToNuget` 默认为 `false`。仅构建时可用 `TargetRef` 选择分支、标签或提交，
-   构建 Job 完成验包并上传产物，推送 Job 跳过。
-2. 正式发布需经授权，从 `release/6.0` 触发，设置 `PublishToNuget=true` 和 `BuildType=Release`。
+1. 正式发布需经授权，从 `release/6.0` 直接触发一次，显式设置 `PublishToNuget=true` 和 `BuildType=Release`。
    正式构建固定检出本次运行的 `github.sha`。`TargetRef` 须为 `release/6.0` 或本次运行的提交 SHA，
    其他值应在构建前报错。
+2. 仅构建或独立演练时，保留手动触发表单的安全默认值 `PublishToNuget=false`。此时可用 `TargetRef`
+   选择分支、标签或提交，构建 Job 完成验包并上传产物，推送 Job 跳过。只要求演练时，完成门禁核验后结束。
 3. 构建 Job 调用 [BuildNuGetPackages.ps1](../../../scripts/BuildNuGetPackages.ps1)，按
    [正式包清单](../../../scripts/NuGetPackageProjects.ps1) 打包。包校验和本地 feed 验证通过后，上传本次运行的
    `.nupkg`、API Breaks 文件和产物清单。清单记录源码提交、包 ID、版本、包文件与 API Breaks 文件的 SHA-256。比较日志和审核依据独立保存。正式发布仍须满足本文的发布就绪门禁。
@@ -172,14 +175,16 @@ NuGet 包到 nuget.org 的入口。推包使用 GitHub OIDC 换取临时 NuGet �
 
 ### 切换验收与失败重试
 
-1. 静态检查 workflow，然后以 `PublishToNuget=false` 运行一次。核对完整包清单和 artifact，确认推送 Job 跳过。
+1. 首次接入可信发布或更改门禁放行条件时，静态检查 workflow，然后以 `PublishToNuget=false` 演练一次。
+   核对完整包清单和 artifact，确认推送 Job 跳过。
    验证从其他 ref 启动的发布、指向其他提交的 `TargetRef` 以及 `Debug` 发布均被拒绝。
 2. 首次正式 OIDC 发布使用下一个已批准的新版本。推送前逐个核对目标包 ID 和版本，确认该版本尚未发布。
-   推送后按 artifact 清单逐个确认指定版本已可从 nuget.org 下载，并记录 Actions 运行及提交 SHA。
-   远端检查使用 [NuGet 包内容接口](https://learn.microsoft.com/en-us/nuget/api/package-base-address-resource)。
-3. 部分推送失败时，先盘点已发布项，确认其对应本次产物，再重跑同一次运行的推送 Job 并复用原 artifact。
-   推送 Job 比较已公开包和原产物的内容，允许 NuGet.org 附加仓库签名。仅补推缺失包，最终仍须逐包确认。
-   已有同版本包若内容不同，按发布后前向修复流程处理。
+   推送后由工作流按清单向 [NuGet 包内容接口](https://learn.microsoft.com/en-us/nuget/api/package-base-address-resource)
+   发送 HTTP HEAD 请求，确认各版本可用，并记录 Actions 运行及提交 SHA。
+   发布完成和失败重试均不从 NuGet.org 下载本次版本的包做内容比对，也不在本机重复执行该步骤。
+3. 部分推送失败时，核对原运行的推送记录，只重跑同一次运行的推送 Job，复用原 artifact。
+   重试时 HTTP 200 表示该版本已可用，跳过该包。只补推返回 404 的包，其他响应阻止推送。
+   首次推送发现同版本已存在时仍须停止，不能用重试绕过版本冲突。
 4. 首次 OIDC 发布整批验收通过后，核对旧密钥的使用范围，再移除 GitHub 的 `NUGET_API_KEY` Secret 并在
    NuGet.org 撤销旧密钥。
 

@@ -561,5 +561,30 @@
         <source>View all COUNT demos</source>
       </segment>
     </unit>
+    <unit id="ExampleCode">
+      <segment>
+        <source>Source</source>
+      </segment>
+    </unit>
+    <unit id="MoreExamples">
+      <segment>
+        <source>More examples</source>
+      </segment>
+    </unit>
+    <unit id="SingleColumn">
+      <segment>
+        <source>Single column</source>
+      </segment>
+    </unit>
+    <unit id="TwoColumns">
+      <segment>
+        <source>Two columns</source>
+      </segment>
+    </unit>
+    <unit id="RelatedExamples">
+      <segment>
+        <source>Related components</source>
+      </segment>
+    </unit>
   </file>
 </xliff>

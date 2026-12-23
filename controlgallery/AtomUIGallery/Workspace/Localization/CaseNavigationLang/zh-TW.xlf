@@ -673,5 +673,35 @@
         <target state="translated">檢視全部 COUNT 個示範頁</target>
       </segment>
     </unit>
+    <unit id="ExampleCode">
+      <segment>
+        <source>Source</source>
+        <target state="translated">原始碼</target>
+      </segment>
+    </unit>
+    <unit id="MoreExamples">
+      <segment>
+        <source>More examples</source>
+        <target state="translated">更多用法</target>
+      </segment>
+    </unit>
+    <unit id="SingleColumn">
+      <segment>
+        <source>Single column</source>
+        <target state="translated">單欄</target>
+      </segment>
+    </unit>
+    <unit id="TwoColumns">
+      <segment>
+        <source>Two columns</source>
+        <target state="translated">雙欄</target>
+      </segment>
+    </unit>
+    <unit id="RelatedExamples">
+      <segment>
+        <source>Related components</source>
+        <target state="translated">同類元件</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

@@ -1,10 +1,9 @@
-using System.Reactive.Disposables;
+using AtomUI.Controls.Primitives;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
-using Avalonia.Layout;
 using Avalonia.Media;
 
 namespace AtomUI.Controls;
@@ -28,6 +27,8 @@ namespace AtomUI.Controls;
 [PseudoClasses(":loading", ":loaded", ":failed", ":fallback", ":has-image")]
 public class AsyncImage : TemplatedControl, IImageLoadControl, IImageLoadControllerHost
 {
+    #region 公共属性定义
+
     /// <summary>
     /// Identifies the <see cref="Source" /> property.
     /// </summary>
@@ -147,35 +148,6 @@ public class AsyncImage : TemplatedControl, IImageLoadControl, IImageLoadControl
     /// </summary>
     public static readonly DirectProperty<AsyncImage, bool> IsImageLoadFailedProperty =
         AvaloniaProperty.RegisterDirect<AsyncImage, bool>(nameof(IsImageLoadFailed), control => control.IsImageLoadFailed);
-
-    // True while a Source waits for the viewport gate, so the theme can show the lazy placeholder.
-    internal static readonly DirectProperty<AsyncImage, bool> IsViewportPendingProperty =
-        AvaloniaProperty.RegisterDirect<AsyncImage, bool>(nameof(IsViewportPending), control => control.IsViewportPending);
-
-    internal static readonly DirectProperty<AsyncImage, IImage?> LoadedImageProperty =
-        AvaloniaProperty.RegisterDirect<AsyncImage, IImage?>(nameof(LoadedImage), control => control.LoadedImage);
-
-    private readonly ImageLoadController _controller;
-    private ImageLoadState _loadState;
-    private ImageLoadError? _loadError;
-    private ImageLoadProgress? _loadProgress;
-    private bool _isImageLoading;
-    private bool _isImageLoaded;
-    private bool _isImageLoadFailed;
-    private IImage? _loadedImage;
-    private bool _isAttached;
-    private Size _lastMeasureAvailableSize;
-    private bool _hasMeasureAvailableSize;
-    private bool _isViewportGated;
-    private bool _isViewportPending;
-    private bool _isReleased;
-    private CompositeDisposable? _viewportSubscription;
-    private Rect? _lastEffectiveViewport;
-
-    public AsyncImage()
-    {
-        _controller = new ImageLoadController(this);
-    }
 
     /// <summary>
     /// Gets or sets the image to load and display, or <see langword="null" /> to show no image.
@@ -369,17 +341,15 @@ public class AsyncImage : TemplatedControl, IImageLoadControl, IImageLoadControl
         set => SetValue(ErrorContentTemplateProperty, value);
     }
 
+    private ImageLoadState _loadState;
+
     /// <summary>
     /// Gets the state of the current image load. It is <see cref="ImageLoadState.Loaded" /> also while the
     /// fallback image is shown.
     /// </summary>
     public ImageLoadState LoadState => _loadState;
 
-    internal bool IsViewportPending
-    {
-        get => _isViewportPending;
-        private set => SetAndRaise(IsViewportPendingProperty, ref _isViewportPending, value);
-    }
+    private ImageLoadError? _loadError;
 
     /// <summary>
     /// Gets why the image load failed. It is <see langword="null" /> unless <see cref="LoadState" /> is
@@ -388,11 +358,15 @@ public class AsyncImage : TemplatedControl, IImageLoadControl, IImageLoadControl
     /// </summary>
     public ImageLoadError? LoadError => _loadError;
 
+    private ImageLoadProgress? _loadProgress;
+
     /// <summary>
     /// Gets how far the running image load has advanced. It is <see langword="null" /> unless
     /// <see cref="LoadState" /> is <see cref="ImageLoadState.Loading" />.
     /// </summary>
     public ImageLoadProgress? LoadProgress => _loadProgress;
+
+    private bool _isImageLoading;
 
     /// <summary>
     /// Gets a value indicating whether an image load is running. This includes a re-decode of the shown image,
@@ -400,11 +374,15 @@ public class AsyncImage : TemplatedControl, IImageLoadControl, IImageLoadControl
     /// </summary>
     public bool IsImageLoading => _isImageLoading;
 
+    private bool _isImageLoaded;
+
     /// <summary>
     /// Gets a value indicating whether the last image load ended with a shown image, the fallback image
     /// included. The value is <see langword="false" /> while the next image is loading.
     /// </summary>
     public bool IsImageLoaded => _isImageLoaded;
+
+    private bool _isImageLoadFailed;
 
     /// <summary>
     /// Gets a value indicating whether the image load ended with an error and no image is shown. It is
@@ -412,7 +390,9 @@ public class AsyncImage : TemplatedControl, IImageLoadControl, IImageLoadControl
     /// </summary>
     public bool IsImageLoadFailed => _isImageLoadFailed;
 
-    internal IImage? LoadedImage => _loadedImage;
+    #endregion
+
+    #region 公共事件定义
 
     /// <summary>
     /// Raised on the UI thread after a loaded image has become the shown image and <see cref="LoadState" /> has
@@ -429,9 +409,47 @@ public class AsyncImage : TemplatedControl, IImageLoadControl, IImageLoadControl
     /// </summary>
     public event EventHandler<ImageFailedEventArgs>? ImageFailed;
 
-    Visual IImageLoadControllerHost.Visual => this;
+    #endregion
 
-    bool IImageLoadControllerHost.IsImageLoadAttached => _isAttached && !_isViewportGated;
+    #region 内部属性定义
+
+    // True while a Source waits for the viewport gate, so the theme can show the lazy placeholder.
+    internal static readonly DirectProperty<AsyncImage, bool> IsViewportPendingProperty =
+        AvaloniaProperty.RegisterDirect<AsyncImage, bool>(nameof(IsViewportPending), control => control.IsViewportPending);
+
+    internal static readonly DirectProperty<AsyncImage, IImage?> LoadedImageProperty =
+        AvaloniaProperty.RegisterDirect<AsyncImage, IImage?>(nameof(LoadedImage), control => control.LoadedImage);
+
+    private bool _isViewportPending;
+
+    internal bool IsViewportPending
+    {
+        get => _isViewportPending;
+        private set => SetAndRaise(IsViewportPendingProperty, ref _isViewportPending, value);
+    }
+
+    private IImage? _loadedImage;
+
+    internal IImage? LoadedImage => _loadedImage;
+
+    #endregion
+
+    // Largest 16 px bucket that fits in an int; huge layout sizes (for example MaxHeight = 1e9) clamp here instead
+    // of overflowing. The codec never upscales, so any bound past the source size behaves the same.
+    private const int MaxDecodePixelSize = int.MaxValue / 16 * 16;
+
+    private readonly ImageLoadController _controller;
+    private bool _isAttached;
+    private Size _lastMeasureAvailableSize;
+    private bool _hasMeasureAvailableSize;
+    private bool _isViewportGated;
+    private bool _isReleased;
+    private ViewportObserver? _viewportObserver;
+
+    public AsyncImage()
+    {
+        _controller = new ImageLoadController(this);
+    }
 
     /// <summary>
     /// Loads <see cref="Source" /> again, reading the source instead of taking the cached content, so changes
@@ -440,20 +458,6 @@ public class AsyncImage : TemplatedControl, IImageLoadControl, IImageLoadControl
     /// <see cref="Source" /> is <see langword="null" />.
     /// </summary>
     public void Reload() => _controller.Reload();
-
-    // Drops the current request and image but stays attached: the load resumes when the control next
-    // intersects the viewport or Source changes. List recycling uses this to hand back image memory.
-    internal void ReleaseLoad()
-    {
-        if (!_isAttached)
-        {
-            return;
-        }
-        _isReleased = true;
-        SetViewportGated(true);
-        _controller.Release();
-        SubscribeViewport();
-    }
 
     /// <summary>
     /// Restarts the image load when <see cref="Source" />, <see cref="FallbackSource" />,
@@ -565,26 +569,50 @@ public class AsyncImage : TemplatedControl, IImageLoadControl, IImageLoadControl
         base.OnDetachedFromVisualTree(e);
     }
 
+    /// <summary>
+    /// Calls the base implementation and then re-checks the lazy viewport gate. A control growing from zero at
+    /// a fixed origin can keep the same effective viewport, so a size change may be the only sign that the
+    /// control entered the viewport.
+    /// </summary>
+    /// <remarks>
+    /// A derived override must call this implementation, or a lazy image may stay waiting.
+    /// </remarks>
+    protected override void OnSizeChanged(SizeChangedEventArgs e)
+    {
+        base.OnSizeChanged(e);
+        _viewportObserver?.Update();
+    }
+
+    #region 内部协作 API
+
+    // Drops the current request and image but stays attached: the load resumes when the control next
+    // intersects the viewport or Source changes. List recycling uses this to hand back image memory.
+    internal void ReleaseLoad()
+    {
+        if (!_isAttached)
+        {
+            return;
+        }
+        _isReleased = true;
+        SetViewportGated(true);
+        _controller.Release();
+        SubscribeViewport();
+    }
+
+    #endregion
+
+    #region 实现 IImageLoadControllerHost 接口
+
+    Visual IImageLoadControllerHost.Visual => this;
+
+    bool IImageLoadControllerHost.IsImageLoadAttached => _isAttached && !_isViewportGated;
+
     (int Width, int Height)? IImageLoadControllerHost.GetDecodePixelSize()
     {
         return GetDecodePixelSize(Bounds.Size);
     }
 
     bool IImageLoadControllerHost.DecodeToCover => DecodeMode == ImageDecodeMode.Auto && IsCoverStretch;
-
-    private bool IsCoverStretch => Stretch is Stretch.Fill or Stretch.UniformToFill;
-
-    private (int Width, int Height)? GetDecodePixelSize(Size arrangedSize)
-    {
-        return DecodeMode switch
-        {
-            ImageDecodeMode.Original => (0, 0),
-            ImageDecodeMode.Explicit when DecodePixelWidth > 0 || DecodePixelHeight > 0 =>
-                (DecodePixelWidth, DecodePixelHeight),
-            ImageDecodeMode.Explicit => null,
-            _ => GetAutoDecodeSize(arrangedSize)
-        };
-    }
 
     ImageLoadError? IImageLoadControllerHost.GetConfigurationError()
     {
@@ -626,6 +654,22 @@ public class AsyncImage : TemplatedControl, IImageLoadControl, IImageLoadControl
     void IImageLoadControllerHost.RaiseImageFailed(ImageFailedEventArgs eventArgs) =>
         ImageLoadEventDispatcher.Dispatch(ImageFailed, this, eventArgs);
 
+    #endregion
+
+    private bool IsCoverStretch => Stretch is Stretch.Fill or Stretch.UniformToFill;
+
+    private (int Width, int Height)? GetDecodePixelSize(Size arrangedSize)
+    {
+        return DecodeMode switch
+        {
+            ImageDecodeMode.Original => (0, 0),
+            ImageDecodeMode.Explicit when DecodePixelWidth > 0 || DecodePixelHeight > 0 =>
+                (DecodePixelWidth, DecodePixelHeight),
+            ImageDecodeMode.Explicit => null,
+            _ => GetAutoDecodeSize(arrangedSize)
+        };
+    }
+
     private void ConfigureLazy()
     {
         if (!_isAttached || _isReleased)
@@ -650,30 +694,16 @@ public class AsyncImage : TemplatedControl, IImageLoadControl, IImageLoadControl
     // Only a pending gate listens: a loaded image keeps no viewport or ancestor visibility handlers.
     private void SubscribeViewport()
     {
-        if (_viewportSubscription is not null || !_isAttached)
+        if (_isAttached)
         {
-            return;
+            _viewportObserver ??= new ViewportObserver(this, IntersectsViewport, HandleViewportChanged);
         }
-        var subscription = new CompositeDisposable();
-        _viewportSubscription = subscription;
-        EffectiveViewportChanged += OnEffectiveViewportChanged;
-        subscription.Add(Disposable.Create(() => EffectiveViewportChanged -= OnEffectiveViewportChanged));
-        // Showing the image or an ancestor again raises no viewport or size change when the layout stays the same,
-        // so a viewport recorded while hidden is re-checked on every visibility change. Reports the current value
-        // synchronously, before any viewport is known, which is a no-op.
-        this.TrackEffectiveVisibility(HandleEffectiveVisibilityChanged, subscription);
     }
 
     private void UnsubscribeViewport()
     {
-        var subscription = _viewportSubscription;
-        if (subscription is null)
-        {
-            return;
-        }
-        _viewportSubscription = null;
-        _lastEffectiveViewport = null;
-        subscription.Dispose();
+        _viewportObserver?.Dispose();
+        _viewportObserver = null;
     }
 
     private void OpenViewportGate()
@@ -693,67 +723,18 @@ public class AsyncImage : TemplatedControl, IImageLoadControl, IImageLoadControl
     // Without a Source there is nothing to wait for, so a lazy image shows no placeholder, like a non-lazy one.
     private void UpdateViewportPending() => IsViewportPending = _isViewportGated && Source is not null;
 
-    private void HandleEffectiveVisibilityChanged(bool isVisible)
+    private void HandleViewportChanged(bool isInViewport)
     {
-        if (isVisible)
-        {
-            TryOpenViewportGate();
-        }
-    }
-
-    private void OnEffectiveViewportChanged(object? sender, EffectiveViewportChangedEventArgs e)
-    {
-        _lastEffectiveViewport = e.EffectiveViewport;
-        TryOpenViewportGate();
-    }
-
-    /// <summary>
-    /// Calls the base implementation and then re-checks the lazy viewport gate. A control growing from zero at
-    /// a fixed origin can keep the same effective viewport, so a size change may be the only sign that the
-    /// control entered the viewport.
-    /// </summary>
-    /// <remarks>
-    /// A derived override must call this implementation, or a lazy image may stay waiting.
-    /// </remarks>
-    protected override void OnSizeChanged(SizeChangedEventArgs e)
-    {
-        base.OnSizeChanged(e);
-        TryOpenViewportGate();
-    }
-
-    private void TryOpenViewportGate()
-    {
-        if (_isViewportGated &&
-            _lastEffectiveViewport is { } viewport &&
-            IsEffectivelyVisible &&
-            IntersectsViewport(viewport))
+        if (isInViewport && _isViewportGated)
         {
             OpenViewportGate();
         }
     }
 
-    // An auto-sized axis can measure zero while the image waits, for example width-only in a vertical StackPanel
-    // without a placeholder; its edge still has a position and counts when that position lies inside the viewport.
-    // An explicit zero Width or Height stays invisible.
-    private bool IntersectsViewport(Rect viewport)
+    // An image needs at least one measured axis to establish a decode size.
+    private static bool IntersectsViewport(Control owner, Rect viewport)
     {
-        var width = Bounds.Width;
-        var height = Bounds.Height;
-        if (viewport.Width <= 0 ||
-            viewport.Height <= 0 ||
-            (width <= 0 && height <= 0) ||
-            (width <= 0 && double.IsFinite(Width)) ||
-            (height <= 0 && double.IsFinite(Height)))
-        {
-            return false;
-        }
-        var horizontal = width > 0
-            ? viewport.X < width && viewport.Right > 0
-            : viewport.X <= 0 && viewport.Right > 0;
-        var vertical = height > 0
-            ? viewport.Y < height && viewport.Bottom > 0
-            : viewport.Y <= 0 && viewport.Bottom > 0;
-        return horizontal && vertical;
+        return (owner.Bounds.Width > 0 || owner.Bounds.Height > 0) && ViewportObserver.Intersects(owner, viewport);
     }
 
     private (int Width, int Height)? GetAutoDecodeSize(Size arrangedSize)
@@ -802,10 +783,6 @@ public class AsyncImage : TemplatedControl, IImageLoadControl, IImageLoadControl
         }
         return 0;
     }
-
-    // Largest 16 px bucket that fits in an int; huge layout sizes (for example MaxHeight = 1e9) clamp here instead
-    // of overflowing. The codec never upscales, so any bound past the source size behaves the same.
-    private const int MaxDecodePixelSize = int.MaxValue / 16 * 16;
 
     private static int Quantize(double value)
     {

@@ -1,4 +1,5 @@
 using System.Globalization;
+using AtomUI.Media;
 using Avalonia;
 using Avalonia.Data.Converters;
 
@@ -31,11 +32,6 @@ internal sealed class UploadThumbnailCornerRadiusConverter : IMultiValueConverte
             return default(CornerRadius);
         }
 
-        var inset = padding + borderThickness;
-        return new CornerRadius(
-            Math.Max(0, radius.TopLeft - Math.Max(inset.Left, inset.Top)),
-            Math.Max(0, radius.TopRight - Math.Max(inset.Right, inset.Top)),
-            Math.Max(0, radius.BottomRight - Math.Max(inset.Right, inset.Bottom)),
-            Math.Max(0, radius.BottomLeft - Math.Max(inset.Left, inset.Bottom)));
+        return CornerRadiusUtils.Deflate(radius, padding + borderThickness);
     }
 }

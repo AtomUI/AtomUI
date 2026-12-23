@@ -1,0 +1,57 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:atom="https://atomui.net" xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             xmlns:code="using:AtomUI.GalleryKit.Desktop.SourceCode"
+             x:Class="AtomUIGallery.Workspace.Views.ExampleSource" x:ClassModifier="internal">
+    <UserControl.Resources>
+        <Thickness x:Key="SourceInset">1</Thickness>
+        <atom:CornerRadiusFilterConverter x:Key="HeaderCorners" Inset="{StaticResource SourceInset}"
+                                          BottomLeft="False" BottomRight="False" />
+        <atom:CornerRadiusFilterConverter x:Key="BodyCorners" Inset="{StaticResource SourceInset}"
+                                          TopLeft="False" TopRight="False" />
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <Style Selector="atom|DeferredContentControl.available">
+            <Setter Property="ContentTemplate">
+                <Template>
+                    <gallery:GalleryCodeViewer x:DataType="code:ShowCaseCodeSnippet"
+                                               Language="{Binding Language}" CodeText="{Binding Text}" />
+                </Template>
+            </Setter>
+        </Style>
+    </UserControl.Styles>
+    <Border Name="Frame" Background="{DynamicResource GuidePaper}" BorderBrush="{DynamicResource GuideEdge}"
+            BorderThickness="{StaticResource SourceInset}" CornerRadius="12" ClipToBounds="True" Margin="0,14,0,0">
+        <Grid RowDefinitions="Auto,Auto">
+            <TextBlock Name="Missing" Margin="16" Foreground="{DynamicResource GuideSub}"
+                       Text="{gallery:GalleryReadingLangResource Missing}" />
+            <Border Name="Heading" BorderBrush="{DynamicResource GuideEdge}" BorderThickness="0,0,0,1"
+                    Background="{DynamicResource CatalogPanel}" Padding="12,6"
+                    CornerRadius="{Binding #Frame.CornerRadius, Converter={StaticResource HeaderCorners}}">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                    <atom:ComboBox Name="Files" MaxWidth="230" HorizontalAlignment="Left" SizeType="Small">
+                        <atom:ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="code:ShowCaseCodeSnippet">
+                                <TextBlock Text="{Binding TabTitle}" FontSize="12" />
+                            </DataTemplate>
+                        </atom:ComboBox.ItemTemplate>
+                    </atom:ComboBox>
+                    <TextBlock Name="Language" Foreground="{DynamicResource GuideAccent}" FontWeight="SemiBold"
+                               FontSize="12" VerticalAlignment="Center" />
+                    <TextBlock Name="FileName" Grid.Column="1" Foreground="{DynamicResource GuideSub}" FontSize="12"
+                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    <gallery:GalleryCopyButton Grid.Column="2" DataContext="{Binding #Files.SelectedItem}" x:DataType="code:ShowCaseCodeSnippet" Text="{Binding Text}" />
+                </Grid>
+            </Border>
+            <Border Grid.Row="1" ClipToBounds="True" IsVisible="{Binding #Heading.IsVisible}"
+                    CornerRadius="{Binding #Frame.CornerRadius, Converter={StaticResource BodyCorners}}">
+                <Grid>
+                    <atom:Skeleton Margin="16" ParagraphRows="4" IsShowTitle="False" IsLoading="True"
+                                   IsVisible="{Binding #Viewer.Content, Converter={x:Static ObjectConverters.IsNull}}" />
+                    <atom:DeferredContentControl Name="Viewer" LoadMode="OnViewport"
+                                                 Classes.available="{Binding #Heading.IsVisible}"
+                                                 DataContext="{Binding #Files.SelectedItem}" />
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

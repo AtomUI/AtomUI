@@ -12,6 +12,20 @@ namespace AtomUI.Core.Tests.Media;
 /// </summary>
 public class CornerRadiusClampTests
 {
+    /// <summary>
+    /// Verifies that asymmetric insets affect only adjacent corners and cannot produce negative radii.
+    /// </summary>
+    [Fact]
+    public void Deflate_Subtracts_The_Larger_Adjacent_Inset_At_Each_Corner()
+    {
+        var radius = new CornerRadius(12, 10, 4, 7);
+        CornerRadiusUtils.Deflate(radius, new Thickness(2, 3, 5, 1))
+            .ShouldBe(new CornerRadius(9, 5, 0, 5));
+        CornerRadiusUtils.Deflate(radius, default).ShouldBe(radius);
+        CornerRadiusUtils.Deflate(new CornerRadius(12), new Thickness(1))
+            .ShouldBe(new CornerRadius(11));
+    }
+
     [Theory]
     [InlineData(26d, 36d, 10d)]
     [InlineData(26d, 24d, 17d)]

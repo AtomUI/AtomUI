@@ -3,8 +3,8 @@
   <file id="AtomUIGallery.Localization.ButtonShowCaseLangResourceKind">
     <unit id="BlockButtonDescription">
       <segment>
-        <source>block property will make the button fit to its parent width.</source>
-        <target state="translated">block propriedade irá make o botão fit para its pai largura.</target>
+        <source>Stretch the button to fill its container.</source>
+        <target state="translated">Expanda o botão até a largura do contêiner.</target>
       </segment>
     </unit>
     <unit id="BlockButtonTitle">
@@ -15,8 +15,8 @@
     </unit>
     <unit id="ButtonShapeDescription">
       <segment>
-        <source>Supported button shape display, such as primary, default, dashed and text, etc.</source>
-        <target state="translated">Supported botão forma exibir, such as primário, padrão, dashed e texto, etc.</target>
+        <source>Compare standard, pill and circular buttons.</source>
+        <target state="translated">Compare os formatos padrão, arredondado e circular.</target>
       </segment>
     </unit>
     <unit id="ButtonShapeTitle">
@@ -27,8 +27,8 @@
     </unit>
     <unit id="ColorVariantDescription">
       <segment>
-        <source>Combine semantic color with visual variant to create primary, danger and preset-color buttons.</source>
-        <target state="translated">Combine semantic cor com visual variant para criar primário, perigo e predefinido-cor botões.</target>
+        <source>Compare colors across button variants.</source>
+        <target state="translated">Compare as cores em cada variante de botão.</target>
       </segment>
     </unit>
     <unit id="ColorVariantTitle">
@@ -51,8 +51,8 @@
     </unit>
     <unit id="DangerButtonsDescription">
       <segment>
-        <source>danger is a property of button after antd 4.0.</source>
-        <target state="translated">perigo é a propriedade de botão depois antd 4.0.</target>
+        <source>Use red for destructive actions such as deletion.</source>
+        <target state="translated">Destaque em vermelho ações como excluir.</target>
       </segment>
     </unit>
     <unit id="DangerButtonsTitle">
@@ -63,8 +63,8 @@
     </unit>
     <unit id="DisabledDescription">
       <segment>
-        <source>To mark a button as disabled, add the disabled property to the Button.</source>
-        <target state="translated">Para mark a botão as desativado, adicionar o desativado propriedade para o Botão.</target>
+        <source>Compare available and disabled actions.</source>
+        <target state="translated">Compare os estados ativo e desativado.</target>
       </segment>
     </unit>
     <unit id="DisabledTitle">
@@ -123,8 +123,8 @@
     </unit>
     <unit id="GhostButtonDescription">
       <segment>
-        <source>ghost property will make button's background transparent, it is commonly used in colored background.</source>
-        <target state="translated">ghost propriedade irá make botão's background transparent, isso é commonly usado em colored background.</target>
+        <source>Keep the background visible through the button.</source>
+        <target state="translated">Use botões transparentes sobre fundos coloridos.</target>
       </segment>
     </unit>
     <unit id="GhostButtonTitle">
@@ -135,8 +135,8 @@
     </unit>
     <unit id="GradientButtonDescription">
       <segment>
-        <source>Customize solid buttons with gradient backgrounds through CustomBackground.</source>
-        <target state="translated">Personalizar solid botões com gradient backgrounds through CustomBackground.</target>
+        <source>Apply a gradient to a solid button.</source>
+        <target state="translated">Aplique um gradiente ao botão sólido.</target>
       </segment>
     </unit>
     <unit id="GradientButtonTitle">
@@ -147,14 +147,14 @@
     </unit>
     <unit id="IconDescription">
       <segment>
-        <source>You can add an icon through the Icon property and adjust the position of the icon using IconPlacement.</source>
-        <target state="translated">You can add an icon through the Icon property and adjust the position of the icon using IconPlacement.</target>
+        <source>Pair an icon with a label or use it on its own.</source>
+        <target state="translated">Use um ícone sozinho ou com um rótulo.</target>
       </segment>
     </unit>
     <unit id="IconPlacementDescription">
       <segment>
-        <source>Set IconPlacement to Start or End to place the button icon before or after the content.</source>
-        <target state="translated">Definir IconPlacement para Início ou Fim para place o botão ícone antes ou depois o conteúdo.</target>
+        <source>Move the icon before or after the label.</source>
+        <target state="translated">Posicione o ícone antes ou depois do texto.</target>
       </segment>
     </unit>
     <unit id="IconPlacementTitle">
@@ -171,8 +171,8 @@
     </unit>
     <unit id="LoadingDescription">
       <segment>
-        <source>A loading indicator can be added to a button by setting the loading property on the Button.</source>
-        <target state="translated">A carregando indicator pode ser adicionado para a botão por configuração o carregando propriedade em o Botão.</target>
+        <source>Show progress while an action is running.</source>
+        <target state="translated">Indique que a ação está em andamento.</target>
       </segment>
     </unit>
     <unit id="LoadingTitle">
@@ -483,8 +483,8 @@
     </unit>
     <unit id="PageDescription">
       <segment>
-        <source>Button is the primary action control in AtomUI. Use type, shape, size, icon and loading states to build predictable workflows without losing the Ant Design interaction model.</source>
-        <target state="translated">O Button é o principal controle de ação do AtomUI. Combine tipo, formato, tamanho, ícone e estado de carregamento para criar interações previsíveis que sigam o padrão do Ant Design.</target>
+        <source>Trigger an action such as saving a change or submitting a form. Use the button style and state to signal priority and availability.</source>
+        <target state="translated">Use botões para salvar alterações ou enviar formulários. O estilo e o estado indicam a prioridade e a disponibilidade de cada ação.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
@@ -525,8 +525,8 @@
     </unit>
     <unit id="SemanticPartStyleDescription">
       <segment>
-        <source>Use owner-scoped selectors and Button state selectors to customize published Semantic Parts.</source>
-        <target state="translated">Use seletores com escopo do proprietário e seletores de estado do Button para personalizar as Semantic Parts publicadas.</target>
+        <source>Style the button, its icon and its label independently.</source>
+        <target state="translated">Personalize o botão, o ícone e o texto separadamente.</target>
       </segment>
     </unit>
     <unit id="SemanticPartStyleTitle">
@@ -537,8 +537,8 @@
     </unit>
     <unit id="SizeDescription">
       <segment>
-        <source>AtomUI supports three sizes of buttons: small, default and large. If a large or small button is desired, set the size property to either large or small respectively. Omit the size property for a button with the default size.</source>
-        <target state="translated">AtomUI oferece suporte três tamanhos de botões: pequeno, padrão e grande. Se a grande ou pequeno botão é desired, definir o tamanho propriedade para either grande ou pequeno respectively. Omit o tamanho propriedade para a botão com o padrão tamanho.</target>
+        <source>Switch sizes to compare text and icon buttons.</source>
+        <target state="translated">Alterne o tamanho dos botões com texto e ícones.</target>
       </segment>
     </unit>
     <unit id="SizeTitle">
@@ -549,8 +549,8 @@
     </unit>
     <unit id="TypeDescription">
       <segment>
-        <source>There are primary button, default button, dashed button, text button and link button in antd.</source>
-        <target state="translated">Há são primário botão, padrão botão, dashed botão, texto botão e link botão em antd.</target>
+        <source>Use one primary button for the main action in a group. Give secondary actions less visual weight.</source>
+        <target state="translated">Destaque apenas a ação principal de cada grupo. Para as demais, use botões padrão, tracejados, de texto ou de link.</target>
       </segment>
     </unit>
     <unit id="TypeTitle">

@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using AtomUI.Controls.Commons;
+using AtomUI.Media;
 using AtomUI.Theme.Resources;
 using Avalonia;
 using Avalonia.Animation.Easings;
@@ -583,7 +584,8 @@ public abstract class AbstractSkeleton : TemplatedControl
                 continue;
             }
             var rect = inner.TransformToAABB(transform);
-            _blockScratch.Add(CreateBlockShape(rect, DeflateCornerRadius(block.CornerRadius, thickness)));
+            var radius = CornerRadiusUtils.Deflate(block.CornerRadius, thickness);
+            _blockScratch.Add(new RoundedRect(rect, CornerRadiusUtils.ScaleToSize(radius, rect.Width, rect.Height)));
         }
 
         var layerSize = layer.Bounds.Size;
@@ -696,40 +698,6 @@ public abstract class AbstractSkeleton : TemplatedControl
             }
         }
         return true;
-    }
-
-    // The inner edge's radius at each corner: the outer radius less the larger of the two borders meeting there.
-    private static CornerRadius DeflateCornerRadius(CornerRadius radius, Thickness thickness)
-    {
-        if (thickness == default)
-        {
-            return radius;
-        }
-        return new CornerRadius(
-            Math.Max(0, radius.TopLeft - Math.Max(thickness.Left, thickness.Top)),
-            Math.Max(0, radius.TopRight - Math.Max(thickness.Right, thickness.Top)),
-            Math.Max(0, radius.BottomRight - Math.Max(thickness.Right, thickness.Bottom)),
-            Math.Max(0, radius.BottomLeft - Math.Max(thickness.Left, thickness.Bottom)));
-    }
-
-    // Shrink adjacent radii together when their sum would exceed the length of an edge.
-    private static RoundedRect CreateBlockShape(Rect rect, CornerRadius radius)
-    {
-        var scale = 1d;
-        scale = ShrinkFactor(scale, rect.Width, radius.TopLeft + radius.TopRight);
-        scale = ShrinkFactor(scale, rect.Width, radius.BottomLeft + radius.BottomRight);
-        scale = ShrinkFactor(scale, rect.Height, radius.TopLeft + radius.BottomLeft);
-        scale = ShrinkFactor(scale, rect.Height, radius.TopRight + radius.BottomRight);
-        return new RoundedRect(rect,
-            radius.TopLeft * scale,
-            radius.TopRight * scale,
-            radius.BottomRight * scale,
-            radius.BottomLeft * scale);
-    }
-
-    private static double ShrinkFactor(double scale, double length, double sum)
-    {
-        return sum > length && sum > 0 ? Math.Min(scale, length / sum) : scale;
     }
 
     #region 微光块登记

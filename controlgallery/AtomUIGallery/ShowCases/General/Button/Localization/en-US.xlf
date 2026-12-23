@@ -3,7 +3,7 @@
   <file id="AtomUIGallery.Localization.ButtonShowCaseLangResourceKind">
     <unit id="BlockButtonDescription">
       <segment>
-        <source>block property will make the button fit to its parent width.</source>
+        <source>Stretch the button to fill its container.</source>
       </segment>
     </unit>
     <unit id="BlockButtonTitle">
@@ -13,7 +13,7 @@
     </unit>
     <unit id="ButtonShapeDescription">
       <segment>
-        <source>Supported button shape display, such as primary, default, dashed and text, etc.</source>
+        <source>Compare standard, pill and circular buttons.</source>
       </segment>
     </unit>
     <unit id="ButtonShapeTitle">
@@ -23,7 +23,7 @@
     </unit>
     <unit id="ColorVariantDescription">
       <segment>
-        <source>Combine semantic color with visual variant to create primary, danger and preset-color buttons.</source>
+        <source>Compare colors across button variants.</source>
       </segment>
     </unit>
     <unit id="ColorVariantTitle">
@@ -43,7 +43,7 @@
     </unit>
     <unit id="DangerButtonsDescription">
       <segment>
-        <source>danger is a property of button after antd 4.0.</source>
+        <source>Use red for destructive actions such as deletion.</source>
       </segment>
     </unit>
     <unit id="DangerButtonsTitle">
@@ -53,7 +53,7 @@
     </unit>
     <unit id="DisabledDescription">
       <segment>
-        <source>To mark a button as disabled, add the disabled property to the Button.</source>
+        <source>Compare available and disabled actions.</source>
       </segment>
     </unit>
     <unit id="DisabledTitle">
@@ -103,7 +103,7 @@
     </unit>
     <unit id="GhostButtonDescription">
       <segment>
-        <source>ghost property will make button's background transparent, it is commonly used in colored background.</source>
+        <source>Keep the background visible through the button.</source>
       </segment>
     </unit>
     <unit id="GhostButtonTitle">
@@ -113,7 +113,7 @@
     </unit>
     <unit id="GradientButtonDescription">
       <segment>
-        <source>Customize solid buttons with gradient backgrounds through CustomBackground.</source>
+        <source>Apply a gradient to a solid button.</source>
       </segment>
     </unit>
     <unit id="GradientButtonTitle">
@@ -123,12 +123,12 @@
     </unit>
     <unit id="IconDescription">
       <segment>
-        <source>You can add an icon through the Icon property and adjust the position of the icon using IconPlacement.</source>
+        <source>Pair an icon with a label or use it on its own.</source>
       </segment>
     </unit>
     <unit id="IconPlacementDescription">
       <segment>
-        <source>Set IconPlacement to Start or End to place the button icon before or after the content.</source>
+        <source>Move the icon before or after the label.</source>
       </segment>
     </unit>
     <unit id="IconPlacementTitle">
@@ -143,7 +143,7 @@
     </unit>
     <unit id="LoadingDescription">
       <segment>
-        <source>A loading indicator can be added to a button by setting the loading property on the Button.</source>
+        <source>Show progress while an action is running.</source>
       </segment>
     </unit>
     <unit id="LoadingTitle">
@@ -403,7 +403,7 @@
     </unit>
     <unit id="PageDescription">
       <segment>
-        <source>Button is the primary action control in AtomUI. Use type, shape, size, icon and loading states to build predictable workflows without losing the Ant Design interaction model.</source>
+        <source>Trigger an action such as saving a change or submitting a form. Use the button style and state to signal priority and availability.</source>
       </segment>
     </unit>
     <unit id="PageSubtitle">
@@ -438,7 +438,7 @@
     </unit>
     <unit id="SemanticPartStyleDescription">
       <segment>
-        <source>Use owner-scoped selectors and Button state selectors to customize published Semantic Parts.</source>
+        <source>Style the button, its icon and its label independently.</source>
       </segment>
     </unit>
     <unit id="SemanticPartStyleTitle">
@@ -448,7 +448,7 @@
     </unit>
     <unit id="SizeDescription">
       <segment>
-        <source>AtomUI supports three sizes of buttons: small, default and large. If a large or small button is desired, set the size property to either large or small respectively. Omit the size property for a button with the default size.</source>
+        <source>Switch sizes to compare text and icon buttons.</source>
       </segment>
     </unit>
     <unit id="SizeTitle">
@@ -458,7 +458,7 @@
     </unit>
     <unit id="TypeDescription">
       <segment>
-        <source>There are primary button, default button, dashed button, text button and link button in antd.</source>
+        <source>Use one primary button for the main action in a group. Give secondary actions less visual weight.</source>
       </segment>
     </unit>
     <unit id="TypeTitle">

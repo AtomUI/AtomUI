@@ -1,3 +1,4 @@
+using AtomUI.Media;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -51,9 +52,7 @@ internal sealed class WindowContentBackdrop : Control
         {
             return;
         }
-        var geometry = new RoundedRect(rect,
-            new CornerRadius(Math.Max(0, radius.TopLeft - inset), Math.Max(0, radius.TopRight - inset),
-                Math.Max(0, radius.BottomRight - inset), Math.Max(0, radius.BottomLeft - inset)));
+        var geometry = new RoundedRect(rect, CornerRadiusUtils.Deflate(radius, new Thickness(inset)));
         context.DrawRectangle(brush, null, geometry);
     }
 }

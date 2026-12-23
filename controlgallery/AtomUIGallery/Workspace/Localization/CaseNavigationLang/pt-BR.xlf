@@ -673,5 +673,35 @@
         <target state="translated">Ver todos os COUNT exemplos</target>
       </segment>
     </unit>
+    <unit id="ExampleCode">
+      <segment>
+        <source>Source</source>
+        <target state="translated">Código</target>
+      </segment>
+    </unit>
+    <unit id="MoreExamples">
+      <segment>
+        <source>More examples</source>
+        <target state="translated">Mais exemplos</target>
+      </segment>
+    </unit>
+    <unit id="SingleColumn">
+      <segment>
+        <source>Single column</source>
+        <target state="translated">Uma coluna</target>
+      </segment>
+    </unit>
+    <unit id="TwoColumns">
+      <segment>
+        <source>Two columns</source>
+        <target state="translated">Duas colunas</target>
+      </segment>
+    </unit>
+    <unit id="RelatedExamples">
+      <segment>
+        <source>Related components</source>
+        <target state="translated">Componentes relacionados</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

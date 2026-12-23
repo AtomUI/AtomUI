@@ -169,11 +169,7 @@ public sealed class SegmentedThumb : Control
             var strokeRect = bounds.Deflate(strokeWidth / 2);
             if (strokeRect.Width > 0 && strokeRect.Height > 0)
             {
-                var innerRadius = new CornerRadius(
-                    Math.Max(0, clampedRadius.TopLeft - strokeWidth / 2),
-                    Math.Max(0, clampedRadius.TopRight - strokeWidth / 2),
-                    Math.Max(0, clampedRadius.BottomRight - strokeWidth / 2),
-                    Math.Max(0, clampedRadius.BottomLeft - strokeWidth / 2));
+                var innerRadius = CornerRadiusUtils.Deflate(clampedRadius, new Thickness(strokeWidth / 2));
                 var clampedInnerRadius = CornerRadiusUtils.ClampToSize(innerRadius, strokeRect.Width, strokeRect.Height);
                 PenUtils.TryModifyOrCreate(ref _borderPen, borderBrush, strokeWidth);
                 context.DrawRectangle(null, _borderPen, new RoundedRect(strokeRect, clampedInnerRadius));

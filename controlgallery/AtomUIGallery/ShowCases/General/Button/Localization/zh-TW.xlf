@@ -3,8 +3,8 @@
   <file id="AtomUIGallery.Localization.ButtonShowCaseLangResourceKind">
     <unit id="BlockButtonDescription">
       <segment>
-        <source>block property will make the button fit to its parent width.</source>
-        <target state="translated">block 屬性會讓按鈕寬度適配父容器。</target>
+        <source>Stretch the button to fill its container.</source>
+        <target state="translated">讓按鈕寬度隨容器一起變化。</target>
       </segment>
     </unit>
     <unit id="BlockButtonTitle">
@@ -15,8 +15,8 @@
     </unit>
     <unit id="ButtonShapeDescription">
       <segment>
-        <source>Supported button shape display, such as primary, default, dashed and text, etc.</source>
-        <target state="translated">展示支持的按鈕形狀，例如主按鈕、默認按鈕、虛線按鈕和文本按鈕等。</target>
+        <source>Compare standard, pill and circular buttons.</source>
+        <target state="translated">比較預設、膠囊與圓形按鈕。</target>
       </segment>
     </unit>
     <unit id="ButtonShapeTitle">
@@ -27,8 +27,8 @@
     </unit>
     <unit id="ColorVariantDescription">
       <segment>
-        <source>Combine semantic color with visual variant to create primary, danger and preset-color buttons.</source>
-        <target state="translated">組合語義顏色和視覺變體，用於創建主要、危險和預設色按鈕。</target>
+        <source>Compare colors across button variants.</source>
+        <target state="translated">比較不同顏色在各類按鈕上的效果。</target>
       </segment>
     </unit>
     <unit id="ColorVariantTitle">
@@ -51,8 +51,8 @@
     </unit>
     <unit id="DangerButtonsDescription">
       <segment>
-        <source>danger is a property of button after antd 4.0.</source>
-        <target state="translated">danger 是 Ant Design 4.0 之後提供的按鈕屬性。</target>
+        <source>Use red for destructive actions such as deletion.</source>
+        <target state="translated">用紅色突顯刪除等高風險操作。</target>
       </segment>
     </unit>
     <unit id="DangerButtonsTitle">
@@ -63,8 +63,8 @@
     </unit>
     <unit id="DisabledDescription">
       <segment>
-        <source>To mark a button as disabled, add the disabled property to the Button.</source>
-        <target state="translated">為按鈕添加 disabled 屬性可以將按鈕標記為禁用狀態。</target>
+        <source>Compare available and disabled actions.</source>
+        <target state="translated">比較可用與停用狀態。</target>
       </segment>
     </unit>
     <unit id="DisabledTitle">
@@ -123,8 +123,8 @@
     </unit>
     <unit id="GhostButtonDescription">
       <segment>
-        <source>ghost property will make button's background transparent, it is commonly used in colored background.</source>
-        <target state="translated">ghost 屬性會讓按鈕背景透明，通常用於有色背景上。</target>
+        <source>Keep the background visible through the button.</source>
+        <target state="translated">在有色背景上使用透明按鈕。</target>
       </segment>
     </unit>
     <unit id="GhostButtonTitle">
@@ -135,8 +135,8 @@
     </unit>
     <unit id="GradientButtonDescription">
       <segment>
-        <source>Customize solid buttons with gradient backgrounds through CustomBackground.</source>
-        <target state="translated">通過 CustomBackground 為實心按鈕自定義漸變背景。</target>
+        <source>Apply a gradient to a solid button.</source>
+        <target state="translated">為實心按鈕設定漸層背景。</target>
       </segment>
     </unit>
     <unit id="GradientButtonTitle">
@@ -147,14 +147,14 @@
     </unit>
     <unit id="IconDescription">
       <segment>
-        <source>You can add an icon through the Icon property and adjust the position of the icon using IconPlacement.</source>
-        <target state="translated">可以通過 Icon 屬性添加圖標，並使用 IconPlacement 調整圖標位置。</target>
+        <source>Pair an icon with a label or use it on its own.</source>
+        <target state="translated">圖示可以單獨使用，也可以搭配文字。</target>
       </segment>
     </unit>
     <unit id="IconPlacementDescription">
       <segment>
-        <source>Set IconPlacement to Start or End to place the button icon before or after the content.</source>
-        <target state="translated">通過設置 IconPlacement 為 Start 或 End 分別設置按鈕圖標的位置。</target>
+        <source>Move the icon before or after the label.</source>
+        <target state="translated">切換圖示在文字前後的位置。</target>
       </segment>
     </unit>
     <unit id="IconPlacementTitle">
@@ -171,8 +171,8 @@
     </unit>
     <unit id="LoadingDescription">
       <segment>
-        <source>A loading indicator can be added to a button by setting the loading property on the Button.</source>
-        <target state="translated">通過設置 Button 的 loading 屬性，可以為按鈕添加加載指示。</target>
+        <source>Show progress while an action is running.</source>
+        <target state="translated">操作進行時顯示載入指示器。</target>
       </segment>
     </unit>
     <unit id="LoadingTitle">
@@ -483,8 +483,8 @@
     </unit>
     <unit id="PageDescription">
       <segment>
-        <source>Button is the primary action control in AtomUI. Use type, shape, size, icon and loading states to build predictable workflows without losing the Ant Design interaction model.</source>
-        <target state="translated">Button 是 AtomUI 中最基礎的動作控件。通過類型、形狀、尺寸、圖標和加載狀態，可以構建可預期的操作流程，同時保持 Ant Design 的交互模型。</target>
+        <source>Trigger an action such as saving a change or submitting a form. Use the button style and state to signal priority and availability.</source>
+        <target state="translated">點擊按鈕執行儲存、提交等操作。用樣式區分操作的優先順序，用狀態提示操作是否可用。</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
@@ -525,8 +525,8 @@
     </unit>
     <unit id="SemanticPartStyleDescription">
       <segment>
-        <source>Use owner-scoped selectors and Button state selectors to customize published Semantic Parts.</source>
-        <target state="translated">使用擁有者作用域選擇器和 Button 狀態選擇器，自訂已發布的 Semantic Part。</target>
+        <source>Style the button, its icon and its label independently.</source>
+        <target state="translated">分別設定按鈕、圖示和文字的樣式。</target>
       </segment>
     </unit>
     <unit id="SemanticPartStyleTitle">
@@ -537,8 +537,8 @@
     </unit>
     <unit id="SizeDescription">
       <segment>
-        <source>AtomUI supports three sizes of buttons: small, default and large. If a large or small button is desired, set the size property to either large or small respectively. Omit the size property for a button with the default size.</source>
-        <target state="translated">AtomUI 支持小號、默認和大號三種按鈕尺寸。需要大號或小號按鈕時可設置 size 屬性；省略 size 屬性時使用默認尺寸。</target>
+        <source>Switch sizes to compare text and icon buttons.</source>
+        <target state="translated">切換尺寸，比較文字和圖示按鈕的大小。</target>
       </segment>
     </unit>
     <unit id="SizeTitle">
@@ -549,8 +549,8 @@
     </unit>
     <unit id="TypeDescription">
       <segment>
-        <source>There are primary button, default button, dashed button, text button and link button in antd.</source>
-        <target state="translated">Ant Design 中包含主按鈕、默認按鈕、虛線按鈕、文本按鈕和鏈接按鈕。</target>
+        <source>Use one primary button for the main action in a group. Give secondary actions less visual weight.</source>
+        <target state="translated">一組操作只突顯一個主要按鈕，次要操作可用預設、虛線、文字或連結按鈕。</target>
       </segment>
     </unit>
     <unit id="TypeTitle">

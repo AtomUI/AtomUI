@@ -1,0 +1,209 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:atom="https://atomui.net" xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+                    xmlns:product="https://atomui.net/gallery" xmlns:v="using:AtomUIGallery.Workspace.Views">
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Default">
+            <SolidColorBrush x:Key="ExampleTint">#FFF0F1</SolidColorBrush>
+            <SolidColorBrush x:Key="StatusTint">#EAF9F1</SolidColorBrush>
+            <SolidColorBrush x:Key="StatusInk">#067F55</SolidColorBrush>
+            <LinearGradientBrush x:Key="ExampleWash" StartPoint="0%,0%" EndPoint="70%,100%">
+                <GradientStop Color="#FAFBFD" Offset="0" />
+                <GradientStop Color="#EAF1FF" Offset="1" />
+            </LinearGradientBrush>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+            <SolidColorBrush x:Key="ExampleTint">#3B252A</SolidColorBrush>
+            <SolidColorBrush x:Key="StatusTint">#16312A</SolidColorBrush>
+            <SolidColorBrush x:Key="StatusInk">#6FDFB1</SolidColorBrush>
+            <LinearGradientBrush x:Key="ExampleWash" StartPoint="0%,0%" EndPoint="70%,100%">
+                <GradientStop Color="#1B1D23" Offset="0" />
+                <GradientStop Color="#1C263C" Offset="1" />
+            </LinearGradientBrush>
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+    <ControlTheme x:Key="ExampleSwitch" TargetType="atom:RadioButton">
+        <Setter Property="Width" Value="32" />
+        <Setter Property="Height" Value="26" />
+        <Setter Property="Foreground" Value="{DynamicResource GuideMuted}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="IsMotionEnabled" Value="{atom:SharedTokenResource EnableMotion}" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border CornerRadius="5" Background="{TemplateBinding Background}"
+                        BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}">
+                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                      Content="{TemplateBinding Content}" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^[IsMotionEnabled=True]">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <atom:SolidColorBrushTransition Property="Background" Duration="0:0:0.16" Easing="0.25,0.1,0.25,1" />
+                    <atom:SolidColorBrushTransition Property="Foreground" Duration="0:0:0.16" Easing="0.25,0.1,0.25,1" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="^:pointerover">
+            <Setter Property="Background" Value="{DynamicResource GalleryActionHover}" />
+            <Setter Property="Foreground" Value="{DynamicResource GuideInk}" />
+        </Style>
+        <Style Selector="^:checked">
+            <Setter Property="Background" Value="{DynamicResource CatalogSelectedView}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource GuideEdge}" />
+            <Setter Property="Foreground" Value="{DynamicResource GuideInk}" />
+        </Style>
+    </ControlTheme>
+    <ControlTheme x:Key="ExampleIndexRow" TargetType="atom:ListBoxItem">
+        <Setter Property="Padding" Value="8,8" />
+        <Setter Property="Margin" Value="0,1" />
+        <Setter Property="Foreground" Value="{DynamicResource GuideSub}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border CornerRadius="7" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                    <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <atom:SolidColorBrushTransition Property="Background" Duration="0:0:0.16" Easing="0.25,0.1,0.25,1" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="^:pointerover">
+            <Setter Property="Background" Value="{DynamicResource GalleryActionHover}" />
+        </Style>
+        <Style Selector="^:selected">
+            <Setter Property="Background" Value="{DynamicResource ExampleTint}" />
+            <Setter Property="Foreground" Value="{DynamicResource GuideAccent}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+    </ControlTheme>
+    <ControlTheme x:Key="ExampleMenuRow" TargetType="atom:ListBoxItem" BasedOn="{StaticResource ExampleIndexRow}">
+        <Setter Property="Padding" Value="0" />
+    </ControlTheme>
+    <DataTemplate x:Key="ExampleIndexLabel" x:DataType="v:ExampleLink">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" AutomationProperties.Name="{Binding Card.Title}">
+            <TextBlock Text="{Binding Number, StringFormat={}{0:00}}" FontSize="11"
+                       VerticalAlignment="Center" FontFamily="Menlo, Consolas, monospace" />
+            <TextBlock Grid.Column="1" Classes="index-title" Text="{Binding Card.Title}"
+                       FontSize="12" TextTrimming="CharacterEllipsis" />
+        </Grid>
+    </DataTemplate>
+    <ControlTheme x:Key="ExampleLayout" TargetType="v:ExampleReader">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <atom:AdaptiveLayout>
+                    <atom:AdaptivePane>
+                        <StackPanel>
+                            <ContentPresenter Content="{TemplateBinding Examples}" />
+                            <ContentPresenter Content="{TemplateBinding FocusFooter}" IsVisible="{TemplateBinding IsReadingMode}" />
+                        </StackPanel>
+                    </atom:AdaptivePane>
+                    <atom:AdaptivePane GrowthRange="520,720" RevealWidth="44" RestoreDelta="0"
+                                       IsVisible="{TemplateBinding IsReadingMode}">
+                        <StackPanel Margin="8,0,0,0" Container.Name="Index" Container.Sizing="Width">
+                            <StackPanel.Styles>
+                                <ContainerQuery Name="Index" Query="max-width: 103">
+                                    <Style Selector="TextBlock.index-title">
+                                        <Setter Property="IsVisible" Value="False" />
+                                    </Style>
+                                </ContainerQuery>
+                            </StackPanel.Styles>
+                            <StackPanel Orientation="Horizontal" Spacing="6" Margin="8,3,0,10">
+                                <v:GalleryGlyph Data="{StaticResource Gallery.list}" Foreground="{DynamicResource GuideSub}" />
+                                <TextBlock Classes="index-title" Text="{gallery:GalleryReadingLangResource Index}"
+                                           FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource GuideSub}" />
+                            </StackPanel>
+                            <atom:ListBox Name="ExampleList" VerticalAlignment="Top" ItemsSource="{TemplateBinding Links}" MaxHeight="478"
+                                     AutoScrollToSelectedItem="False"
+                                     SelectedIndex="{Binding SelectedIndex, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                     Background="Transparent" BorderThickness="0" Padding="0"
+                                     ItemContainerTheme="{StaticResource ExampleIndexRow}" ItemTemplate="{StaticResource ExampleIndexLabel}"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
+                        </StackPanel>
+                    </atom:AdaptivePane>
+                </atom:AdaptiveLayout>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+    <ControlTheme x:Key="ExampleCard" TargetType="gallery:ShowCaseItem">
+        <Setter Property="DeferredPlaceholderHeight" Value="128" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid RowDefinitions="*,Auto">
+                    <Border Name="Surface" CornerRadius="13" Background="{DynamicResource GuidePaper}"
+                            BorderBrush="{DynamicResource GuideEdge}" BorderThickness="1"
+                            BoxShadow="0 2 7 0 #0714233A" ClipToBounds="True">
+                        <Grid RowDefinitions="Auto,*,Auto">
+                            <Border Name="Preview" Grid.Row="1" Background="{DynamicResource GuideCode}"
+                                    MinHeight="128" Padding="16" CornerRadius="0,0,12,12">
+                                <Grid>
+                                    <atom:Skeleton IsVisible="{TemplateBinding IsDeferredContentMaterialized, Converter={x:Static BoolConverters.Not}}"
+                                                   IsLoading="True" IsShimmerEnabled="True" IsShowTitle="False" ParagraphRows="3" />
+                                    <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                                                      ContentTemplate="{TemplateBinding ContentTemplate}" VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+                            <Border Name="Caption" BorderBrush="{DynamicResource GuideEdge}"
+                                    BorderThickness="0,0,0,1" Padding="16,10,10,10">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                    <StackPanel VerticalAlignment="Center" Spacing="5">
+                                        <WrapPanel ItemSpacing="8" LineSpacing="3">
+                                            <TextBlock Text="{TemplateBinding Title}" TextWrapping="Wrap" FontSize="14"
+                                                       FontWeight="SemiBold" Foreground="{DynamicResource GuideInk}" />
+                                            <TextBlock FontSize="11" Text="{TemplateBinding BadgeText}" VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource GuideMuted}" />
+                                        </WrapPanel>
+                                        <TextBlock Name="Explanation" FontSize="12" LineHeight="18" TextWrapping="Wrap"
+                                                   Foreground="{DynamicResource GuideSub}" Text="{TemplateBinding Description}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Spacing="2">
+                                        <atom:Button Name="PART_ShowSourceButton" Classes="example-tool" Margin="0"
+                                                     ButtonType="Text" AutomationProperties.Name="{gallery:GalleryReadingLangResource Source}">
+                                            <atom:Button.IsVisible>
+                                                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                    <Binding Path="$parent[v:ExampleReader].IsSourceEnabled" />
+                                                    <Binding Path="$parent[v:ExampleReader].IsReadingMode" Converter="{x:Static BoolConverters.Not}" />
+                                                </MultiBinding>
+                                            </atom:Button.IsVisible>
+                                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                                <v:GalleryGlyph Data="{StaticResource Gallery.code-xml}" />
+                                                <TextBlock Name="CodeLabel" FontSize="12" Text="{product:CaseNavigationLangResource ExampleCode}" />
+                                            </StackPanel>
+                                        </atom:Button>
+                                        <atom:Button Name="PART_ZoomButton" Classes="example-tool" Margin="0" Width="30"
+                                                     ButtonType="Text" AutomationProperties.Name="{gallery:GalleryReadingLangResource Zoom}"
+                                                     atom:ToolTip.Tip="{gallery:GalleryReadingLangResource Zoom}">
+                                            <atom:Button.IsVisible>
+                                                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                    <Binding Path="IsZoomEnabled" RelativeSource="{RelativeSource TemplatedParent}" />
+                                                    <Binding Path="$parent[v:ExampleReader].IsZoomAvailable" />
+                                                </MultiBinding>
+                                            </atom:Button.IsVisible>
+                                            <v:GalleryGlyph Data="{StaticResource Gallery.maximize-2}" Width="15" Height="15" />
+                                        </atom:Button>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </Border>
+                    <Grid Name="More" Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,18,0,0" IsVisible="False">
+                        <TextBlock FontSize="16" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource GuideInk}"
+                                   Text="{product:CaseNavigationLangResource MoreExamples}" />
+                        <atom:Button Classes="example-tool" Name="ColumnSwitch" Margin="0" Grid.Column="1" ButtonType="Text"
+                                     Command="{Binding $parent[v:ExampleReader].ToggleColumns}">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <v:GalleryGlyph Data="{StaticResource Gallery.columns-2}" Width="14" Height="14" />
+                                <TextBlock Name="Columns" Text="{product:CaseNavigationLangResource SingleColumn}" />
+                            </StackPanel>
+                        </atom:Button>
+                    </Grid>
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+</ResourceDictionary>

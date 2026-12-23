@@ -12,6 +12,28 @@ namespace AtomUI.Media;
 public static class CornerRadiusUtils
 {
     /// <summary>
+    /// Computes the inner radii after moving each edge in by its inset. A circular corner uses the larger
+    /// of the two adjacent insets so that its radius stays within both inner edges.
+    /// </summary>
+    /// <param name="radius">
+    /// The outer corner radii.
+    /// </param>
+    /// <param name="inset">
+    /// The distance from each outer edge to the corresponding inner edge, in device-independent pixels.
+    /// </param>
+    /// <returns>
+    /// The four inner radii, each limited to a minimum of zero.
+    /// </returns>
+    public static CornerRadius Deflate(CornerRadius radius, Thickness inset)
+    {
+        return new CornerRadius(
+            Math.Max(0, radius.TopLeft - Math.Max(inset.Left, inset.Top)),
+            Math.Max(0, radius.TopRight - Math.Max(inset.Right, inset.Top)),
+            Math.Max(0, radius.BottomRight - Math.Max(inset.Right, inset.Bottom)),
+            Math.Max(0, radius.BottomLeft - Math.Max(inset.Left, inset.Bottom)));
+    }
+
+    /// <summary>
     /// Limits every corner of a radius to half the shorter side of the rectangle it belongs to.
     /// </summary>
     /// <param name="radius">

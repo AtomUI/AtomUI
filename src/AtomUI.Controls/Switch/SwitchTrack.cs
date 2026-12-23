@@ -109,11 +109,7 @@ public sealed class SwitchTrack : Control
             }
 
             var clampedOuterRadius = CornerRadiusUtils.ClampToSize(cornerRadius, bounds.Width, bounds.Height);
-            var innerRadius = new CornerRadius(
-                Math.Max(0, clampedOuterRadius.TopLeft - halfStroke),
-                Math.Max(0, clampedOuterRadius.TopRight - halfStroke),
-                Math.Max(0, clampedOuterRadius.BottomRight - halfStroke),
-                Math.Max(0, clampedOuterRadius.BottomLeft - halfStroke));
+            var innerRadius = CornerRadiusUtils.Deflate(clampedOuterRadius, new Thickness(halfStroke));
             var clampedStrokeRadius = CornerRadiusUtils.ClampToSize(innerRadius, strokeRect.Width, strokeRect.Height);
             PenUtils.TryModifyOrCreate(ref _pen, BorderBrush, BorderThickness);
             context.DrawRectangle(Background, _pen, new RoundedRect(strokeRect, clampedStrokeRadius));

@@ -82,6 +82,26 @@ public enum CaseNavigationLangResourceKind
     /// AtomUI OSS, an enhancement and extension library for Avalonia.
     /// </summary>
     BannerDescription,
+    /// <summary>
+    /// Source.
+    /// </summary>
+    ExampleCode,
+    /// <summary>
+    /// More examples.
+    /// </summary>
+    MoreExamples,
+    /// <summary>
+    /// Single column.
+    /// </summary>
+    SingleColumn,
+    /// <summary>
+    /// Two columns.
+    /// </summary>
+    TwoColumns,
+    /// <summary>
+    /// Related components.
+    /// </summary>
+    RelatedExamples,
     CollapseNavigation,
     ExpandNavigation,
     General,

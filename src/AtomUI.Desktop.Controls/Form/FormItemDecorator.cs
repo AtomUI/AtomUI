@@ -112,10 +112,10 @@ public class FormItemDecorator : TemplatedControl,
     }
 
     /// <summary>
-    /// The size that <see cref="Child" /> is drawn in. The default theme of the decorator does not vary with it.
-    /// The value is relayed to the child: unchanged to a child that implements
-    /// <see cref="ICustomizableSizeTypeAware" />, and mapped to the legacy <c>SizeType</c> of a child that implements
-    /// <c>ISizeTypeAware</c>, where <see cref="CustomizableSizeType.Custom" /> becomes the middle size.
+    /// The default size for a <see cref="Child" /> without a local size or size binding.
+    /// A child that implements <see cref="ICustomizableSizeTypeAware" /> receives the size unchanged.
+    /// For a child that implements <c>ISizeTypeAware</c>, <see cref="CustomizableSizeType.Custom" />
+    /// maps to the middle size. The default theme of the decorator does not vary with the size.
     /// </summary>
     public CustomizableSizeType SizeType
     {

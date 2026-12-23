@@ -15,7 +15,7 @@
                 Cursor="Ibeam"
                 HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
                 VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}">
-                <Panel>
+                <atom:InputTextPanel>
                     <atom:TextBlock
                         Name="Placeholder"
                         HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
@@ -52,7 +52,7 @@
                         Text="{TemplateBinding Text, Mode=TwoWay}"
                         TextAlignment="{TemplateBinding TextAlignment}"
                         TextWrapping="{TemplateBinding TextWrapping}" />
-                </Panel>
+                </atom:InputTextPanel>
             </ScrollViewer>
         </ControlTemplate>
     </Setter>

@@ -2,7 +2,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:atom="https://atomui.net"
-    >
+    xmlns:themes="using:AtomUI.Desktop.Controls.Themes">
     <ControlTheme x:Key="{x:Type atom:FormItem}" TargetType="atom:FormItem">
         <Setter Property="SizeType" Value="{CompiledBinding $self.OwnerForm.SizeType}" />
         <Setter Property="IsMotionEnabled" Value="{CompiledBinding $self.OwnerForm.IsMotionEnabled}" />
@@ -27,7 +27,7 @@
                     <Grid Name="PART_BodyLayout">
                         <Panel x:Name="PART_LabelLayout"
                                VerticalAlignment="Top"
-                               IsVisible="{TemplateBinding LabelText, Converter={x:Static ObjectConverters.IsNotNull}}"
+                               IsVisible="{TemplateBinding IsEffectiveLabelVisible}"
                                ClipToBounds="True">
                             <DockPanel Name="PART_LabelContentLayout"
                                        LastChildFill="False"
@@ -75,8 +75,14 @@
 
                         <Grid Name="PART_ContentLayout"
                               RowDefinitions="*,Auto,Auto">
-                            <Border MinHeight="{Binding #PART_LabelLayout.Bounds.Height}"
-                                    Name="ContentFrame">
+                            <Border Name="ContentFrame">
+                                <Border.MinHeight>
+                                    <MultiBinding Converter="{x:Static themes:FormItemThemeBindings.ContentMinHeight}">
+                                        <Binding Path="#PART_LabelLayout.IsVisible" />
+                                        <Binding Path="$parent[atom:FormItem].Layout" />
+                                        <Binding Path="#PART_LabelLayout.Bounds.Height" />
+                                    </MultiBinding>
+                                </Border.MinHeight>
                                 <ContentPresenter Name="ContentPresenter"
                                                   Classes.semantic-content="True"
                                                   Content="{TemplateBinding Content}"
@@ -179,10 +185,6 @@
                                            VerticalAlignment="Center" />
                 </Template>
             </Setter>
-        </Style>
-
-        <Style Selector="^[IsLabelVisible=False] /template/ Panel#PART_LabelLayout">
-            <Setter Property="IsVisible" Value="False" />
         </Style>
 
         <Style Selector="^[IsDeleteButtonVisible=True]">

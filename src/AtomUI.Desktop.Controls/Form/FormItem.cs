@@ -137,7 +137,7 @@ public partial class FormItem : AbstractFormItem
 
     /// <summary>
     /// Gets or sets whether to show the label. The default follows the form, or is <see langword="true" />
-    /// without a form. When hidden, the content spans the available width.
+    /// without a form. A hidden, empty or whitespace-only label reserves no row or column.
     /// </summary>
     public bool IsLabelVisible
     {
@@ -160,6 +160,10 @@ public partial class FormItem : AbstractFormItem
 
     internal static readonly StyledProperty<InputControlStyleVariant> StyleVariantProperty =
         InputControlStyleVariantProperty.StyleVariantProperty.AddOwner<FormItem>();
+
+    internal static readonly DirectProperty<FormItem, bool> IsEffectiveLabelVisibleProperty =
+        AvaloniaProperty.RegisterDirect<FormItem, bool>(
+            nameof(IsEffectiveLabelVisible), o => o.IsEffectiveLabelVisible);
 
     internal static readonly DirectProperty<FormItem, bool> IsEffectiveColonVisibleProperty =
         AvaloniaProperty.RegisterDirect<FormItem, bool>(
@@ -227,6 +231,14 @@ public partial class FormItem : AbstractFormItem
     {
         get => GetValue(StyleVariantProperty);
         set => SetValue(StyleVariantProperty, value);
+    }
+
+    private bool _isEffectiveLabelVisible;
+
+    internal bool IsEffectiveLabelVisible
+    {
+        get => _isEffectiveLabelVisible;
+        private set => SetAndRaise(IsEffectiveLabelVisibleProperty, ref _isEffectiveLabelVisible, value);
     }
 
     private bool _isEffectiveColonVisible;
@@ -363,8 +375,8 @@ public partial class FormItem : AbstractFormItem
     /// The change of the <see cref="Content" /> property.
     /// </param>
     /// <remarks>
-    /// It replaces the relays to the previous content: the content follows the size type of the item, and also its
-    /// motion flag and style variant when it implements <see cref="IMotionAwareControl" /> or
+    /// The item supplies a default size for the new content while preserving its local size or size binding.
+    /// It also relays its motion flag and style variant when the content implements <see cref="IMotionAwareControl" /> or
     /// <see cref="IInputControlStyleVariantAware" />. A content that implements <see cref="IFormItemFeedbackAware" />
     /// receives the validation feedback control of the item. An override must call the base member.
     /// </remarks>
@@ -403,7 +415,7 @@ public partial class FormItem : AbstractFormItem
             change.Property == LabelTextProperty ||
             change.Property == LayoutProperty)
         {
-            ConfigureLabelColonVisible();
+            UpdateLabelVisibility();
         }
 
         if (change.Property == LayoutProperty ||
@@ -473,6 +485,7 @@ public partial class FormItem : AbstractFormItem
         _contentLayout   = e.NameScope.Find<Panel>("PART_ContentLayout");
         _extraInfoLayout = e.NameScope.Find<StackPanel>("ExtraInfoLayout");
         _helpText        = e.NameScope.Find<Avalonia.Controls.TextBlock>("HelpText");
+        UpdateLabelVisibility();
         ConfigureLayout();
         BuildMessageItems();
         RefreshFeedback();
@@ -600,16 +613,16 @@ public partial class FormItem : AbstractFormItem
 
     private void HandleMediaBreakChanged(object? sender, MediaBreakPointChangedEventArgs args)
     {
-        if (IsLabelVisible && Layout == FormItemLayout.Horizontal)
+        if (IsEffectiveLabelVisible && Layout == FormItemLayout.Horizontal)
         {
             ConfigureLayout();
         }
     }
 
-    private void ConfigureLabelColonVisible()
+    private void UpdateLabelVisibility()
     {
-        IsEffectiveColonVisible = IsLabelVisible && IsColonVisible && Layout == FormItemLayout.Horizontal &&
-                                  !string.IsNullOrWhiteSpace(LabelText);
+        IsEffectiveLabelVisible = IsLabelVisible && !string.IsNullOrWhiteSpace(LabelText);
+        IsEffectiveColonVisible = IsEffectiveLabelVisible && IsColonVisible && Layout == FormItemLayout.Horizontal;
     }
 
     private void ConfigureLayout()
@@ -621,7 +634,7 @@ public partial class FormItem : AbstractFormItem
 
         var columns = _bodyLayout.ColumnDefinitions;
         var rows = _bodyLayout.RowDefinitions;
-        var hasLabel = IsLabelVisible && LabelText is not null;
+        var hasLabel = IsEffectiveLabelVisible;
         if (hasLabel && Layout == FormItemLayout.Horizontal)
         {
             var breakpoint = _mediaOwner?.MediaBreakPoint ?? MediaBreakPoint.Large;

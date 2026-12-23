@@ -5,7 +5,7 @@ using AvaloniaTextBlock = Avalonia.Controls.TextBlock;
 
 namespace AtomUI.Desktop.Controls;
 
-// The label text at the start of the item. It is hidden while LabelText is null.
+// The label is hidden when IsLabelVisible is false or LabelText is null, empty or whitespace.
 // FormItemLabelStyle applies to the label text block.
 [SemanticPart(
     "label",

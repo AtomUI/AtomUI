@@ -29,7 +29,9 @@
                         BoxShadow="{TemplateBinding BoxShadow}"
                         BackgroundSizing="InnerBorderEdge">
                         <!-- Size the caret host to the actual glyph advance, including shaped text. -->
-                        <Panel HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                        <atom:InputTextPanel HorizontalAlignment="Center"
+                                             VerticalAlignment="Center"
+                                             IsHitTestVisible="False">
                             <TextBlock Name="PART_Character"
                                        IsVisible="{TemplateBinding ContentTemplate, Converter={x:Static ObjectConverters.IsNull}}"
                                        Text="{TemplateBinding DisplayText}"
@@ -47,7 +49,7 @@
                                            Height="{TemplateBinding FontSize}"
                                            Fill="{TemplateBinding Foreground}" />
                             </Canvas>
-                        </Panel>
+                        </atom:InputTextPanel>
                     </atom:PixelAlignedBorder>
                     <!-- Right-align the paint against the start of this cell to cover the previous cell's trailing stroke. -->
                     <Canvas Width="0" HorizontalAlignment="Left" IsHitTestVisible="False">

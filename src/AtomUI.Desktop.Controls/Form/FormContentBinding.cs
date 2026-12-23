@@ -3,6 +3,7 @@ using AtomUI.Controls;
 using AtomUI.Data;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Data;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -14,13 +15,16 @@ internal static class FormContentBinding
     {
         var bindings = new CompositeDisposable(3);
         var size = CustomizableSizeTypeControlProperty.SizeTypeProperty;
+        // The form supplies a default. Keep a local size or binding on the input intact,
+        // and let clearing it reveal the current form size.
         if (target is ICustomizableSizeTypeAware)
         {
-            bindings.Add(BindUtils.RelayBind(source, size, target, size));
+            bindings.Add(BindUtils.RelayBind(source, size, target, size, priority: BindingPriority.Style));
         }
         else if (target is ISizeTypeAware)
         {
-            bindings.Add(BindUtils.RelayBind(source, size, target, SizeTypeControlProperty.SizeTypeProperty, ToLegacySizeType));
+            bindings.Add(BindUtils.RelayBind(source, size, target, SizeTypeControlProperty.SizeTypeProperty,
+                                            ToLegacySizeType, BindingPriority.Style));
         }
         if (target is IMotionAwareControl)
         {

@@ -8,71 +8,74 @@
 
 ## 页面模型
 
-标准控件 ShowCase 页面采用下面的结构：
+> **已更新**　以已验收的 [Button](../../../controlgallery/AtomUIGallery/ShowCases/General/Button/Views/ButtonShowCase.axaml) 为桌面样板。设计依据见 AtomUI.GalleryKit 仓库 `docs/architecture/gallery-standard/showcase.md`。本页记录 AtomUI 产品层的接法，[逐页记录](../../developments/progress/2026-12-23-gallery-showcase.md) 汇总迁移差异和验证结果。
 
 ```text
-ShowCase Page
-  GalleryStickyTabsHost
-    Header
-      GalleryShowCaseHeader
-    Content
-      ExamplesContent
-        ShowCasePanel
-          ShowCaseItem
-            DeferredContentTemplate
+ShowCase UserControl
+  ExamplePage
+    GalleryShowCaseHost 或 GalleryStickyTabsHost
+      Header → GalleryShowCaseHeader
+      ExamplesContent 或 Content → ExampleReader
+        ShowCasePanel Name="ExamplesContent"
+          ShowCaseItem → DeferredContentTemplate
 ```
 
-按 [GalleryKit 接入说明](../overview.md#接入-gallerykit) 声明 `gallery` 和 `product` 两个前缀。页面结构如下。
+按 [GalleryKit 接入说明](../overview.md#接入-gallerykit) 声明 `gallery` 和 `product`，用 `xmlns:v="using:AtomUIGallery.Workspace.Views"` 引入产品层布局。[ExamplePage](../../../controlgallery/AtomUIGallery/Workspace/Views/ExamplePage.axaml) 是 Grid。这样示例与页面之间没有额外的 UserControl，源码查询仍能取得原视图全名。它集中提供页头、阅读工具、外层滚动和卡片主题。示例自己的 TabStrip 不继承页面工具。
+
+仅含示例的页面使用一个带操作区的“示例”页签。以下结构节选自 Window，省略业务演示和其余卡片。
 
 ```xml
-<gallery:GalleryStickyTabsHost>
-    <gallery:GalleryStickyTabsHost.Header>
-        <gallery:GalleryShowCaseHeader
-            Title="Button"
-            Category="{product:ButtonShowCaseLangResource ComponentCategory}"
-            Status="{product:ButtonShowCaseLangResource ComponentStatusStable}"
-            Subtitle="{product:ButtonShowCaseLangResource PageSubtitle}"
-            Description="{product:ButtonShowCaseLangResource PageDescription}"
-            Namespace="AtomUI.Controls"
-            Package="AtomUI.Desktop.Controls"
-            BaseClass="AtomUIButton" />
-    </gallery:GalleryStickyTabsHost.Header>
-
-    <gallery:ShowCasePanel Name="ExamplesContent"
-                           IsScrollEnabled="False"
-                           IsDeferredLoadingEnabled="True"
-                           InitialDeferredLoadItemCount="4"
-                           DeferredLoadBatchSize="2"
-                           ContentMargin="28,10,28,28">
-        <gallery:ShowCaseItem Title="..."
-                              Description="..."
-                              IsDeferredContentEnabled="True">
-            <gallery:ShowCaseItem.DeferredContentTemplate>
-                <DataTemplate x:DataType="vm:CurrentShowCaseViewModel">
-                    <!-- demo content -->
-                </DataTemplate>
-            </gallery:ShowCaseItem.DeferredContentTemplate>
-        </gallery:ShowCaseItem>
-    </gallery:ShowCasePanel>
-</gallery:GalleryStickyTabsHost>
+<v:ExamplePage Classes="examples">
+    <gallery:GalleryStickyTabsHost StickyContentPadding="28,0,28,0">
+        <gallery:GalleryStickyTabsHost.Header>
+            <gallery:GalleryShowCaseHeader
+                Title="Window"
+                Category="{product:WindowShowCaseLangResource ComponentCategory}"
+                Status="{product:WindowShowCaseLangResource ComponentStatusStable}"
+                Subtitle="{product:CaseNavigationLangResource General_Window}"
+                Description="{product:WindowShowCaseLangResource PageDescription}"
+                Namespace="AtomUI.Desktop.Controls"
+                Package="AtomUI.Desktop.Controls"
+                BaseClass="Window" />
+        </gallery:GalleryStickyTabsHost.Header>
+        <gallery:GalleryStickyTabsHost.StickyContent>
+            <atom:TabStrip SelectedIndex="0">
+                <atom:TabStripItem Content="{gallery:SemanticPartPreviewLangResource ExamplesTabLabel}" />
+            </atom:TabStrip>
+        </gallery:GalleryStickyTabsHost.StickyContent>
+        <v:ExampleReader>
+            <gallery:ShowCasePanel Name="ExamplesContent"
+                                   LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                   IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                   InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+                <gallery:ShowCaseItem Classes="lead" Span="Full" HorizontalContentAlignment="Center"
+                                      Title="{product:WindowShowCaseLangResource BasicTitle}"
+                                      Description="{product:WindowShowCaseLangResource BasicDescription}"
+                                      IsDeferredContentEnabled="True">
+                    <gallery:ShowCaseItem.DeferredContentTemplate>
+                        <DataTemplate x:DataType="vm:WindowViewModel">
+                            <!-- Window demo -->
+                        </DataTemplate>
+                    </gallery:ShowCaseItem.DeferredContentTemplate>
+                </gallery:ShowCaseItem>
+            </gallery:ShowCasePanel>
+        </v:ExampleReader>
+    </gallery:GalleryStickyTabsHost>
+</v:ExamplePage>
 ```
 
-标准页面不得声明：
+提供语义部件时改用 `GalleryShowCaseHost`，由宿主生成两个页签。阅读器和面板保持不变。标准内容页不创建 `ScenarioTabs`、`ScenarioContentHost`、场景控制器或 API 与 Design Token 页签。
 
-- `GalleryStickyTabsHost.StickyContent`
-- `ScenarioTabs`
-- `ScenarioContentHost`
-- `Tag="Api"` 或 `Tag="DesignToken"`
-- `GalleryShowCaseScenarioController`
-- `CreateScenarioContent`
-- `new XxxApiDataGrid()` 或 `new XxxDesignTokenDataGrid()`
-- API / Design Token DataGrid sidecar 引用或 `ApiRows` / `DesignTokenRows` metadata 绑定
+Icon 与 Palette 只使用 `ExamplePage` 的页头和主题，保留各自的场景切换。Icon 给虚拟化图标区分配有限高度，Palette 由吸顶宿主滚动色阶。两个页面均不创建示例目录或阅读切换。
 
-上述限制适用于当前只展示 Examples 的标准页面。采用 Semantic Part Preview 后，页面必须使用 GalleryKit 统一提供的
-`GalleryShowCaseHost`，由宿主创建标准 `Examples/Semantic Parts` Tab；页面仍然不得手写 `ScenarioTabs`、
-`ScenarioContentHost`、`GalleryShowCaseScenarioController` 或切换 code-behind。
+## 编排与阅读
 
-`IconShowCase`、`PaletteShowCase` 这类示例本身需要分组的特殊页面可以继续使用 `TabStrip + ContentControl`。这些 Tab 表示示例分组，例如 `Outlined/Filled/TwoTone` 或 `Light/Dark`，不是标准页面的 API/Design Token 导航。
+- 首项标记 `Classes="lead" Span="Full"`。首项先预览再说明，后续卡片按声明顺序从左到右配对。依赖容器宽度的控件使用 `Span="Full"`，仅需更宽槽位的卡片设置 `MinColumnWidth`。所有卡片通栏时用 `MaxColumns="1"`。阅读器只在当前宽度能容纳相邻两张可配对卡片时提供分栏切换。
+- 首卡、普通卡、专注阅读和放大预览共用主题的中性灰底 `GuideCode`。示例默认不加额外背景或渐变。只有幽灵按钮、透明度、背景刷等依赖底色才能说明效果的用法，才在演示内部提供局部背景。
+- 小型独立演示可在卡片上设 `HorizontalContentAlignment="Center"`。单个输入控件可给卡片增加 `field` 类，将演示承载区限宽到 420 DIP。保留控件的真实尺寸、主题与响应式行为。
+- 阅读器默认给预览保留 520 DIP。表格或宽画布按需设置 `MinPreviewWidth="760"`。右栏从该宽度开始增长至 200 DIP，44 DIP 起显示序号，112 DIP 起加入短标题，168 DIP 起显示完整目录并收起吸顶栏中的重复入口。
+- 目录和源码使用同一张卡片。条件示例用 `v:ExampleReader.IsAvailable` 表达可用性，参见 ImagePreviewer。可见序号连续重排，源码始终使用原视图全名、面板名、声明下标和原 SourceKey。不要将目录序号写入源码键。
+- 浏览时操作卡片会选中该示例。只切换模式时保持仍有效的偏移，专注内容过短时暂时收敛，返回浏览后恢复。主动换项后返回浏览应露出目标卡片。保留已加载的演示和输入，目录标题一次测量，源码查看器按需加载。
 
 ## 放大布局策略
 
@@ -136,7 +139,7 @@ Examples-only 页面在 `GalleryStickyTabsHost.Header` 中使用 `GalleryShowCas
 - 控件名。
 - 控件类别，例如 `General`、`Data Entry`、`Data Display`。
 - 稳定性或状态，例如 `Stable`、`Preview`。
-- 一句话 subtitle。
+- 与导航一致的本地化短名，和技术名相同则省略。
 - 一段 description。
 - `Namespace`、`Package`、`BaseClass` 等紧凑 metadata。
 
@@ -149,14 +152,14 @@ Examples 使用 `ShowCasePanel + ShowCaseItem`。标准页面中 `ShowCasePanel`
 ```xml
 <gallery:ShowCasePanel IsScrollEnabled="False"
                        IsDeferredLoadingEnabled="True"
-                       InitialDeferredLoadItemCount="4"
+                       InitialDeferredLoadItemCount="1"
                        DeferredLoadBatchSize="2">
 ```
 
 延迟加载是 ShowCase 创建规范的一部分，不是可选优化：
 
 - `IsDeferredLoadingEnabled` 必须为 `True`。
-- `InitialDeferredLoadItemCount` 默认使用 `4`。
+- `InitialDeferredLoadItemCount` 使用 `1`，`DeferredLoadViewportBuffer` 使用 `24`。视口内卡片会继续按批加载。
 - `DeferredLoadBatchSize` 默认使用 `2`。
 - 每个有演示内容的 `ShowCaseItem` 必须设置 `IsDeferredContentEnabled="True"`。
 - 演示控件必须放入 `ShowCaseItem.DeferredContentTemplate`。
@@ -168,7 +171,7 @@ Examples 使用 `ShowCasePanel + ShowCaseItem`。标准页面中 `ShowCasePanel`
 - 移入 `DeferredContentTemplate` 只能改变创建时机，不能改变演示控件树。
 - 不允许把演示控件直接写成 `ShowCaseItem.Content`。
 - 改造页面结构时不顺手调整示例控件数量、层级、默认值、文案或视觉布局。
-- 对已整理过的页面保留 snapshot 测试，确保示例内容不会被布局改造误改。
+- 迁移前后对比演示结构和源码键，按验收规范清理临时用例和专用快照。
 - 普通示例不得依赖控件内部 `PART_*`、具体模板节点或自行推测模板边界。演示已发布 Semantic Part 时，必须使用
   “owner-scoped Control Selector + 生成 Semantic Style”结构，并通过 `x:SetterTargetType` 声明 Setter 类型上下文；
   复杂 `SelectorRoute` 由生成 Style 封装，只保留在 descriptor 技术元数据中，不能复制成用户主路径。
@@ -186,24 +189,11 @@ API 和 Token 契约的维护入口是控件文档、源码 public surface、Tok
 
 ## Sticky Host
 
-`GalleryStickyTabsHost` 是 Gallery 专用文档页宿主，负责页面级滚动、Header 和主体内容布局。标准页面没有 `StickyContent` 时，模板中的 sticky 行必须折叠，不保留空白导航条。
-
-特殊页面使用 `StickyContent` 时仍遵循原 sticky 规则：
-
-- 真实 `StickyContent` 始终保留在模板里的 inline presenter。
-- 不把同一个 TabStrip 移动到 Popup、OverlayLayer 或其他 presenter。
-- sticky mirror 只作为只读视觉镜像，`IsHitTestVisible=false`。
-- 没有 `StickyContent` 时不创建 sticky mirror。
-- `ScrollChanged` 订阅必须在 detach 时释放。
+页面只有一个纵向滚动宿主。滚动视口铺满可用宽度，内部阅读列最大宽度 1048 DIP。吸顶栏使用同一套可交互控件，关闭镜像，页签条绘制唯一的分隔线。正文内的目录、代码、长表格仅处理各自的局部滚动。
 
 ## Spacing
 
-标准页面默认节奏：
-
-- Header 左右：由 `GalleryShowCaseHeader` 和宿主样式控制。
-- Examples：`ContentMargin="28,10,28,28"`。
-
-标准页面不再需要让 Header、Tab、Examples、API、Token 五者对齐；只需要 Header 与 Examples 的阅读节奏稳定。
+页头、吸顶工具和阅读区左右各留 28 DIP。阅读器上边距为 17 DIP，下边距为 30 DIP。面板 `ContentMargin="0"`，行列间距均为 16 DIP。相关组件在最后一行卡片实际底边之后，延迟内容改变高度时应同步更新页面滚动范围。
 
 ## Code-Behind
 
@@ -235,7 +225,7 @@ API 和 Token 契约的维护入口是控件文档、源码 public surface、Tok
 - Examples-only 页面使用 `GalleryStickyTabsHost`；Semantic Part 页面使用 `GalleryShowCaseHost`。
 - Header 使用 `GalleryShowCaseHeader`。
 - 主页面不存在 `ScenarioTabs`、`ScenarioContentHost`、`Tag="Api"`、`Tag="DesignToken"`。
-- 存在直接声明的 `ExamplesContent`。
+- `ExampleReader` 内直接声明具名面板 `ExamplesContent`。
 - `ExamplesContent` 设置 `IsScrollEnabled="False"`。
 - `ExamplesContent` 设置 `IsDeferredLoadingEnabled="True"`。
 - 每个有演示内容的 `ShowCaseItem` 设置 `IsDeferredContentEnabled="True"`。
@@ -257,13 +247,13 @@ API 和 Token 契约的维护入口是控件文档、源码 public surface、Tok
 2. 使用 `GalleryShowCaseHeader`。
 3. Examples-only 页面用 `GalleryStickyTabsHost` 包裹页面主体；需要 Semantic Parts 时改用 `GalleryShowCaseHost`。
 4. 删除标准 `Examples/API/Design Token` Tab。
-5. 删除 `ScenarioContentHost`，让 `ExamplesContent` 成为直接主体。
+5. 以 `ExamplePage` 包裹宿主，将原面板放入 `ExampleReader`，保留每个示例的声明顺序和源码键。
 6. 保持 `ShowCasePanel IsScrollEnabled=False`。
-7. 开启 panel 级延迟加载：`IsDeferredLoadingEnabled=True`、`InitialDeferredLoadItemCount=4`、`DeferredLoadBatchSize=2`。
+7. 开启 panel 级延迟加载：`IsDeferredLoadingEnabled=True`、`InitialDeferredLoadItemCount=1`、`DeferredLoadBatchSize=2`。
 8. 每个有演示内容的 `ShowCaseItem` 使用 `IsDeferredContentEnabled=True` 和 `DeferredContentTemplate`。
 9. 删除 API/Design Token sidecar DataGrid 文件、ViewModel rows、row record 和旧表格本地化资源。
 10. 从 code-behind 删除标准场景 controller 和 `CreateScenarioContent`。
-11. 跑结构测试、deferred 创建测试、snapshot 测试和 Gallery 测试。
+11. 跑结构、延迟创建、源码、视觉脚本和 Gallery 模块测试。实窗首开、窄窗、深色、专注换项、放大返回和滚动至末项分别记录。
 
 ## 不做事项
 
@@ -278,4 +268,4 @@ API 和 Token 契约的维护入口是控件文档、源码 public surface、Tok
 
 ## 推广结果
 
-标准控件 ShowCase 已按“Header + direct ExamplesContent”范式迁移。API/Design Token sidecar 文件和 ViewModel metadata rows 已从 Gallery 清除；`GalleryShowCaseScenarioController` 只服务 Icon、Palette 这类真实需要示例分组 lazy content 的特殊页面。
+标准控件 ShowCase 已共享页面布局与阅读器。API/Design Token sidecar 文件和 ViewModel metadata rows 已从 Gallery 清除；`GalleryShowCaseScenarioController` 只服务 Icon、Palette 这类真实需要示例分组 lazy content 的特殊页面。

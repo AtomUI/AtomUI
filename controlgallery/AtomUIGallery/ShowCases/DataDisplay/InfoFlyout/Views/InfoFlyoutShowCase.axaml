@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AtomUIGallery.ShowCases.InfoFlyout"
              x:Class="AtomUIGallery.ShowCases.InfoFlyout.InfoFlyoutShowCase"
@@ -6,14 +7,14 @@
              xmlns:atom="https://atomui.net"
              xmlns:gallery="https://atomui.net/gallery-kit/desktop"
              xmlns:product="https://atomui.net/gallery">
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="InfoFlyout"
                     Category="{product:InfoFlyoutShowCaseLangResource ComponentCategory}"
                     Status="{product:InfoFlyoutShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:InfoFlyoutShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource DataDisplay_InfoFlyout}"
                     Description="{product:InfoFlyoutShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -63,14 +64,12 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
-    <gallery:ShowCaseItem
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" Classes="lead" Span="Full"
         Title="{product:InfoFlyoutShowCaseLangResource BasicTitle}"
         Description="{product:InfoFlyoutShowCaseLangResource BasicDescription}"
         IsDeferredContentEnabled="True">
@@ -90,7 +89,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center"
         Title="{product:InfoFlyoutShowCaseLangResource TriggerWaysTitle}"
         Description="{product:InfoFlyoutShowCaseLangResource TriggerWaysDescription}"
         IsDeferredContentEnabled="True">
@@ -126,10 +125,9 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:InfoFlyoutShowCaseLangResource PlacementTitle}"
         Description="{product:InfoFlyoutShowCaseLangResource PlacementDescription}"
-        IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:InfoFlyoutViewModel">
@@ -137,7 +135,7 @@
             <Grid.Styles>
                 <Style Selector="atom|Button">
                     <Setter Property="Margin" Value="5" />
-                    <Setter Property="Width" Value="80" />
+                    <Setter Property="Width" Value="68" />
                 </Style>
             </Grid.Styles>
             <Grid.RowDefinitions>
@@ -268,10 +266,9 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:InfoFlyoutShowCaseLangResource ArrowTitle}"
         Description="{product:InfoFlyoutShowCaseLangResource ArrowDescription}"
-        IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:InfoFlyoutViewModel">
@@ -286,7 +283,7 @@
                 <Grid.Styles>
                     <Style Selector="atom|Button">
                         <Setter Property="Margin" Value="5" />
-                        <Setter Property="Width" Value="80" />
+                        <Setter Property="Width" Value="68" />
                     </Style>
                 </Grid.Styles>
                 <Grid.RowDefinitions>
@@ -466,7 +463,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center"
         Title="{product:InfoFlyoutShowCaseLangResource StyleClassTitle}"
         Description="{product:InfoFlyoutShowCaseLangResource StyleClassDescription}"
         SourceKey="infoflyout-semantic-part"
@@ -522,8 +519,8 @@
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
-
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

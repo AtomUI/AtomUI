@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Empty.EmptyShowCase"
              xmlns:atom="https://atomui.net"
@@ -7,14 +8,14 @@
              xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Empty"
              x:DataType="vm:EmptyViewModel">
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Empty"
                     Category="{product:EmptyShowCaseLangResource ComponentCategory}"
                     Status="{product:EmptyShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:EmptyShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource DataDisplay_Empty}"
                     Description="{product:EmptyShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -62,13 +63,12 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
-                <gallery:ShowCaseItem
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+                <gallery:ShowCaseItem Classes="lead" Span="Full"
                     Title="{product:EmptyShowCaseLangResource BasicTitle}"
                     Description="{product:EmptyShowCaseLangResource BasicDescription}"
                     IsDeferredContentEnabled="True">
@@ -134,11 +134,10 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:EmptyShowCaseLangResource SemanticPartStyleTitle}"
+                <gallery:ShowCaseItem Span="Full" Title="{product:EmptyShowCaseLangResource SemanticPartStyleTitle}"
                                       Description="{product:EmptyShowCaseLangResource SemanticPartStyleDescription}"
                                       SourceKey="empty-semantic-part"
                                       BadgeText="6.0.0"
-                                      IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:EmptyViewModel">
@@ -210,7 +209,8 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

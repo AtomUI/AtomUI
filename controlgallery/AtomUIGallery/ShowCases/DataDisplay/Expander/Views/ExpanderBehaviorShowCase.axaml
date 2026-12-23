@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Expander.ExpanderBehaviorShowCase"
              xmlns:atom="https://atomui.net"
@@ -7,93 +8,138 @@
              xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Expander"
              x:DataType="vm:ExpanderViewModel">
-    <gallery:ShowCasePanel Name="ExamplesContent">
-        <gallery:ShowCaseItem
-            Title="{product:ExpanderShowCaseLangResource ExpandingDirectionTitle}"
-            Description="{product:ExpanderShowCaseLangResource ExpandingDirectionDescription}">
-            <DockPanel Margin="0, 0, 0, 0" Height="300">
-                <StackPanel Orientation="Horizontal" Spacing="5" DockPanel.Dock="Top">
-                    <atom:TextBlock VerticalAlignment="Center" Text="{product:ExpanderShowCaseLangResource P2TextExpandDirection}" />
-                    <atom:OptionButtonGroup ButtonStyle="Outline"
-                                            OptionChecked="HandleExpandDirectionOptionChecked">
-                        <atom:OptionButton IsChecked="True" Content="{product:ExpanderShowCaseLangResource P2ContentDown}" />
-                        <atom:OptionButton Content="{product:ExpanderShowCaseLangResource P2ContentUp}" />
-                        <atom:OptionButton Content="{product:ExpanderShowCaseLangResource P2ContentLeft}" />
-                        <atom:OptionButton Content="{product:ExpanderShowCaseLangResource P2ContentRight}" />
-                    </atom:OptionButtonGroup>
-                </StackPanel>
+    <v:ExamplePage Classes="examples">
+        <gallery:GalleryStickyTabsHost StickyContentPadding="28,0">
+            <gallery:GalleryStickyTabsHost.Header>
+                <gallery:GalleryShowCaseHeader
+                    Title="Expander"
+                    Category="{product:ExpanderShowCaseLangResource ComponentCategory}"
+                    Status="{product:ExpanderShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:CaseNavigationLangResource DataDisplay_Expander}"
+                    Description="{product:ExpanderShowCaseLangResource PageDescription}"
+                    Namespace="AtomUI.Desktop.Controls"
+                    Package="AtomUI.Desktop.Controls"
+                    BaseClass="Avalonia.Controls.Expander" />
+            </gallery:GalleryStickyTabsHost.Header>
+            <gallery:GalleryStickyTabsHost.StickyContent>
+                <atom:TabStrip SelectedIndex="0">
+                    <atom:TabStripItem Content="{gallery:SemanticPartPreviewLangResource ExamplesTabLabel}" />
+                </atom:TabStrip>
+            </gallery:GalleryStickyTabsHost.StickyContent>
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+                    <gallery:ShowCaseItem Classes="lead" Span="Full"
+                        Title="{product:ExpanderShowCaseLangResource ExpandingDirectionTitle}"
+                        Description="{product:ExpanderShowCaseLangResource ExpandingDirectionDescription}" IsDeferredContentEnabled="True">
+                        <gallery:ShowCaseItem.DeferredContentTemplate>
+                            <DataTemplate x:DataType="vm:ExpanderViewModel">
+                                <DockPanel Margin="0, 0, 0, 0" Height="300">
+                                    <StackPanel Orientation="Horizontal" Spacing="5" DockPanel.Dock="Top">
+                                        <atom:TextBlock VerticalAlignment="Center" Text="{product:ExpanderShowCaseLangResource P2TextExpandDirection}" />
+                                        <atom:OptionButtonGroup ButtonStyle="Outline"
+                                                                OptionChecked="HandleExpandDirectionOptionChecked">
+                                            <atom:OptionButton IsChecked="True" Content="{product:ExpanderShowCaseLangResource P2ContentDown}" />
+                                            <atom:OptionButton Content="{product:ExpanderShowCaseLangResource P2ContentUp}" />
+                                            <atom:OptionButton Content="{product:ExpanderShowCaseLangResource P2ContentLeft}" />
+                                            <atom:OptionButton Content="{product:ExpanderShowCaseLangResource P2ContentRight}" />
+                                        </atom:OptionButtonGroup>
+                                    </StackPanel>
 
-                <Panel Margin="0, 20, 0, 0">
-                    <atom:Expander Header="{product:ExpanderShowCaseLangResource P2HeaderThisIsPanelHeader}"
-                                   ExpandDirection="{Binding ExpandDirection}"
-                                   Name="DirectionDemoExpander">
-                        <atom:TextBlock TextWrapping="Wrap" Text="{product:ExpanderShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
-                    </atom:Expander>
-                </Panel>
-            </DockPanel>
-        </gallery:ShowCaseItem>
+                                    <Panel Margin="0, 20, 0, 0">
+                                        <atom:Expander Header="{product:ExpanderShowCaseLangResource P2HeaderThisIsPanelHeader}"
+                                                       ExpandDirection="{Binding ExpandDirection}"
+                                                       Name="DirectionDemoExpander">
+                                            <atom:TextBlock TextWrapping="Wrap" Text="{product:ExpanderShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                                        </atom:Expander>
+                                    </Panel>
+                                </DockPanel>
+                            </DataTemplate>
+                        </gallery:ShowCaseItem.DeferredContentTemplate>
+                    </gallery:ShowCaseItem>
 
-        <gallery:ShowCaseItem
-            Title="{product:ExpanderShowCaseLangResource NestedPanelTitle}"
-            Description="{product:ExpanderShowCaseLangResource NestedPanelDescription}">
-            <atom:Expander Header="{product:ExpanderShowCaseLangResource P2HeaderThisIsPanelHeaderN1}">
-                <atom:Expander Header="{product:ExpanderShowCaseLangResource P2HeaderThisIsNestedPanelHeader}">
-                    <atom:TextBlock TextWrapping="Wrap" Text="{product:ExpanderShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
-                </atom:Expander>
-            </atom:Expander>
-        </gallery:ShowCaseItem>
+                    <gallery:ShowCaseItem MinColumnWidth="360"
+                        Title="{product:ExpanderShowCaseLangResource NestedPanelTitle}"
+                        Description="{product:ExpanderShowCaseLangResource NestedPanelDescription}" IsDeferredContentEnabled="True">
+                        <gallery:ShowCaseItem.DeferredContentTemplate>
+                            <DataTemplate x:DataType="vm:ExpanderViewModel">
+                                <atom:Expander Header="{product:ExpanderShowCaseLangResource P2HeaderThisIsPanelHeaderN1}">
+                                    <atom:Expander Header="{product:ExpanderShowCaseLangResource P2HeaderThisIsNestedPanelHeader}">
+                                        <atom:TextBlock TextWrapping="Wrap" Text="{product:ExpanderShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                                    </atom:Expander>
+                                </atom:Expander>
+                            </DataTemplate>
+                        </gallery:ShowCaseItem.DeferredContentTemplate>
+                    </gallery:ShowCaseItem>
 
-        <gallery:ShowCaseItem
-            Title="{product:ExpanderShowCaseLangResource NoArrowTitle}"
-            Description="{product:ExpanderShowCaseLangResource NoArrowDescription}">
-            <atom:Expander Header="{product:ExpanderShowCaseLangResource P2HeaderThisIsPanelHeaderN1}" IsExpandIconVisible="False">
-                <atom:TextBlock TextWrapping="Wrap" Text="{product:ExpanderShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
-            </atom:Expander>
-        </gallery:ShowCaseItem>
+                    <gallery:ShowCaseItem MinColumnWidth="360"
+                        Title="{product:ExpanderShowCaseLangResource NoArrowTitle}"
+                        Description="{product:ExpanderShowCaseLangResource NoArrowDescription}" IsDeferredContentEnabled="True">
+                        <gallery:ShowCaseItem.DeferredContentTemplate>
+                            <DataTemplate x:DataType="vm:ExpanderViewModel">
+                                <atom:Expander Header="{product:ExpanderShowCaseLangResource P2HeaderThisIsPanelHeaderN1}" IsExpandIconVisible="False">
+                                    <atom:TextBlock TextWrapping="Wrap" Text="{product:ExpanderShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                                </atom:Expander>
+                            </DataTemplate>
+                        </gallery:ShowCaseItem.DeferredContentTemplate>
+                    </gallery:ShowCaseItem>
 
-        <gallery:ShowCaseItem
-            Title="{product:ExpanderShowCaseLangResource ExpandIconLocationTitle}"
-            Description="{product:ExpanderShowCaseLangResource ExpandIconLocationDescription}">
-            <StackPanel Orientation="Vertical" Spacing="20">
-                <atom:Expander Header="{product:ExpanderShowCaseLangResource P2HeaderThisIsPanelHeaderN1}"
-                               AddOnContent="{antdicons:AntDesignIconProvider Kind=SettingOutlined}"
-                               ExpandIconPosition="{Binding ToggleIconPosition}">
-                    <atom:TextBlock TextWrapping="Wrap" Text="{product:ExpanderShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
-                </atom:Expander>
+                    <gallery:ShowCaseItem MinColumnWidth="360"
+                        Title="{product:ExpanderShowCaseLangResource ExpandIconLocationTitle}"
+                        Description="{product:ExpanderShowCaseLangResource ExpandIconLocationDescription}" IsDeferredContentEnabled="True">
+                        <gallery:ShowCaseItem.DeferredContentTemplate>
+                            <DataTemplate x:DataType="vm:ExpanderViewModel">
+                                <StackPanel Orientation="Vertical" Spacing="20">
+                                    <atom:Expander Header="{product:ExpanderShowCaseLangResource P2HeaderThisIsPanelHeaderN1}"
+                                                   AddOnContent="{antdicons:AntDesignIconProvider Kind=SettingOutlined}"
+                                                   ExpandIconPosition="{Binding ToggleIconPosition}">
+                                        <atom:TextBlock TextWrapping="Wrap" Text="{product:ExpanderShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                                    </atom:Expander>
 
-                <StackPanel Orientation="Horizontal" Spacing="5">
-                    <atom:TextBlock VerticalAlignment="Center" Text="{product:ExpanderShowCaseLangResource P2TextExpandIconPosition}" />
-                    <atom:OptionButtonGroup ButtonStyle="Outline"
-                                            OptionChecked="HandleExpandButtonPosOptionChecked">
-                        <atom:OptionButton IsChecked="True" Content="{product:ExpanderShowCaseLangResource P2ContentStart}" />
-                        <atom:OptionButton Content="{product:ExpanderShowCaseLangResource P2ContentEnd}" />
-                    </atom:OptionButtonGroup>
-                </StackPanel>
-            </StackPanel>
-        </gallery:ShowCaseItem>
+                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                        <atom:TextBlock VerticalAlignment="Center" Text="{product:ExpanderShowCaseLangResource P2TextExpandIconPosition}" />
+                                        <atom:OptionButtonGroup ButtonStyle="Outline"
+                                                                OptionChecked="HandleExpandButtonPosOptionChecked">
+                                            <atom:OptionButton IsChecked="True" Content="{product:ExpanderShowCaseLangResource P2ContentStart}" />
+                                            <atom:OptionButton Content="{product:ExpanderShowCaseLangResource P2ContentEnd}" />
+                                        </atom:OptionButtonGroup>
+                                    </StackPanel>
+                                </StackPanel>
+                            </DataTemplate>
+                        </gallery:ShowCaseItem.DeferredContentTemplate>
+                    </gallery:ShowCaseItem>
 
-        <gallery:ShowCaseItem
-            Title="{product:ExpanderShowCaseLangResource CollapsibleTitle}"
-            Description="{product:ExpanderShowCaseLangResource CollapsibleDescription}">
-            <StackPanel Orientation="Vertical" Spacing="10">
-                <atom:Expander Header="{product:ExpanderShowCaseLangResource P2HeaderThisPanelCanOnlyBeCollapsedByClicking}">
-                    <atom:Expander.AddOnContent>
-                        <atom:CheckBox Content="{product:ExpanderShowCaseLangResource PinPanel}" />
-                    </atom:Expander.AddOnContent>
-                    <atom:TextBlock TextWrapping="Wrap" Text="{product:ExpanderShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
-                </atom:Expander>
-                <atom:Expander TriggerType="Icon" Header="{product:ExpanderShowCaseLangResource P2HeaderThisPanelCanOnlyBeCollapsedByClicking2}">
-                    <atom:TextBlock TextWrapping="Wrap" Text="{product:ExpanderShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
-                </atom:Expander>
+                    <gallery:ShowCaseItem MinColumnWidth="360"
+                        Title="{product:ExpanderShowCaseLangResource CollapsibleTitle}"
+                        Description="{product:ExpanderShowCaseLangResource CollapsibleDescription}" IsDeferredContentEnabled="True">
+                        <gallery:ShowCaseItem.DeferredContentTemplate>
+                            <DataTemplate x:DataType="vm:ExpanderViewModel">
+                                <StackPanel Orientation="Vertical" Spacing="10">
+                                    <atom:Expander Header="{product:ExpanderShowCaseLangResource P2HeaderThisPanelCanOnlyBeCollapsedByClicking}">
+                                        <atom:Expander.AddOnContent>
+                                            <atom:CheckBox Content="{product:ExpanderShowCaseLangResource PinPanel}" />
+                                        </atom:Expander.AddOnContent>
+                                        <atom:TextBlock TextWrapping="Wrap" Text="{product:ExpanderShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                                    </atom:Expander>
+                                    <atom:Expander TriggerType="Icon" Header="{product:ExpanderShowCaseLangResource P2HeaderThisPanelCanOnlyBeCollapsedByClicking2}">
+                                        <atom:TextBlock TextWrapping="Wrap" Text="{product:ExpanderShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                                    </atom:Expander>
 
-                <atom:Expander IsEnabled="False" Header="{product:ExpanderShowCaseLangResource P2HeaderThisPanelCanTBeCollapsed}">
-                    <atom:TextBlock TextWrapping="Wrap" Text="{product:ExpanderShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
-                </atom:Expander>
+                                    <atom:Expander IsEnabled="False" Header="{product:ExpanderShowCaseLangResource P2HeaderThisPanelCanTBeCollapsed}">
+                                        <atom:TextBlock TextWrapping="Wrap" Text="{product:ExpanderShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                                    </atom:Expander>
 
-                <atom:Expander IsEnabled="False" Header="{product:ExpanderShowCaseLangResource P2HeaderThisPanelCanTBeCollapsed}" IsExpanded="True">
-                    <atom:TextBlock TextWrapping="Wrap" Text="{product:ExpanderShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
-                </atom:Expander>
-            </StackPanel>
-        </gallery:ShowCaseItem>
-    </gallery:ShowCasePanel>
+                                    <atom:Expander IsEnabled="False" Header="{product:ExpanderShowCaseLangResource P2HeaderThisPanelCanTBeCollapsed}" IsExpanded="True">
+                                        <atom:TextBlock TextWrapping="Wrap" Text="{product:ExpanderShowCaseLangResource P2TextADogIsATypeOfDomesticatedAnimal}" />
+                                    </atom:Expander>
+                                </StackPanel>
+                            </DataTemplate>
+                        </gallery:ShowCaseItem.DeferredContentTemplate>
+                    </gallery:ShowCaseItem>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
+        </gallery:GalleryStickyTabsHost>
+    </v:ExamplePage>
 </UserControl>

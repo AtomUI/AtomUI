@@ -5,7 +5,8 @@
     xmlns:antdicons="https://atomui.net/icons/antdesign"
     xmlns:gallery="https://atomui.net/gallery-kit/desktop"
     xmlns:product="https://atomui.net/gallery"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:v="using:AtomUIGallery.Workspace.Views"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:vm="using:AtomUIGallery.ShowCases.Timeline"
     x:DataType="vm:TimelineViewModel"
     x:CompileBindings="True">
@@ -16,14 +17,14 @@
         </atom:IconTemplate>
     </UserControl.Resources>
 
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Timeline"
                     Category="{product:TimelineShowCaseLangResource ComponentCategory}"
                     Status="{product:TimelineShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:TimelineShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource DataDisplay_Timeline}"
                     Description="{product:TimelineShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -129,14 +130,12 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="5"
-                                   DeferredLoadViewportBuffer="0"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
-                <gallery:ShowCaseItem Description="{product:TimelineShowCaseLangResource BasicUsageDescription}"
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+                <gallery:ShowCaseItem Classes="lead" Span="Full" Description="{product:TimelineShowCaseLangResource BasicUsageDescription}"
                                       Title="{product:TimelineShowCaseLangResource BasicUsageTitle}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -150,7 +149,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Description="{product:TimelineShowCaseLangResource ColorDescription}"
+                <gallery:ShowCaseItem MinColumnWidth="360" Description="{product:TimelineShowCaseLangResource ColorDescription}"
                                       Title="{product:TimelineShowCaseLangResource ColorTitle}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -166,7 +165,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Description="{product:TimelineShowCaseLangResource LastNodeAndReversingDescription}"
+                <gallery:ShowCaseItem Span="Full" Description="{product:TimelineShowCaseLangResource LastNodeAndReversingDescription}"
                                       Title="{product:TimelineShowCaseLangResource LastNodeAndReversingTitle}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -191,7 +190,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Description="{product:TimelineShowCaseLangResource AlternateDescription}"
+                <gallery:ShowCaseItem Span="Full" Description="{product:TimelineShowCaseLangResource AlternateDescription}"
                                       Title="{product:TimelineShowCaseLangResource AlternateTitle}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -213,7 +212,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Description="{product:TimelineShowCaseLangResource DynamicModeDescription}"
+                <gallery:ShowCaseItem Span="Full" Description="{product:TimelineShowCaseLangResource DynamicModeDescription}"
                                       Title="{product:TimelineShowCaseLangResource DynamicModeTitle}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -250,7 +249,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:TimelineShowCaseLangResource LiveEventsTitle}"
+                <gallery:ShowCaseItem Span="Full" Title="{product:TimelineShowCaseLangResource LiveEventsTitle}"
                                       Description="{product:TimelineShowCaseLangResource LiveEventsDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -277,7 +276,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:TimelineShowCaseLangResource RichLabelsTitle}"
+                <gallery:ShowCaseItem Span="Full" Title="{product:TimelineShowCaseLangResource RichLabelsTitle}"
                                       Description="{product:TimelineShowCaseLangResource RichLabelsDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -303,7 +302,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:TimelineShowCaseLangResource SharedIconTitle}"
+                <gallery:ShowCaseItem Span="Full" Title="{product:TimelineShowCaseLangResource SharedIconTitle}"
                                       Description="{product:TimelineShowCaseLangResource SharedIconDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -318,7 +317,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:TimelineShowCaseLangResource PendingContentTemplateTitle}"
+                <gallery:ShowCaseItem MinColumnWidth="360" Title="{product:TimelineShowCaseLangResource PendingContentTemplateTitle}"
                                       Description="{product:TimelineShowCaseLangResource PendingContentTemplateDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -337,9 +336,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Description="{product:TimelineShowCaseLangResource HorizontalDescription}"
+                <gallery:ShowCaseItem Span="Full" Description="{product:TimelineShowCaseLangResource HorizontalDescription}"
                                       Title="{product:TimelineShowCaseLangResource HorizontalTitle}"
-                                      IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TimelineViewModel">
@@ -373,9 +371,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:TimelineShowCaseLangResource UnequalRowsTitle}"
+                <gallery:ShowCaseItem Span="Full" Title="{product:TimelineShowCaseLangResource UnequalRowsTitle}"
                                       Description="{product:TimelineShowCaseLangResource UnequalRowsDescription}"
-                                      IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TimelineViewModel">
@@ -389,11 +386,10 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem SourceKey="timeline-semantic-part"
+                <gallery:ShowCaseItem Span="Full" SourceKey="timeline-semantic-part"
                                       Title="{product:TimelineShowCaseLangResource SemanticPartStyleTitle}"
                                       Description="{product:TimelineShowCaseLangResource SemanticPartStyleDescription}"
                                       BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
-                                      IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TimelineViewModel">
@@ -442,7 +438,8 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

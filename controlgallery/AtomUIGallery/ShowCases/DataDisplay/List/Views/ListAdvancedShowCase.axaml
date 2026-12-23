@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AtomUIGallery.ShowCases.List"
              x:Class="AtomUIGallery.ShowCases.List.ListAdvancedShowCase"
@@ -6,73 +7,122 @@
              xmlns:atom="https://atomui.net"
              xmlns:gallery="https://atomui.net/gallery-kit/desktop"
              xmlns:product="https://atomui.net/gallery">
-    <gallery:ShowCasePanel Name="ExamplesContent">
-        <gallery:ShowCaseItem
-            Title="{product:ListShowCaseLangResource FilterTitle}"
-            Description="{product:ListShowCaseLangResource FilterDescription}">
-            <atom:ListView Name="FilteredList"
-                           ItemsSource="{Binding FilteredGroupListItems}"
-                           IsGroupEnabled="False"
-                           Filter="{atom:ValueFilterProvider Contains}"
-                           FilterValue="{product:ListShowCaseLangResource P2FilterValue}"/>
-        </gallery:ShowCaseItem>
+    <v:ExamplePage Classes="examples">
+        <gallery:GalleryStickyTabsHost StickyContentPadding="28,0">
+            <gallery:GalleryStickyTabsHost.Header>
+                <gallery:GalleryShowCaseHeader
+                    Title="List"
+                    Category="{product:ListShowCaseLangResource ComponentCategory}"
+                    Status="{product:ListShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:CaseNavigationLangResource DataDisplay_List}"
+                    Description="{product:ListShowCaseLangResource PageDescription}"
+                    Namespace="AtomUI.Desktop.Controls"
+                    Package="AtomUI.Desktop.Controls"
+                    BaseClass="ItemsControl" />
+            </gallery:GalleryStickyTabsHost.Header>
+            <gallery:GalleryStickyTabsHost.StickyContent>
+                <atom:TabStrip SelectedIndex="0">
+                    <atom:TabStripItem Content="{gallery:SemanticPartPreviewLangResource ExamplesTabLabel}" />
+                </atom:TabStrip>
+            </gallery:GalleryStickyTabsHost.StickyContent>
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+                    <gallery:ShowCaseItem Classes="lead" Span="Full"
+                        Title="{product:ListShowCaseLangResource FilterTitle}"
+                        Description="{product:ListShowCaseLangResource FilterDescription}" IsDeferredContentEnabled="True">
+                        <gallery:ShowCaseItem.DeferredContentTemplate>
+                            <DataTemplate x:DataType="vm:ListViewModel">
+                                <atom:ListView Name="FilteredList"
+                                               ItemsSource="{Binding FilteredGroupListItems}"
+                                               IsGroupEnabled="False"
+                                               Filter="{atom:ValueFilterProvider Contains}"
+                                               FilterValue="{product:ListShowCaseLangResource P2FilterValue}"/>
+                            </DataTemplate>
+                        </gallery:ShowCaseItem.DeferredContentTemplate>
+                    </gallery:ShowCaseItem>
 
-        <gallery:ShowCaseItem
-            Title="{product:ListShowCaseLangResource OrderedTitle}"
-            Description="{product:ListShowCaseLangResource OrderedDescription}">
-            <atom:ListView Name="OrderedList"
-                           ItemsSource="{Binding OrderedGroupListItems}"
-                           IsGroupEnabled="True" />
-        </gallery:ShowCaseItem>
+                    <gallery:ShowCaseItem Span="Full"
+                        Title="{product:ListShowCaseLangResource OrderedTitle}"
+                        Description="{product:ListShowCaseLangResource OrderedDescription}" IsDeferredContentEnabled="True">
+                        <gallery:ShowCaseItem.DeferredContentTemplate>
+                            <DataTemplate x:DataType="vm:ListViewModel">
+                                <atom:ListView Name="OrderedList"
+                                               ItemsSource="{Binding OrderedGroupListItems}"
+                                               IsGroupEnabled="True" />
+                            </DataTemplate>
+                        </gallery:ShowCaseItem.DeferredContentTemplate>
+                    </gallery:ShowCaseItem>
 
-        <gallery:ShowCaseItem
-            Title="{product:ListShowCaseLangResource SimpleListBoxTitle}"
-            Description="{product:ListShowCaseLangResource SimpleListBoxDescription}">
-            <atom:ListBox>
-                <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentRacingCarSpraysBurningFuelIntoCrowd}" />
-                <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentJapanesePrincessToWedCommoner}" />
-                <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentAustralianWalksN100kmAfterOutbackCrash}" />
-                <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentManChargedOverMissingWeddingGirl}" />
-                <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentLosAngelesBattlesHugeWildfires}" />
-            </atom:ListBox>
-        </gallery:ShowCaseItem>
+                    <gallery:ShowCaseItem Span="Full"
+                        Title="{product:ListShowCaseLangResource SimpleListBoxTitle}"
+                        Description="{product:ListShowCaseLangResource SimpleListBoxDescription}" IsDeferredContentEnabled="True">
+                        <gallery:ShowCaseItem.DeferredContentTemplate>
+                            <DataTemplate x:DataType="vm:ListViewModel">
+                                <atom:ListBox>
+                                    <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentRacingCarSpraysBurningFuelIntoCrowd}" />
+                                    <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentJapanesePrincessToWedCommoner}" />
+                                    <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentAustralianWalksN100kmAfterOutbackCrash}" />
+                                    <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentManChargedOverMissingWeddingGirl}" />
+                                    <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentLosAngelesBattlesHugeWildfires}" />
+                                </atom:ListBox>
+                            </DataTemplate>
+                        </gallery:ShowCaseItem.DeferredContentTemplate>
+                    </gallery:ShowCaseItem>
 
-        <gallery:ShowCaseItem
-            Title="{product:ListShowCaseLangResource SimpleListBoxItemsSourceTitle}"
-            Description="{product:ListShowCaseLangResource SimpleListBoxItemsSourceDescription}">
-            <atom:ListBox ItemsSource="{Binding BasicListBoxItems}"
-                          IsShowSelectedIndicator="True"/>
-        </gallery:ShowCaseItem>
+                    <gallery:ShowCaseItem Span="Full"
+                        Title="{product:ListShowCaseLangResource SimpleListBoxItemsSourceTitle}"
+                        Description="{product:ListShowCaseLangResource SimpleListBoxItemsSourceDescription}" IsDeferredContentEnabled="True">
+                        <gallery:ShowCaseItem.DeferredContentTemplate>
+                            <DataTemplate x:DataType="vm:ListViewModel">
+                                <atom:ListBox ItemsSource="{Binding BasicListBoxItems}"
+                                              IsShowSelectedIndicator="True"/>
+                            </DataTemplate>
+                        </gallery:ShowCaseItem.DeferredContentTemplate>
+                    </gallery:ShowCaseItem>
 
-        <gallery:ShowCaseItem
-            Title="{product:ListShowCaseLangResource SearchableTitle}"
-            Description="{product:ListShowCaseLangResource SearchableDescription}">
-            <StackPanel Orientation="Vertical" Spacing="10">
-                <atom:SearchEdit PlaceholderText="{product:ListShowCaseLangResource P2PlaceholderTextSearch}"
-                                 SearchRequested="HandleFilterListBoxSearchRequested"/>
-                <atom:ListBox Name="SearchListBox">
-                    <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentRacingCarSpraysBurningFuelIntoCrowd}" />
-                    <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentJapanesePrincessToWedCommoner}" />
-                    <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentAustralianWalksN100kmAfterOutbackCrash}" />
-                    <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentManChargedOverMissingWeddingGirl}" />
-                    <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentLosAngelesBattlesHugeWildfires}" />
-                </atom:ListBox>
-            </StackPanel>
-        </gallery:ShowCaseItem>
+                    <gallery:ShowCaseItem MinColumnWidth="360"
+                        Title="{product:ListShowCaseLangResource SearchableTitle}"
+                        Description="{product:ListShowCaseLangResource SearchableDescription}" IsDeferredContentEnabled="True">
+                        <gallery:ShowCaseItem.DeferredContentTemplate>
+                            <DataTemplate x:DataType="vm:ListViewModel">
+                                <StackPanel Orientation="Vertical" Spacing="10">
+                                    <atom:SearchEdit PlaceholderText="{product:ListShowCaseLangResource P2PlaceholderTextSearch}"
+                                                     SearchRequested="HandleFilterListBoxSearchRequested"/>
+                                    <atom:ListBox Name="SearchListBox" FilterValue="{Binding SearchFilterValue}">
+                                        <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentRacingCarSpraysBurningFuelIntoCrowd}" />
+                                        <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentJapanesePrincessToWedCommoner}" />
+                                        <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentAustralianWalksN100kmAfterOutbackCrash}" />
+                                        <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentManChargedOverMissingWeddingGirl}" />
+                                        <atom:ListBoxItem Content="{product:ListShowCaseLangResource P2ContentLosAngelesBattlesHugeWildfires}" />
+                                    </atom:ListBox>
+                                </StackPanel>
+                            </DataTemplate>
+                        </gallery:ShowCaseItem.DeferredContentTemplate>
+                    </gallery:ShowCaseItem>
 
-        <gallery:ShowCaseItem
-            Title="{product:ListShowCaseLangResource PaginationListTitle}"
-            Description="{product:ListShowCaseLangResource PaginationListDescription}">
-            <atom:ListView
-                ItemsSource="{Binding PaginationListItems}"
-                PaginationVisibility="Bottom"
-                SelectionMode="Multiple"
-                Height="400"
-                PageSize="100">
-                <atom:ListView.BottomPagination>
-                    <atom:Pagination />
-                </atom:ListView.BottomPagination>
-            </atom:ListView>
-        </gallery:ShowCaseItem>
-    </gallery:ShowCasePanel>
+                    <gallery:ShowCaseItem MinColumnWidth="360"
+                        Title="{product:ListShowCaseLangResource PaginationListTitle}"
+                        Description="{product:ListShowCaseLangResource PaginationListDescription}" IsDeferredContentEnabled="True">
+                        <gallery:ShowCaseItem.DeferredContentTemplate>
+                            <DataTemplate x:DataType="vm:ListViewModel">
+                                <atom:ListView
+                                    ItemsSource="{Binding PaginationListItems}"
+                                    PaginationVisibility="Bottom"
+                                    SelectionMode="Multiple"
+                                    Height="400"
+                                    PageSize="100">
+                                    <atom:ListView.BottomPagination>
+                                        <atom:Pagination />
+                                    </atom:ListView.BottomPagination>
+                                </atom:ListView>
+                            </DataTemplate>
+                        </gallery:ShowCaseItem.DeferredContentTemplate>
+                    </gallery:ShowCaseItem>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
+        </gallery:GalleryStickyTabsHost>
+    </v:ExamplePage>
 </UserControl>

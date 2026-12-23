@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Tour.TourShowCase"
              xmlns:atom="https://atomui.net"
@@ -9,14 +10,14 @@
              xmlns:views="using:AtomUIGallery.ShowCases.Tour"
              x:DataType="vm:TourViewModel"
              x:CompileBindings="True">
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Tour"
                     Category="{product:TourShowCaseLangResource ComponentCategory}"
                     Status="{product:TourShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:TourShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource DataDisplay_Tour}"
                     Description="{product:TourShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -130,13 +131,12 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
-                <gallery:ShowCaseItem
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" Classes="lead" Span="Full"
                     Title="{product:TourShowCaseLangResource BasicTitle}"
                     Description="{product:TourShowCaseLangResource BasicDescription}" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -172,7 +172,7 @@
 
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem MinColumnWidth="434"
                     Title="{product:TourShowCaseLangResource NonModalTitle}"
                     Description="{product:TourShowCaseLangResource NonModalDescription}" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -208,7 +208,7 @@
 
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:TourShowCaseLangResource PlacementTitle}"
                     Description="{product:TourShowCaseLangResource PlacementDescription}" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -237,7 +237,7 @@
 
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem MinColumnWidth="434"
                     Title="{product:TourShowCaseLangResource CustomIndicatorTitle}"
                     Description="{product:TourShowCaseLangResource CustomIndicatorDescription}" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -276,7 +276,7 @@
 
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:TourShowCaseLangResource CustomMaskTitle}"
                     Description="{product:TourShowCaseLangResource CustomMaskDescription}" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -315,7 +315,7 @@
 
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:TourShowCaseLangResource CustomActionTitle}"
                     Description="{product:TourShowCaseLangResource CustomActionDescription}" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -354,10 +354,9 @@
 
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:TourShowCaseLangResource CustomHighlightedAreaStyleTitle}"
-                    Description="{product:TourShowCaseLangResource CustomHighlightedAreaStyleDescription}"
-                    IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
+                    Description="{product:TourShowCaseLangResource CustomHighlightedAreaStyleDescription}" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TourViewModel">
                             <StackPanel Orientation="Vertical" Margin="50, 0, 50, 0">
@@ -395,10 +394,9 @@
 
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:TourShowCaseLangResource SemanticStylesTitle}"
-                    Description="{product:TourShowCaseLangResource SemanticStylesDescription}"
-                    IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
+                    Description="{product:TourShowCaseLangResource SemanticStylesDescription}" IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TourViewModel">
                             <StackPanel Orientation="Vertical" Spacing="10">
@@ -543,7 +541,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:TourShowCaseLangResource DynamicTitle}"
+                <gallery:ShowCaseItem Span="Full" Title="{product:TourShowCaseLangResource DynamicTitle}"
                                       Description="{product:TourShowCaseLangResource DynamicDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -560,7 +558,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:TourShowCaseLangResource InteractionTitle}"
+                <gallery:ShowCaseItem Span="Full" Title="{product:TourShowCaseLangResource InteractionTitle}"
                                       Description="{product:TourShowCaseLangResource InteractionDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -582,7 +580,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:TourShowCaseLangResource ScrollTitle}"
+                <gallery:ShowCaseItem Span="Full" Title="{product:TourShowCaseLangResource ScrollTitle}"
                                       Description="{product:TourShowCaseLangResource ScrollDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -604,7 +602,8 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

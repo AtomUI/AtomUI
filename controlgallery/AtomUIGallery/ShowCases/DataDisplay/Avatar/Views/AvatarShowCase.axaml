@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Avatar.AvatarShowCase"
              xmlns:atom="https://atomui.net"
@@ -7,14 +8,14 @@
              xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Avatar"
              x:DataType="vm:AvatarViewModel">
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Avatar"
                     Category="{product:AvatarShowCaseLangResource ComponentCategory}"
                     Status="{product:AvatarShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:AvatarShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource DataDisplay_Avatar}"
                     Description="{product:AvatarShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Controls"
                     Package="AtomUI.Controls"
@@ -65,20 +66,18 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="1" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
                 <gallery:ShowCasePanel.Styles>
                     <Style Selector="atom|Avatar">
                         <Setter Property="VerticalAlignment" Value="Center" />
                     </Style>
                 </gallery:ShowCasePanel.Styles>
-                <gallery:ShowCaseItem Title="{product:AvatarShowCaseLangResource BasicTitle}"
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" Classes="lead" Span="Full" Title="{product:AvatarShowCaseLangResource BasicTitle}"
                                       Description="{product:AvatarShowCaseLangResource BasicDescription}"
-                                      IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:AvatarViewModel">
@@ -103,9 +102,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:AvatarShowCaseLangResource TypeTitle}"
+                <gallery:ShowCaseItem Span="Full" Title="{product:AvatarShowCaseLangResource TypeTitle}"
                                       Description="{product:AvatarShowCaseLangResource TypeDescription}"
-                                      IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:AvatarViewModel">
@@ -123,9 +121,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:AvatarShowCaseLangResource NetworkImageTitle}"
+                <gallery:ShowCaseItem Span="Full" Title="{product:AvatarShowCaseLangResource NetworkImageTitle}"
                                       Description="{product:AvatarShowCaseLangResource NetworkImageDescription}"
-                                      IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:AvatarViewModel">
@@ -146,9 +143,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:AvatarShowCaseLangResource AutoSetFontSizeTitle}"
+                <gallery:ShowCaseItem Span="Full" Title="{product:AvatarShowCaseLangResource AutoSetFontSizeTitle}"
                                       Description="{product:AvatarShowCaseLangResource AutoSetFontSizeDescription}"
-                                      IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:AvatarViewModel">
@@ -172,9 +168,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:AvatarShowCaseLangResource AvatarGroupTitle}"
+                <gallery:ShowCaseItem Span="Full" Title="{product:AvatarShowCaseLangResource AvatarGroupTitle}"
                                       Description="{product:AvatarShowCaseLangResource AvatarGroupDescription}"
-                                      IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:AvatarViewModel">
@@ -226,9 +221,8 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-                <gallery:ShowCaseItem Title="{product:AvatarShowCaseLangResource DynamicTitle}"
+                <gallery:ShowCaseItem Span="Full" Title="{product:AvatarShowCaseLangResource DynamicTitle}"
                                       Description="{product:AvatarShowCaseLangResource DynamicDescription}"
-                                      IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:AvatarViewModel">
@@ -247,9 +241,8 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-                <gallery:ShowCaseItem Title="{product:AvatarShowCaseLangResource PartsTitle}"
+                <gallery:ShowCaseItem Span="Full" Title="{product:AvatarShowCaseLangResource PartsTitle}"
                                       Description="{product:AvatarShowCaseLangResource PartsDescription}"
-                                      IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:AvatarViewModel">
@@ -298,7 +291,8 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

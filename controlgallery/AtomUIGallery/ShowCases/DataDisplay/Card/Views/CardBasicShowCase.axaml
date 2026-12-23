@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Card.CardBasicShowCase"
              xmlns:atom="https://atomui.net"
@@ -6,86 +7,122 @@
              xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Card"
              x:DataType="vm:CardViewModel">
-    <gallery:ShowCasePanel Name="ExamplesContent">
-        <gallery:ShowCaseItem Title="{product:CardShowCaseLangResource BasicTitle}"
-                              Description="{product:CardShowCaseLangResource BasicDescription}"
-                              IsOccupyEntireRow="True">
-            <WrapPanel ItemSpacing="20" LineSpacing="20">
-                <atom:Card Header="{product:CardShowCaseLangResource P2HeaderLargeSizeCard}" SizeType="Large" Width="300">
-                    <atom:Card.Extra>
-                        <atom:HyperLinkButton Content="{product:CardShowCaseLangResource P2ContentMore}" />
-                    </atom:Card.Extra>
-                    <StackPanel Orientation="Vertical" Spacing="3">
-                        <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextCardContent}" />
-                        <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextCardContent}" />
-                        <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextCardContent}" />
-                    </StackPanel>
-                </atom:Card>
+    <v:ExamplePage Classes="examples">
+        <gallery:GalleryStickyTabsHost StickyContentPadding="28,0">
+            <gallery:GalleryStickyTabsHost.Header>
+                <gallery:GalleryShowCaseHeader
+                    Title="Card"
+                    Category="{product:CardShowCaseLangResource ComponentCategory}"
+                    Status="{product:CardShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:CaseNavigationLangResource DataDisplay_Card}"
+                    Description="{product:CardShowCaseLangResource PageDescription}"
+                    Namespace="AtomUI.Desktop.Controls"
+                    Package="AtomUI.Desktop.Controls"
+                    BaseClass="HeaderedContentControl" />
+            </gallery:GalleryStickyTabsHost.Header>
+            <gallery:GalleryStickyTabsHost.StickyContent>
+                <atom:TabStrip SelectedIndex="0">
+                    <atom:TabStripItem Content="{gallery:SemanticPartPreviewLangResource ExamplesTabLabel}" />
+                </atom:TabStrip>
+            </gallery:GalleryStickyTabsHost.StickyContent>
+            <v:ExampleReader MinPreviewWidth="760">
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="1" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+                    <gallery:ShowCaseItem Classes="lead" Span="Full" Title="{product:CardShowCaseLangResource BasicTitle}"
+                        Description="{product:CardShowCaseLangResource BasicDescription}" IsDeferredContentEnabled="True">
+                        <gallery:ShowCaseItem.DeferredContentTemplate>
+                            <DataTemplate x:DataType="vm:CardViewModel">
+                                <WrapPanel ItemSpacing="20" LineSpacing="20">
+                                    <atom:Card Header="{product:CardShowCaseLangResource P2HeaderLargeSizeCard}" SizeType="Large" Width="300">
+                                        <atom:Card.Extra>
+                                            <atom:HyperLinkButton Content="{product:CardShowCaseLangResource P2ContentMore}" />
+                                        </atom:Card.Extra>
+                                        <StackPanel Orientation="Vertical" Spacing="3">
+                                            <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextCardContent}" />
+                                            <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextCardContent}" />
+                                            <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextCardContent}" />
+                                        </StackPanel>
+                                    </atom:Card>
 
-                <atom:Card Header="{product:CardShowCaseLangResource P2HeaderDefaultSizeCard}" SizeType="Middle" Width="300">
-                    <atom:Card.Extra>
-                        <atom:HyperLinkButton Content="{product:CardShowCaseLangResource P2ContentMore}" />
-                    </atom:Card.Extra>
-                    <StackPanel Orientation="Vertical" Spacing="3">
-                        <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextCardContent}" />
-                        <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextCardContent}" />
-                        <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextCardContent}" />
-                    </StackPanel>
-                </atom:Card>
+                                    <atom:Card Header="{product:CardShowCaseLangResource P2HeaderDefaultSizeCard}" SizeType="Middle" Width="300">
+                                        <atom:Card.Extra>
+                                            <atom:HyperLinkButton Content="{product:CardShowCaseLangResource P2ContentMore}" />
+                                        </atom:Card.Extra>
+                                        <StackPanel Orientation="Vertical" Spacing="3">
+                                            <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextCardContent}" />
+                                            <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextCardContent}" />
+                                            <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextCardContent}" />
+                                        </StackPanel>
+                                    </atom:Card>
 
-                <atom:Card Header="{product:CardShowCaseLangResource P2HeaderSmallSizeCard}" SizeType="Small" Width="300">
-                    <atom:Card.Extra>
-                        <atom:HyperLinkButton Content="{product:CardShowCaseLangResource P2ContentMore}" />
-                    </atom:Card.Extra>
-                    <StackPanel Orientation="Vertical" Spacing="3">
-                        <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextCardContent}" />
-                        <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextCardContent}" />
-                        <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextCardContent}" />
-                    </StackPanel>
-                </atom:Card>
-            </WrapPanel>
+                                    <atom:Card Header="{product:CardShowCaseLangResource P2HeaderSmallSizeCard}" SizeType="Small" Width="300">
+                                        <atom:Card.Extra>
+                                            <atom:HyperLinkButton Content="{product:CardShowCaseLangResource P2ContentMore}" />
+                                        </atom:Card.Extra>
+                                        <StackPanel Orientation="Vertical" Spacing="3">
+                                            <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextCardContent}" />
+                                            <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextCardContent}" />
+                                            <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextCardContent}" />
+                                        </StackPanel>
+                                    </atom:Card>
+                                </WrapPanel>
+                            </DataTemplate>
+                        </gallery:ShowCaseItem.DeferredContentTemplate>
+                    </gallery:ShowCaseItem>
 
-        </gallery:ShowCaseItem>
+                    <gallery:ShowCaseItem Span="Full" Title="{product:CardShowCaseLangResource NoBorderTitle}"
+                        Description="{product:CardShowCaseLangResource NoBorderDescription}" IsDeferredContentEnabled="True">
+                        <gallery:ShowCaseItem.DeferredContentTemplate>
+                            <DataTemplate x:DataType="vm:CardViewModel">
+                                <Border Padding="20" Background="{atom:SharedTokenResource ColorFillTertiary}">
+                                    <atom:Card Header="{product:CardShowCaseLangResource P2HeaderCardTitle}" Width="300" StyleVariant="Borderless" HorizontalAlignment="Left">
+                                        <atom:Card.Extra>
+                                            <atom:HyperLinkButton Content="{product:CardShowCaseLangResource P2ContentMore}" />
+                                        </atom:Card.Extra>
+                                        <StackPanel Orientation="Vertical" Spacing="3">
+                                            <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextCardContent}" />
+                                            <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextCardContent}" />
+                                            <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextCardContent}" />
+                                        </StackPanel>
+                                    </atom:Card>
+                                </Border>
+                            </DataTemplate>
+                        </gallery:ShowCaseItem.DeferredContentTemplate>
+                    </gallery:ShowCaseItem>
 
-        <gallery:ShowCaseItem Title="{product:CardShowCaseLangResource NoBorderTitle}"
-                              Description="{product:CardShowCaseLangResource NoBorderDescription}"
-                              IsOccupyEntireRow="True">
-            <Border Padding="20" Background="{atom:SharedTokenResource ColorFillTertiary}">
-                <atom:Card Header="{product:CardShowCaseLangResource P2HeaderCardTitle}" Width="300" StyleVariant="Borderless" HorizontalAlignment="Left">
-                    <atom:Card.Extra>
-                        <atom:HyperLinkButton Content="{product:CardShowCaseLangResource P2ContentMore}" />
-                    </atom:Card.Extra>
-                    <StackPanel Orientation="Vertical" Spacing="3">
-                        <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextCardContent}" />
-                        <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextCardContent}" />
-                        <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextCardContent}" />
-                    </StackPanel>
-                </atom:Card>
-            </Border>
-        </gallery:ShowCaseItem>
+                    <gallery:ShowCaseItem Span="Full" Title="{product:CardShowCaseLangResource SimpleCardTitle}"
+                        Description="{product:CardShowCaseLangResource SimpleCardDescription}" IsDeferredContentEnabled="True">
+                        <gallery:ShowCaseItem.DeferredContentTemplate>
+                            <DataTemplate x:DataType="vm:CardViewModel">
+                                <atom:Card Width="300" HorizontalAlignment="Left">
+                                    <StackPanel Orientation="Vertical" Spacing="3">
+                                        <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextCardContent}" />
+                                        <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextCardContent}" />
+                                        <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextCardContent}" />
+                                    </StackPanel>
+                                </atom:Card>
+                            </DataTemplate>
+                        </gallery:ShowCaseItem.DeferredContentTemplate>
+                    </gallery:ShowCaseItem>
 
-        <gallery:ShowCaseItem Title="{product:CardShowCaseLangResource SimpleCardTitle}"
-                              Description="{product:CardShowCaseLangResource SimpleCardDescription}"
-                              IsOccupyEntireRow="True">
-            <atom:Card Width="300" HorizontalAlignment="Left">
-                <StackPanel Orientation="Vertical" Spacing="3">
-                    <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextCardContent}" />
-                    <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextCardContent}" />
-                    <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextCardContent}" />
-                </StackPanel>
-            </atom:Card>
-        </gallery:ShowCaseItem>
-
-        <gallery:ShowCaseItem Title="{product:CardShowCaseLangResource CustomizedContentTitle}"
-                              Description="{product:CardShowCaseLangResource CustomizedContentDescription}"
-                              IsOccupyEntireRow="True">
-            <atom:Card Width="240" IsHoverable="True" HorizontalAlignment="Left">
-                <atom:Card.Cover>
-                    <Image Source="/Assets/CardShowCase/Cover1.png" />
-                </atom:Card.Cover>
-                <atom:CardMetaContent Header="{product:CardShowCaseLangResource P2HeaderEuropeStreetBeat}"
-                                      Content="www.instagram.com" />
-            </atom:Card>
-        </gallery:ShowCaseItem>
-    </gallery:ShowCasePanel>
+                    <gallery:ShowCaseItem Span="Full" Title="{product:CardShowCaseLangResource CustomizedContentTitle}"
+                        Description="{product:CardShowCaseLangResource CustomizedContentDescription}" IsDeferredContentEnabled="True">
+                        <gallery:ShowCaseItem.DeferredContentTemplate>
+                            <DataTemplate x:DataType="vm:CardViewModel">
+                                <atom:Card Width="240" IsHoverable="True" HorizontalAlignment="Left">
+                                    <atom:Card.Cover>
+                                        <Image Source="/Assets/CardShowCase/Cover1.png" />
+                                    </atom:Card.Cover>
+                                    <atom:CardMetaContent Header="{product:CardShowCaseLangResource P2HeaderEuropeStreetBeat}"
+                                                          Content="www.instagram.com" />
+                                </atom:Card>
+                            </DataTemplate>
+                        </gallery:ShowCaseItem.DeferredContentTemplate>
+                    </gallery:ShowCaseItem>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
+        </gallery:GalleryStickyTabsHost>
+    </v:ExamplePage>
 </UserControl>

@@ -11,6 +11,9 @@ public partial class ListAdvancedShowCase : GalleryReactiveUserControl<ListViewM
 
     private void HandleFilterListBoxSearchRequested(object? sender, SearchRequestedEventArgs e)
     {
-        SearchListBox.FilterValue = e.Query.Trim();
+        if (DataContext is ListViewModel viewModel)
+        {
+            viewModel.SearchFilterValue = e.Query.Trim();
+        }
     }
 }

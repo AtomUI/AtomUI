@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Card.CardShowCase"
              xmlns:atom="https://atomui.net"
@@ -7,14 +8,14 @@
              xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Card"
              x:DataType="vm:CardViewModel">
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Card"
                     Category="{product:CardShowCaseLangResource ComponentCategory}"
                     Status="{product:CardShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:CardShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource DataDisplay_Card}"
                     Description="{product:CardShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -116,15 +117,13 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
-                <gallery:ShowCaseItem Title="{product:CardShowCaseLangResource BasicTitle}"
+            <v:ExampleReader MinPreviewWidth="760">
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="1" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+                <gallery:ShowCaseItem Classes="lead" Span="Full" Title="{product:CardShowCaseLangResource BasicTitle}"
                                       Description="{product:CardShowCaseLangResource BasicDescription}"
-                                      IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CardViewModel">
@@ -167,9 +166,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:CardShowCaseLangResource NoBorderTitle}"
+                <gallery:ShowCaseItem Span="Full" Title="{product:CardShowCaseLangResource NoBorderTitle}"
                                       Description="{product:CardShowCaseLangResource NoBorderDescription}"
-                                      IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CardViewModel">
@@ -189,9 +187,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:CardShowCaseLangResource SimpleCardTitle}"
+                <gallery:ShowCaseItem Span="Full" Title="{product:CardShowCaseLangResource SimpleCardTitle}"
                                       Description="{product:CardShowCaseLangResource SimpleCardDescription}"
-                                      IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CardViewModel">
@@ -206,9 +203,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:CardShowCaseLangResource CustomizedContentTitle}"
+                <gallery:ShowCaseItem Span="Full" Title="{product:CardShowCaseLangResource CustomizedContentTitle}"
                                       Description="{product:CardShowCaseLangResource CustomizedContentDescription}"
-                                      IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CardViewModel">
@@ -223,9 +219,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:CardShowCaseLangResource CardInColumnTitle}"
+                <gallery:ShowCaseItem Span="Full" Title="{product:CardShowCaseLangResource CardInColumnTitle}"
                                       Description="{product:CardShowCaseLangResource CardInColumnDescription}"
-                                      IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CardViewModel">
@@ -261,9 +256,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:CardShowCaseLangResource GridCardTitle}"
+                <gallery:ShowCaseItem Span="Full" Title="{product:CardShowCaseLangResource GridCardTitle}"
                                       Description="{product:CardShowCaseLangResource GridCardDescription}"
-                                      IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CardViewModel">
@@ -283,9 +277,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:CardShowCaseLangResource InnerCardTitle}"
+                <gallery:ShowCaseItem Span="Full" Title="{product:CardShowCaseLangResource InnerCardTitle}"
                                       Description="{product:CardShowCaseLangResource InnerCardDescription}"
-                                      IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CardViewModel">
@@ -318,9 +311,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:CardShowCaseLangResource LoadingCardTitle}"
+                <gallery:ShowCaseItem Span="Full" Title="{product:CardShowCaseLangResource LoadingCardTitle}"
                                       Description="{product:CardShowCaseLangResource LoadingCardDescription}"
-                                      IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CardViewModel">
@@ -364,9 +356,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:CardShowCaseLangResource WithTabsTitle}"
+                <gallery:ShowCaseItem Span="Full" Title="{product:CardShowCaseLangResource WithTabsTitle}"
                                       Description="{product:CardShowCaseLangResource WithTabsDescription}"
-                                      IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CardViewModel">
@@ -396,9 +387,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:CardShowCaseLangResource MoreContentConfigurationTitle}"
+                <gallery:ShowCaseItem Span="Full" Title="{product:CardShowCaseLangResource MoreContentConfigurationTitle}"
                                       Description="{product:CardShowCaseLangResource MoreContentConfigurationDescription}"
-                                      IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CardViewModel">
@@ -423,11 +413,10 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:CardShowCaseLangResource SemanticPartStyleTitle}"
+                <gallery:ShowCaseItem Span="Full" Title="{product:CardShowCaseLangResource SemanticPartStyleTitle}"
                                       Description="{product:CardShowCaseLangResource SemanticPartStyleDescription}"
                                       SourceKey="card-semantic-part"
                                       BadgeText="v6.1.3"
-                                      Span="Full"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CardViewModel">
@@ -532,7 +521,8 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

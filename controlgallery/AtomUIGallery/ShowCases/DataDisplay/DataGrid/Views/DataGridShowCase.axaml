@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.DataGrid.DataGridShowCase"
              xmlns:atom="https://atomui.net"
@@ -6,14 +7,14 @@
              xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.DataGrid"
              x:DataType="vm:DataGridViewModel">
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="DataGrid"
                     Category="{product:DataGridShowCaseLangResource ComponentCategory}"
                     Status="{product:DataGridShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:DataGridShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource DataDisplay_DataGrid}"
                     Description="{product:DataGridShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls.DataGrid"
@@ -89,15 +90,13 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
-<gallery:ShowCaseItem Title="{product:DataGridShowCaseLangResource BasicTitle}"
+            <v:ExampleReader MinPreviewWidth="760">
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="1" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+<gallery:ShowCaseItem Classes="lead" Span="Full" ZoomContentLayout="Stretch" Title="{product:DataGridShowCaseLangResource BasicTitle}"
                           Description="{product:DataGridShowCaseLangResource BasicDescription}"
-                          IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DataGridViewModel">
@@ -152,9 +151,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-<gallery:ShowCaseItem Title="{product:DataGridShowCaseLangResource SelectionTitle}"
+<gallery:ShowCaseItem Span="Full" ZoomContentLayout="Stretch" Title="{product:DataGridShowCaseLangResource SelectionTitle}"
                           Description="{product:DataGridShowCaseLangResource SelectionDescription}"
-                          IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DataGridViewModel">
@@ -218,9 +216,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-<gallery:ShowCaseItem Title="{product:DataGridShowCaseLangResource DragResizeColumnTitle}"
+<gallery:ShowCaseItem Span="Full" ZoomContentLayout="Stretch" Title="{product:DataGridShowCaseLangResource DragResizeColumnTitle}"
                           Description="{product:DataGridShowCaseLangResource DragResizeColumnDescription}"
-                          IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DataGridViewModel">
@@ -274,9 +271,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-<gallery:ShowCaseItem Title="{product:DataGridShowCaseLangResource SizeTitle}"
+<gallery:ShowCaseItem Span="Full" ZoomContentLayout="Stretch" Title="{product:DataGridShowCaseLangResource SizeTitle}"
                           Description="{product:DataGridShowCaseLangResource SizeDescription}"
-                          IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DataGridViewModel">
@@ -335,9 +331,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-<gallery:ShowCaseItem Title="{product:DataGridShowCaseLangResource TableBorderTitleAndFooterTitle}"
+<gallery:ShowCaseItem Span="Full" ZoomContentLayout="Stretch" Title="{product:DataGridShowCaseLangResource TableBorderTitleAndFooterTitle}"
                           Description="{product:DataGridShowCaseLangResource TableBorderTitleAndFooterDescription}"
-                          IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DataGridViewModel">
@@ -365,9 +360,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-<gallery:ShowCaseItem Title="{product:DataGridShowCaseLangResource FilterAndSorterTitle}"
+<gallery:ShowCaseItem Span="Full" ZoomContentLayout="Stretch" Title="{product:DataGridShowCaseLangResource FilterAndSorterTitle}"
                           Description="{product:DataGridShowCaseLangResource FilterAndSorterDescription}"
-                          IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DataGridViewModel">
@@ -406,9 +400,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-<gallery:ShowCaseItem Title="{product:DataGridShowCaseLangResource FilterInTreeTitle}"
+<gallery:ShowCaseItem Span="Full" ZoomContentLayout="Stretch" Title="{product:DataGridShowCaseLangResource FilterInTreeTitle}"
                           Description="{product:DataGridShowCaseLangResource FilterInTreeDescription}"
-                          IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DataGridViewModel">
@@ -447,9 +440,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:DataGridShowCaseLangResource ColumnFilterApiTitle}"
+                <gallery:ShowCaseItem Span="Full" ZoomContentLayout="Stretch" Title="{product:DataGridShowCaseLangResource ColumnFilterApiTitle}"
                                       Description="{product:DataGridShowCaseLangResource ColumnFilterApiDescription}"
-                                      IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DataGridViewModel">
@@ -488,9 +480,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-<gallery:ShowCaseItem Title="{product:DataGridShowCaseLangResource MultipleSorterTitle}"
+<gallery:ShowCaseItem Span="Full" ZoomContentLayout="Stretch" Title="{product:DataGridShowCaseLangResource MultipleSorterTitle}"
                           Description="{product:DataGridShowCaseLangResource MultipleSorterDescription}"
-                          IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DataGridViewModel">
@@ -521,9 +512,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-<gallery:ShowCaseItem Title="{product:DataGridShowCaseLangResource ResetFiltersAndSortersTitle}"
+<gallery:ShowCaseItem Span="Full" ZoomContentLayout="Stretch" Title="{product:DataGridShowCaseLangResource ResetFiltersAndSortersTitle}"
                           Description="{product:DataGridShowCaseLangResource ResetFiltersAndSortersDescription}"
-                          IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DataGridViewModel">
@@ -560,9 +550,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-<gallery:ShowCaseItem Title="{product:DataGridShowCaseLangResource ExpandableRowTitle}"
+<gallery:ShowCaseItem Span="Full" ZoomContentLayout="Stretch" Title="{product:DataGridShowCaseLangResource ExpandableRowTitle}"
                           Description="{product:DataGridShowCaseLangResource ExpandableRowDescription}"
-                          IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DataGridViewModel">
@@ -603,9 +592,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-<gallery:ShowCaseItem Title="{product:DataGridShowCaseLangResource OrderSpecificColumnTitle}"
+<gallery:ShowCaseItem Span="Full" ZoomContentLayout="Stretch" Title="{product:DataGridShowCaseLangResource OrderSpecificColumnTitle}"
                           Description="{product:DataGridShowCaseLangResource OrderSpecificColumnDescription}"
-                          IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DataGridViewModel">
@@ -648,9 +636,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-<gallery:ShowCaseItem Title="{product:DataGridShowCaseLangResource RowHeaderTitle}"
+<gallery:ShowCaseItem Span="Full" ZoomContentLayout="Stretch" Title="{product:DataGridShowCaseLangResource RowHeaderTitle}"
                           Description="{product:DataGridShowCaseLangResource RowHeaderDescription}"
-                          IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DataGridViewModel">
@@ -695,9 +682,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-<gallery:ShowCaseItem Title="{product:DataGridShowCaseLangResource GroupingTableHeadTitle}"
+<gallery:ShowCaseItem Span="Full" ZoomContentLayout="Stretch" Title="{product:DataGridShowCaseLangResource GroupingTableHeadTitle}"
                           Description="{product:DataGridShowCaseLangResource GroupingTableHeadDescription}"
-                          IsOccupyEntireRow="true"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DataGridViewModel">
@@ -733,9 +719,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-<gallery:ShowCaseItem Title="{product:DataGridShowCaseLangResource HiddenColumnsTitle}"
+<gallery:ShowCaseItem Span="Full" ZoomContentLayout="Stretch" Title="{product:DataGridShowCaseLangResource HiddenColumnsTitle}"
                           Description="{product:DataGridShowCaseLangResource HiddenColumnsDescription}"
-                          IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DataGridViewModel">
@@ -767,9 +752,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-<gallery:ShowCaseItem Title="{product:DataGridShowCaseLangResource FixedHeaderTitle}"
+<gallery:ShowCaseItem Span="Full" ZoomContentLayout="Stretch" Title="{product:DataGridShowCaseLangResource FixedHeaderTitle}"
                           Description="{product:DataGridShowCaseLangResource FixedHeaderDescription}"
-                          IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DataGridViewModel">
@@ -787,9 +771,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-<gallery:ShowCaseItem Title="{product:DataGridShowCaseLangResource FixedColumnsTitle}"
+<gallery:ShowCaseItem Span="Full" ZoomContentLayout="Stretch" Title="{product:DataGridShowCaseLangResource FixedColumnsTitle}"
                           Description="{product:DataGridShowCaseLangResource FixedColumnsDescription}"
-                          IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DataGridViewModel">
@@ -876,9 +859,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-<gallery:ShowCaseItem Title="{product:DataGridShowCaseLangResource FixedColumnsAndHeadersTitle}"
+<gallery:ShowCaseItem Span="Full" ZoomContentLayout="Stretch" Title="{product:DataGridShowCaseLangResource FixedColumnsAndHeadersTitle}"
                           Description="{product:DataGridShowCaseLangResource FixedColumnsAndHeadersDescription}"
-                          IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DataGridViewModel">
@@ -934,9 +916,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-<gallery:ShowCaseItem Title="{product:DataGridShowCaseLangResource DragColumnSortingTitle}"
+<gallery:ShowCaseItem Span="Full" ZoomContentLayout="Stretch" Title="{product:DataGridShowCaseLangResource DragColumnSortingTitle}"
                           Description="{product:DataGridShowCaseLangResource DragColumnSortingDescription}"
-                          IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DataGridViewModel">
@@ -1011,9 +992,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-<gallery:ShowCaseItem Title="{product:DataGridShowCaseLangResource DragSortingWithHandlerTitle}"
+<gallery:ShowCaseItem Span="Full" ZoomContentLayout="Stretch" Title="{product:DataGridShowCaseLangResource DragSortingWithHandlerTitle}"
                           Description="{product:DataGridShowCaseLangResource DragSortingWithHandlerDescription}"
-                          IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DataGridViewModel">
@@ -1053,9 +1033,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-<gallery:ShowCaseItem Title="{product:DataGridShowCaseLangResource CustomEmptyAndLoadingTitle}"
+<gallery:ShowCaseItem Span="Full" ZoomContentLayout="Stretch" Title="{product:DataGridShowCaseLangResource CustomEmptyAndLoadingTitle}"
                           Description="{product:DataGridShowCaseLangResource CustomEmptyAndLoadingDescription}"
-                          IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DataGridViewModel">
@@ -1080,9 +1059,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-<gallery:ShowCaseItem Title="{product:DataGridShowCaseLangResource EditableCellsTitle}"
+<gallery:ShowCaseItem Span="Full" ZoomContentLayout="Stretch" Title="{product:DataGridShowCaseLangResource EditableCellsTitle}"
                           Description="{product:DataGridShowCaseLangResource EditableCellsDescription}"
-                          IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DataGridViewModel">
@@ -1117,9 +1095,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-<gallery:ShowCaseItem Title="{product:DataGridShowCaseLangResource EditableRowsTitle}"
+<gallery:ShowCaseItem Span="Full" ZoomContentLayout="Stretch" Title="{product:DataGridShowCaseLangResource EditableRowsTitle}"
                           Description="{product:DataGridShowCaseLangResource EditableRowsDescription}"
-                          IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DataGridViewModel">
@@ -1139,9 +1116,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-<gallery:ShowCaseItem Title="{product:DataGridShowCaseLangResource BasicPagingTitle}"
+<gallery:ShowCaseItem Span="Full" ZoomContentLayout="Stretch" Title="{product:DataGridShowCaseLangResource BasicPagingTitle}"
                           Description="{product:DataGridShowCaseLangResource BasicPagingDescription}"
-                          IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DataGridViewModel">
@@ -1227,9 +1203,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-<gallery:ShowCaseItem Title="{product:DataGridShowCaseLangResource RemoteRangeTitle}"
+<gallery:ShowCaseItem Span="Full" ZoomContentLayout="Stretch" Title="{product:DataGridShowCaseLangResource RemoteRangeTitle}"
                           Description="{product:DataGridShowCaseLangResource RemoteRangeDescription}"
-                          IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DataGridViewModel">
@@ -1266,11 +1241,10 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:DataGridShowCaseLangResource SemanticPartStyleTitle}"
+                <gallery:ShowCaseItem Span="Full" ZoomContentLayout="Stretch" Title="{product:DataGridShowCaseLangResource SemanticPartStyleTitle}"
                                       Description="{product:DataGridShowCaseLangResource SemanticPartStyleDescription}"
                                       SourceKey="datagrid-semantic-part"
                                       BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
-                                      IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DataGridBaseInfo">
@@ -1370,7 +1344,8 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

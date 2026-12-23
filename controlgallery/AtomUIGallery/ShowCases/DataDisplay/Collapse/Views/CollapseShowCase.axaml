@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Collapse.CollapseShowCase"
              xmlns:atom="https://atomui.net"
@@ -7,14 +8,14 @@
              xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Collapse"
              x:DataType="vm:CollapseViewModel">
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Collapse"
                     Category="{product:CollapseShowCaseLangResource ComponentCategory}"
                     Status="{product:CollapseShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:CollapseShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource DataDisplay_Collapse}"
                     Description="{product:CollapseShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -54,14 +55,12 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
-                <gallery:ShowCaseItem
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+                <gallery:ShowCaseItem Classes="lead" Span="Full"
                     Title="{product:CollapseShowCaseLangResource CollapseTitle}"
                     Description="{product:CollapseShowCaseLangResource CollapseDescription}"
                     IsDeferredContentEnabled="True">
@@ -82,7 +81,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:CollapseShowCaseLangResource SizeTitle}"
                     Description="{product:CollapseShowCaseLangResource SizeDescription}"
                     IsDeferredContentEnabled="True">
@@ -112,7 +111,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem MinColumnWidth="360"
                     Title="{product:CollapseShowCaseLangResource AccordionTitle}"
                     Description="{product:CollapseShowCaseLangResource AccordionDescription}"
                     IsDeferredContentEnabled="True">
@@ -133,7 +132,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem MinColumnWidth="360"
                     Title="{product:CollapseShowCaseLangResource BorderlessTitle}"
                     Description="{product:CollapseShowCaseLangResource BorderlessDescription}"
                     IsDeferredContentEnabled="True">
@@ -154,7 +153,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem MinColumnWidth="360"
                     Title="{product:CollapseShowCaseLangResource GhostCollapseTitle}"
                     Description="{product:CollapseShowCaseLangResource GhostCollapseDescription}"
                     IsDeferredContentEnabled="True">
@@ -175,7 +174,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:CollapseShowCaseLangResource CustomPaddingTitle}"
                     Description="{product:CollapseShowCaseLangResource CustomPaddingDescription}"
                     IsDeferredContentEnabled="True">
@@ -210,7 +209,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:CollapseShowCaseLangResource NestedPanelTitle}"
                     Description="{product:CollapseShowCaseLangResource NestedPanelDescription}"
                     IsDeferredContentEnabled="True">
@@ -235,7 +234,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem MinColumnWidth="360"
                     Title="{product:CollapseShowCaseLangResource NoArrowTitle}"
                     Description="{product:CollapseShowCaseLangResource NoArrowDescription}"
                     IsDeferredContentEnabled="True">
@@ -253,7 +252,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:CollapseShowCaseLangResource ExpandIconLocationTitle}"
                     Description="{product:CollapseShowCaseLangResource ExpandIconLocationDescription}"
                     IsDeferredContentEnabled="True">
@@ -288,7 +287,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem MinColumnWidth="360"
                     Title="{product:CollapseShowCaseLangResource CollapsibleTitle}"
                     Description="{product:CollapseShowCaseLangResource CollapsibleDescription}"
                     IsDeferredContentEnabled="True">
@@ -321,7 +320,7 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem MinColumnWidth="360"
                     Title="{product:CollapseShowCaseLangResource DataTitle}"
                     Description="{product:CollapseShowCaseLangResource DataDescription}"
                     IsDeferredContentEnabled="True">
@@ -346,7 +345,7 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem MinColumnWidth="360"
                     Title="{product:CollapseShowCaseLangResource ExtraTitle}"
                     Description="{product:CollapseShowCaseLangResource ExtraDescription}"
                     IsDeferredContentEnabled="True">
@@ -364,12 +363,11 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:CollapseShowCaseLangResource SemanticPartStyleTitle}"
                     Description="{product:CollapseShowCaseLangResource SemanticPartStyleDescription}"
                     SourceKey="collapse-semantic-part"
                     BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
-                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CollapseViewModel">
@@ -439,7 +437,8 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AtomUIGallery.ShowCases.Badge"
              x:Class="AtomUIGallery.ShowCases.Badge.BadgeShowCase"
@@ -7,14 +8,14 @@
              xmlns:antdicons="https://atomui.net/icons/antdesign"
              xmlns:gallery="https://atomui.net/gallery-kit/desktop"
              xmlns:product="https://atomui.net/gallery">
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Badge"
                     Category="{product:BadgeShowCaseLangResource ComponentCategory}"
                     Status="{product:BadgeShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:BadgeShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource DataDisplay_Badge}"
                     Description="{product:BadgeShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -118,13 +119,12 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,28,28,28">
-    <gallery:ShowCaseItem Title="{product:BadgeShowCaseLangResource BasicTitle}"
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" Classes="lead" Span="Full" Title="{product:BadgeShowCaseLangResource BasicTitle}"
                           Description="{product:BadgeShowCaseLangResource BasicDescription}"
                           IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -147,7 +147,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{product:BadgeShowCaseLangResource OverflowCountTitle}"
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" Title="{product:BadgeShowCaseLangResource OverflowCountTitle}"
                           Description="{product:BadgeShowCaseLangResource OverflowCountDescription}"
                           IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -182,7 +182,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{product:BadgeShowCaseLangResource OffsetTitle}"
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" Title="{product:BadgeShowCaseLangResource OffsetTitle}"
                           Description="{product:BadgeShowCaseLangResource OffsetDescription}"
                           IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -199,7 +199,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{product:BadgeShowCaseLangResource SizeTitle}" Description="{product:BadgeShowCaseLangResource SizeDescription}"
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" Title="{product:BadgeShowCaseLangResource SizeTitle}" Description="{product:BadgeShowCaseLangResource SizeDescription}"
                           IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:BadgeViewModel">
@@ -222,7 +222,7 @@
     </gallery:ShowCaseItem>
 
     <!-- Diagnostic navigation can build the two interactive templates before the item receives its data. -->
-    <gallery:ShowCaseItem Title="{product:BadgeShowCaseLangResource StandaloneTitle}" Description="{product:BadgeShowCaseLangResource StandaloneDescription}"
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" Title="{product:BadgeShowCaseLangResource StandaloneTitle}" Description="{product:BadgeShowCaseLangResource StandaloneDescription}"
                           IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:BadgeViewModel">
@@ -238,7 +238,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{product:BadgeShowCaseLangResource DynamicTitle}" Description="{product:BadgeShowCaseLangResource DynamicDescription}"
+    <gallery:ShowCaseItem Span="Full" Title="{product:BadgeShowCaseLangResource DynamicTitle}" Description="{product:BadgeShowCaseLangResource DynamicDescription}"
                           IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:BadgeViewModel">
@@ -279,7 +279,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{product:BadgeShowCaseLangResource RedBadgeTitle}"
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" Title="{product:BadgeShowCaseLangResource RedBadgeTitle}"
                           Description="{product:BadgeShowCaseLangResource RedBadgeDescription}"
                           IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -299,7 +299,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{product:BadgeShowCaseLangResource StatusTitle}" Description="{product:BadgeShowCaseLangResource StatusDescription}"
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" Title="{product:BadgeShowCaseLangResource StatusTitle}" Description="{product:BadgeShowCaseLangResource StatusDescription}"
                           IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:BadgeViewModel">
@@ -323,7 +323,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{product:BadgeShowCaseLangResource RibbonTitle}" Description="{product:BadgeShowCaseLangResource RibbonDescription}"
+    <gallery:ShowCaseItem Span="Full" Title="{product:BadgeShowCaseLangResource RibbonTitle}" Description="{product:BadgeShowCaseLangResource RibbonDescription}"
                           IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:BadgeViewModel">
@@ -450,7 +450,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{product:BadgeShowCaseLangResource ColorfulBadgeTitle}"
+    <gallery:ShowCaseItem Span="Full" Title="{product:BadgeShowCaseLangResource ColorfulBadgeTitle}"
                           Description="{product:BadgeShowCaseLangResource ColorfulBadgeDescription}"
                           IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -488,11 +488,10 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{product:BadgeShowCaseLangResource SemanticPartStyleTitle}"
+    <gallery:ShowCaseItem Span="Full" Title="{product:BadgeShowCaseLangResource SemanticPartStyleTitle}"
                           Description="{product:BadgeShowCaseLangResource SemanticPartStyleDescription}"
                           SourceKey="badge-semantic-part"
                           BadgeText="v6.1.3"
-                          IsOccupyEntireRow="True"
                           IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:BadgeViewModel">
@@ -592,7 +591,8 @@
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

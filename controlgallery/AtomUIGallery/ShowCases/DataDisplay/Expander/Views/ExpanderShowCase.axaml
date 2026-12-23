@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Expander.ExpanderShowCase"
              xmlns:atom="https://atomui.net"
@@ -7,14 +8,14 @@
              xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Expander"
              x:DataType="vm:ExpanderViewModel">
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Expander"
                     Category="{product:ExpanderShowCaseLangResource ComponentCategory}"
                     Status="{product:ExpanderShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:ExpanderShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource DataDisplay_Expander}"
                     Description="{product:ExpanderShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -54,14 +55,12 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
-                <gallery:ShowCaseItem
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+                <gallery:ShowCaseItem Classes="lead" Span="Full"
                     Title="{product:ExpanderShowCaseLangResource ExpanderTitle}"
                     Description="{product:ExpanderShowCaseLangResource ExpanderDescription}"
                     IsDeferredContentEnabled="True">
@@ -74,7 +73,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem MinColumnWidth="360"
                     Title="{product:ExpanderShowCaseLangResource SizeTitle}"
                     Description="{product:ExpanderShowCaseLangResource SizeDescription}"
                     IsDeferredContentEnabled="True">
@@ -98,7 +97,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem MinColumnWidth="360"
                     Title="{product:ExpanderShowCaseLangResource BorderlessTitle}"
                     Description="{product:ExpanderShowCaseLangResource BorderlessDescription}"
                     IsDeferredContentEnabled="True">
@@ -111,7 +110,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem MinColumnWidth="360"
                     Title="{product:ExpanderShowCaseLangResource GhostCollapseTitle}"
                     Description="{product:ExpanderShowCaseLangResource GhostCollapseDescription}"
                     IsDeferredContentEnabled="True">
@@ -124,7 +123,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem MinColumnWidth="360"
                     Title="{product:ExpanderShowCaseLangResource CustomPaddingTitle}"
                     Description="{product:ExpanderShowCaseLangResource CustomPaddingDescription}"
                     IsDeferredContentEnabled="True">
@@ -143,7 +142,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:ExpanderShowCaseLangResource ExpandingDirectionTitle}"
                     Description="{product:ExpanderShowCaseLangResource ExpandingDirectionDescription}"
                     IsDeferredContentEnabled="True">
@@ -173,7 +172,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:ExpanderShowCaseLangResource NestedPanelTitle}"
                     Description="{product:ExpanderShowCaseLangResource NestedPanelDescription}"
                     IsDeferredContentEnabled="True">
@@ -188,7 +187,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem MinColumnWidth="360"
                     Title="{product:ExpanderShowCaseLangResource NoArrowTitle}"
                     Description="{product:ExpanderShowCaseLangResource NoArrowDescription}"
                     IsDeferredContentEnabled="True">
@@ -201,7 +200,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:ExpanderShowCaseLangResource ExpandIconLocationTitle}"
                     Description="{product:ExpanderShowCaseLangResource ExpandIconLocationDescription}"
                     IsDeferredContentEnabled="True">
@@ -227,7 +226,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem MinColumnWidth="360"
                     Title="{product:ExpanderShowCaseLangResource CollapsibleTitle}"
                     Description="{product:ExpanderShowCaseLangResource CollapsibleDescription}"
                     IsDeferredContentEnabled="True">
@@ -256,12 +255,11 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:ExpanderShowCaseLangResource SemanticPartStyleTitle}"
                     Description="{product:ExpanderShowCaseLangResource SemanticPartStyleDescription}"
                     SourceKey="expander-semantic-part"
                     BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
-                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ExpanderViewModel">
@@ -314,7 +312,8 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

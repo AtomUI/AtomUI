@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Card.CardAdvancedShowCase"
              xmlns:atom="https://atomui.net"
@@ -7,95 +8,129 @@
              xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Card"
              x:DataType="vm:CardViewModel">
-    <gallery:ShowCasePanel Name="ExamplesContent">
-        <gallery:ShowCaseItem Title="{product:CardShowCaseLangResource LoadingCardTitle}"
-                              Description="{product:CardShowCaseLangResource LoadingCardDescription}"
-                              IsOccupyEntireRow="True">
-            <StackPanel Orientation="Vertical" Spacing="20">
-                <atom:ToggleSwitch IsChecked="{Binding IsLoading, Mode=TwoWay}" />
-                <atom:Card MinWidth="300" IsLoading="{Binding IsLoading}" HorizontalAlignment="Left">
-                    <atom:CardMetaContent Header="{product:CardShowCaseLangResource P2HeaderCardTitle}">
-                        <atom:CardMetaContent.Avatar>
-                            <atom:Avatar Source="avares://AtomUIGallery/Assets/AvatarShowCase/PeopleAvatar1.svg" />
-                        </atom:CardMetaContent.Avatar>
-                        <StackPanel Orientation="Vertical" Spacing="3">
-                            <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextThisIsTheDescription}" />
-                            <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextThisIsTheDescription}" />
-                        </StackPanel>
-                    </atom:CardMetaContent>
-                    <atom:Card.Actions>
-                        <atom:CardActionButton Icon="{antdicons:AntDesignIconProvider Kind=EditOutlined}" />
-                        <atom:CardActionButton Icon="{antdicons:AntDesignIconProvider Kind=SettingOutlined}" />
-                        <atom:CardActionButton Icon="{antdicons:AntDesignIconProvider Kind=EllipsisOutlined}" />
-                    </atom:Card.Actions>
-                </atom:Card>
+    <v:ExamplePage Classes="examples">
+        <gallery:GalleryStickyTabsHost StickyContentPadding="28,0">
+            <gallery:GalleryStickyTabsHost.Header>
+                <gallery:GalleryShowCaseHeader
+                    Title="Card"
+                    Category="{product:CardShowCaseLangResource ComponentCategory}"
+                    Status="{product:CardShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{product:CaseNavigationLangResource DataDisplay_Card}"
+                    Description="{product:CardShowCaseLangResource PageDescription}"
+                    Namespace="AtomUI.Desktop.Controls"
+                    Package="AtomUI.Desktop.Controls"
+                    BaseClass="HeaderedContentControl" />
+            </gallery:GalleryStickyTabsHost.Header>
+            <gallery:GalleryStickyTabsHost.StickyContent>
+                <atom:TabStrip SelectedIndex="0">
+                    <atom:TabStripItem Content="{gallery:SemanticPartPreviewLangResource ExamplesTabLabel}" />
+                </atom:TabStrip>
+            </gallery:GalleryStickyTabsHost.StickyContent>
+            <v:ExampleReader MinPreviewWidth="760">
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="1" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+                    <gallery:ShowCaseItem Classes="lead" Span="Full" Title="{product:CardShowCaseLangResource LoadingCardTitle}"
+                        Description="{product:CardShowCaseLangResource LoadingCardDescription}" IsDeferredContentEnabled="True">
+                        <gallery:ShowCaseItem.DeferredContentTemplate>
+                            <DataTemplate x:DataType="vm:CardViewModel">
+                                <StackPanel Orientation="Vertical" Spacing="20">
+                                    <atom:ToggleSwitch IsChecked="{Binding IsLoading, Mode=TwoWay}" />
+                                    <atom:Card MinWidth="300" IsLoading="{Binding IsLoading}" HorizontalAlignment="Left">
+                                        <atom:CardMetaContent Header="{product:CardShowCaseLangResource P2HeaderCardTitle}">
+                                            <atom:CardMetaContent.Avatar>
+                                                <atom:Avatar Source="avares://AtomUIGallery/Assets/AvatarShowCase/PeopleAvatar1.svg" />
+                                            </atom:CardMetaContent.Avatar>
+                                            <StackPanel Orientation="Vertical" Spacing="3">
+                                                <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextThisIsTheDescription}" />
+                                                <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextThisIsTheDescription}" />
+                                            </StackPanel>
+                                        </atom:CardMetaContent>
+                                        <atom:Card.Actions>
+                                            <atom:CardActionButton Icon="{antdicons:AntDesignIconProvider Kind=EditOutlined}" />
+                                            <atom:CardActionButton Icon="{antdicons:AntDesignIconProvider Kind=SettingOutlined}" />
+                                            <atom:CardActionButton Icon="{antdicons:AntDesignIconProvider Kind=EllipsisOutlined}" />
+                                        </atom:Card.Actions>
+                                    </atom:Card>
 
-                <atom:Card MinWidth="300" IsLoading="{Binding IsLoading}" HorizontalAlignment="Left">
-                    <atom:CardMetaContent Header="{product:CardShowCaseLangResource P2HeaderCardTitle}">
-                        <atom:CardMetaContent.Avatar>
-                            <atom:Avatar Source="avares://AtomUIGallery/Assets/AvatarShowCase/PeopleAvatar2.svg" />
-                        </atom:CardMetaContent.Avatar>
-                        <StackPanel Orientation="Vertical" Spacing="3">
-                            <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextThisIsTheDescription}" />
-                            <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextThisIsTheDescription}" />
-                        </StackPanel>
-                    </atom:CardMetaContent>
-                    <atom:Card.Actions>
-                        <atom:CardActionButton Icon="{antdicons:AntDesignIconProvider Kind=EditOutlined}" />
-                        <atom:CardActionButton Icon="{antdicons:AntDesignIconProvider Kind=SettingOutlined}" />
-                        <atom:CardActionButton Icon="{antdicons:AntDesignIconProvider Kind=EllipsisOutlined}" />
-                    </atom:Card.Actions>
-                </atom:Card>
-            </StackPanel>
-        </gallery:ShowCaseItem>
+                                    <atom:Card MinWidth="300" IsLoading="{Binding IsLoading}" HorizontalAlignment="Left">
+                                        <atom:CardMetaContent Header="{product:CardShowCaseLangResource P2HeaderCardTitle}">
+                                            <atom:CardMetaContent.Avatar>
+                                                <atom:Avatar Source="avares://AtomUIGallery/Assets/AvatarShowCase/PeopleAvatar2.svg" />
+                                            </atom:CardMetaContent.Avatar>
+                                            <StackPanel Orientation="Vertical" Spacing="3">
+                                                <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextThisIsTheDescription}" />
+                                                <atom:TextBlock Text="{product:CardShowCaseLangResource P2TextThisIsTheDescription}" />
+                                            </StackPanel>
+                                        </atom:CardMetaContent>
+                                        <atom:Card.Actions>
+                                            <atom:CardActionButton Icon="{antdicons:AntDesignIconProvider Kind=EditOutlined}" />
+                                            <atom:CardActionButton Icon="{antdicons:AntDesignIconProvider Kind=SettingOutlined}" />
+                                            <atom:CardActionButton Icon="{antdicons:AntDesignIconProvider Kind=EllipsisOutlined}" />
+                                        </atom:Card.Actions>
+                                    </atom:Card>
+                                </StackPanel>
+                            </DataTemplate>
+                        </gallery:ShowCaseItem.DeferredContentTemplate>
+                    </gallery:ShowCaseItem>
 
-        <gallery:ShowCaseItem Title="{product:CardShowCaseLangResource WithTabsTitle}"
-                              Description="{product:CardShowCaseLangResource WithTabsDescription}"
-                              IsOccupyEntireRow="True">
-            <StackPanel Orientation="Vertical" Spacing="20">
-                <atom:Card Header="{product:CardShowCaseLangResource P2HeaderCardTitle}" HorizontalAlignment="Stretch" SizeType="Large">
-                    <atom:Card.Extra>
-                        <atom:HyperLinkButton Content="{product:CardShowCaseLangResource P2ContentMore}" />
-                    </atom:Card.Extra>
-                    <atom:CardTabsContent>
-                        <atom:TabItem Header="{product:CardShowCaseLangResource P2HeaderTab1}" Content="{product:CardShowCaseLangResource P2ContentContent1}" />
-                        <atom:TabItem Header="{product:CardShowCaseLangResource P2HeaderTab2}" Content="{product:CardShowCaseLangResource P2ContentContent2}" />
-                    </atom:CardTabsContent>
-                </atom:Card>
+                    <gallery:ShowCaseItem Span="Full" Title="{product:CardShowCaseLangResource WithTabsTitle}"
+                        Description="{product:CardShowCaseLangResource WithTabsDescription}" IsDeferredContentEnabled="True">
+                        <gallery:ShowCaseItem.DeferredContentTemplate>
+                            <DataTemplate x:DataType="vm:CardViewModel">
+                                <StackPanel Orientation="Vertical" Spacing="20">
+                                    <atom:Card Header="{product:CardShowCaseLangResource P2HeaderCardTitle}" HorizontalAlignment="Stretch" SizeType="Large">
+                                        <atom:Card.Extra>
+                                            <atom:HyperLinkButton Content="{product:CardShowCaseLangResource P2ContentMore}" />
+                                        </atom:Card.Extra>
+                                        <atom:CardTabsContent>
+                                            <atom:TabItem Header="{product:CardShowCaseLangResource P2HeaderTab1}" Content="{product:CardShowCaseLangResource P2ContentContent1}" />
+                                            <atom:TabItem Header="{product:CardShowCaseLangResource P2HeaderTab2}" Content="{product:CardShowCaseLangResource P2ContentContent2}" />
+                                        </atom:CardTabsContent>
+                                    </atom:Card>
 
-                <atom:Card HorizontalAlignment="Stretch">
-                    <atom:CardTabsContent>
-                        <atom:CardTabsContent.TabBarExtraContent>
-                            <atom:HyperLinkButton Content="{product:CardShowCaseLangResource P2ContentMore}" />
-                        </atom:CardTabsContent.TabBarExtraContent>
-                        <atom:TabItem Header="{product:CardShowCaseLangResource P2HeaderArticle}" Content="{product:CardShowCaseLangResource P2ContentArticleContent}" />
-                        <atom:TabItem Header="{product:CardShowCaseLangResource P2HeaderApp}" Content="{product:CardShowCaseLangResource P2ContentAppContent}" />
-                        <atom:TabItem Header="{product:CardShowCaseLangResource P2HeaderProject}" Content="{product:CardShowCaseLangResource P2ContentProjectContent}" />
-                    </atom:CardTabsContent>
-                </atom:Card>
-            </StackPanel>
-        </gallery:ShowCaseItem>
+                                    <atom:Card HorizontalAlignment="Stretch">
+                                        <atom:CardTabsContent>
+                                            <atom:CardTabsContent.TabBarExtraContent>
+                                                <atom:HyperLinkButton Content="{product:CardShowCaseLangResource P2ContentMore}" />
+                                            </atom:CardTabsContent.TabBarExtraContent>
+                                            <atom:TabItem Header="{product:CardShowCaseLangResource P2HeaderArticle}" Content="{product:CardShowCaseLangResource P2ContentArticleContent}" />
+                                            <atom:TabItem Header="{product:CardShowCaseLangResource P2HeaderApp}" Content="{product:CardShowCaseLangResource P2ContentAppContent}" />
+                                            <atom:TabItem Header="{product:CardShowCaseLangResource P2HeaderProject}" Content="{product:CardShowCaseLangResource P2ContentProjectContent}" />
+                                        </atom:CardTabsContent>
+                                    </atom:Card>
+                                </StackPanel>
+                            </DataTemplate>
+                        </gallery:ShowCaseItem.DeferredContentTemplate>
+                    </gallery:ShowCaseItem>
 
-        <gallery:ShowCaseItem Title="{product:CardShowCaseLangResource MoreContentConfigurationTitle}"
-                              Description="{product:CardShowCaseLangResource MoreContentConfigurationDescription}"
-                              IsOccupyEntireRow="True">
-            <atom:Card Width="300" HorizontalAlignment="Left">
-                <atom:Card.Cover>
-                    <Image Source="/Assets/CardShowCase/Cover2.png" />
-                </atom:Card.Cover>
+                    <gallery:ShowCaseItem Span="Full" Title="{product:CardShowCaseLangResource MoreContentConfigurationTitle}"
+                        Description="{product:CardShowCaseLangResource MoreContentConfigurationDescription}" IsDeferredContentEnabled="True">
+                        <gallery:ShowCaseItem.DeferredContentTemplate>
+                            <DataTemplate x:DataType="vm:CardViewModel">
+                                <atom:Card Width="300" HorizontalAlignment="Left">
+                                    <atom:Card.Cover>
+                                        <Image Source="/Assets/CardShowCase/Cover2.png" />
+                                    </atom:Card.Cover>
 
-                <atom:CardMetaContent Header="{product:CardShowCaseLangResource P2HeaderCardTitle}"
-                                      Content="{product:CardShowCaseLangResource P2ContentThisIsTheDescription}">
-                    <atom:CardMetaContent.Avatar>
-                        <atom:Avatar Source="avares://AtomUIGallery/Assets/AvatarShowCase/PeopleAvatar1.svg" />
-                    </atom:CardMetaContent.Avatar>
-                </atom:CardMetaContent>
-                <atom:Card.Actions>
-                    <atom:CardActionButton Icon="{antdicons:AntDesignIconProvider Kind=EditOutlined}" />
-                    <atom:CardActionButton Icon="{antdicons:AntDesignIconProvider Kind=SettingOutlined}" />
-                    <atom:CardActionButton Icon="{antdicons:AntDesignIconProvider Kind=EllipsisOutlined}" />
-                </atom:Card.Actions>
-            </atom:Card>
-        </gallery:ShowCaseItem>
-    </gallery:ShowCasePanel>
+                                    <atom:CardMetaContent Header="{product:CardShowCaseLangResource P2HeaderCardTitle}"
+                                                          Content="{product:CardShowCaseLangResource P2ContentThisIsTheDescription}">
+                                        <atom:CardMetaContent.Avatar>
+                                            <atom:Avatar Source="avares://AtomUIGallery/Assets/AvatarShowCase/PeopleAvatar1.svg" />
+                                        </atom:CardMetaContent.Avatar>
+                                    </atom:CardMetaContent>
+                                    <atom:Card.Actions>
+                                        <atom:CardActionButton Icon="{antdicons:AntDesignIconProvider Kind=EditOutlined}" />
+                                        <atom:CardActionButton Icon="{antdicons:AntDesignIconProvider Kind=SettingOutlined}" />
+                                        <atom:CardActionButton Icon="{antdicons:AntDesignIconProvider Kind=EllipsisOutlined}" />
+                                    </atom:Card.Actions>
+                                </atom:Card>
+                            </DataTemplate>
+                        </gallery:ShowCaseItem.DeferredContentTemplate>
+                    </gallery:ShowCaseItem>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
+        </gallery:GalleryStickyTabsHost>
+    </v:ExamplePage>
 </UserControl>

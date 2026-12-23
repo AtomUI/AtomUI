@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
@@ -7,14 +8,14 @@
              xmlns:vm="using:AtomUIGallery.ShowCases.Statistic"
              x:Class="AtomUIGallery.ShowCases.Statistic.StatisticShowCase"
              x:DataType="vm:StatisticViewModel">
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Statistic"
                     Category="{product:StatisticShowCaseLangResource ComponentCategory}"
                     Status="{product:StatisticShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:StatisticShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource DataDisplay_Statistic}"
                     Description="{product:StatisticShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -74,13 +75,12 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
-                <gallery:ShowCaseItem Title="{product:StatisticShowCaseLangResource BasicTitle}" Description="{product:StatisticShowCaseLangResource BasicDescription}" IsOccupyEntireRow="True"
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="1" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+                <gallery:ShowCaseItem Classes="lead" Span="Full" Title="{product:StatisticShowCaseLangResource BasicTitle}" Description="{product:StatisticShowCaseLangResource BasicDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:StatisticViewModel">
@@ -98,9 +98,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:StatisticShowCaseLangResource UnitTitle}"
+                <gallery:ShowCaseItem Span="Full" Title="{product:StatisticShowCaseLangResource UnitTitle}"
                                       Description="{product:StatisticShowCaseLangResource UnitDescription}"
-                                      IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:StatisticViewModel">
@@ -112,9 +111,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:StatisticShowCaseLangResource InCardTitle}"
+                <gallery:ShowCaseItem Span="Full" Title="{product:StatisticShowCaseLangResource InCardTitle}"
                                       Description="{product:StatisticShowCaseLangResource InCardDescription}"
-                                      IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:StatisticViewModel">
@@ -142,9 +140,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:StatisticShowCaseLangResource AnimatedNumberTitle}"
+                <gallery:ShowCaseItem Span="Full" Title="{product:StatisticShowCaseLangResource AnimatedNumberTitle}"
                                       Description="{product:StatisticShowCaseLangResource AnimatedNumberDescription}"
-                                      IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:StatisticViewModel">
@@ -160,9 +157,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:StatisticShowCaseLangResource TimerTitle}"
+                <gallery:ShowCaseItem Span="Full" Title="{product:StatisticShowCaseLangResource TimerTitle}"
                                       Description="{product:StatisticShowCaseLangResource TimerDescription}"
-                                      IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:StatisticViewModel">
@@ -187,11 +183,10 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:StatisticShowCaseLangResource SemanticPartStyleTitle}"
+                <gallery:ShowCaseItem Span="Full" Title="{product:StatisticShowCaseLangResource SemanticPartStyleTitle}"
                                       Description="{product:StatisticShowCaseLangResource SemanticPartStyleDescription}"
                                       SourceKey="statistic-semantic-part"
                                       BadgeText="v6.1.3"
-                                      IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:StatisticViewModel">
@@ -255,7 +250,8 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

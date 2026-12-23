@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Segmented.SegmentedShowCase"
              xmlns:atom="https://atomui.net"
@@ -7,14 +8,14 @@
              xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Segmented"
              x:DataType="vm:SegmentedViewModel">
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Segmented"
                     Category="{product:SegmentedShowCaseLangResource ComponentCategory}"
                     Status="{product:SegmentedShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:SegmentedShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource DataDisplay_Segmented}"
                     Description="{product:SegmentedShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -68,14 +69,12 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
-                <gallery:ShowCaseItem
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" Classes="lead" Span="Full"
                     Title="{product:SegmentedShowCaseLangResource BasicTitle}"
                     Description="{product:SegmentedShowCaseLangResource BasicDescription}"
                     IsDeferredContentEnabled="True">
@@ -94,7 +93,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center"
                     Title="{product:SegmentedShowCaseLangResource VerticalTitle}"
                     Description="{product:SegmentedShowCaseLangResource VerticalDescription}"
                     IsDeferredContentEnabled="True">
@@ -110,7 +109,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:SegmentedShowCaseLangResource BlockSegmentedTitle}"
                     Description="{product:SegmentedShowCaseLangResource BlockSegmentedDescription}"
                     IsDeferredContentEnabled="True">
@@ -127,7 +126,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center"
                     Title="{product:SegmentedShowCaseLangResource RoundShapeTitle}"
                     Description="{product:SegmentedShowCaseLangResource RoundShapeDescription}"
                     IsDeferredContentEnabled="True">
@@ -157,7 +156,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center"
                     Title="{product:SegmentedShowCaseLangResource DisabledTitle}"
                     Description="{product:SegmentedShowCaseLangResource DisabledDescription}"
                     IsDeferredContentEnabled="True">
@@ -181,7 +180,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     SourceKey="segmented-dynamic"
                     Title="{product:SegmentedShowCaseLangResource DynamicTitle}"
                     Description="{product:SegmentedShowCaseLangResource DynamicDescription}"
@@ -203,7 +202,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:SegmentedShowCaseLangResource ThreeSizesTitle}"
                     Description="{product:SegmentedShowCaseLangResource ThreeSizesDescription}"
                     IsDeferredContentEnabled="True">
@@ -258,7 +257,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center"
                     Title="{product:SegmentedShowCaseLangResource IconOnlyTitle}"
                     Description="{product:SegmentedShowCaseLangResource IconOnlyDescription}"
                     IsDeferredContentEnabled="True">
@@ -274,7 +273,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:SegmentedShowCaseLangResource WithIconTitle}"
                     Description="{product:SegmentedShowCaseLangResource WithIconDescription}"
                     IsDeferredContentEnabled="True">
@@ -308,12 +307,11 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     SourceKey="segmented-semantic-part"
                     Title="{product:SegmentedShowCaseLangResource SemanticPartStyleTitle}"
                     Description="{product:SegmentedShowCaseLangResource SemanticPartStyleDescription}"
                     BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
-                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:SegmentedViewModel">
@@ -364,7 +362,8 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

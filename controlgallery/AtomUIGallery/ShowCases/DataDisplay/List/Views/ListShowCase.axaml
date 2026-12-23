@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:AtomUIGallery.ShowCases.List"
              x:Class="AtomUIGallery.ShowCases.List.ListShowCase"
@@ -7,14 +8,14 @@
              xmlns:antdicons="https://atomui.net/icons/antdesign"
              xmlns:gallery="https://atomui.net/gallery-kit/desktop"
              xmlns:product="https://atomui.net/gallery">
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="List"
                     Category="{product:ListShowCaseLangResource ComponentCategory}"
                     Status="{product:ListShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:ListShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource DataDisplay_List}"
                     Description="{product:ListShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -67,14 +68,12 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
-                <gallery:ShowCaseItem
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+                <gallery:ShowCaseItem Classes="lead" Span="Full"
                     Title="{product:ListShowCaseLangResource BasicUsageTitle}"
                     Description="{product:ListShowCaseLangResource BasicUsageDescription}"
                     IsDeferredContentEnabled="True">
@@ -85,7 +84,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:ListShowCaseLangResource SelectionTitle}"
                     Description="{product:ListShowCaseLangResource SelectionDescription}"
                     IsDeferredContentEnabled="True">
@@ -116,7 +115,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:ListShowCaseLangResource SelectedItemsBindingTitle}"
                     Description="{product:ListShowCaseLangResource SelectedItemsBindingDescription}"
                     BadgeText="v6.0.8"
@@ -155,7 +154,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:ListShowCaseLangResource GroupTitle}"
                     Description="{product:ListShowCaseLangResource GroupDescription}"
                     IsDeferredContentEnabled="True">
@@ -169,7 +168,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem MinColumnWidth="360"
                     Title="{product:ListShowCaseLangResource ItemDisabledTitle}"
                     Description="{product:ListShowCaseLangResource ItemDisabledDescription}"
                     IsDeferredContentEnabled="True">
@@ -180,7 +179,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem MinColumnWidth="360"
                     Title="{product:ListShowCaseLangResource EmptyTitle}"
                     Description="{product:ListShowCaseLangResource EmptyDescription}"
                     IsDeferredContentEnabled="True">
@@ -202,7 +201,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem MinColumnWidth="360"
                     Title="{product:ListShowCaseLangResource ListViewEmptyIndicatorTitle}"
                     Description="{product:ListShowCaseLangResource ListViewEmptyIndicatorDescription}"
                     IsDeferredContentEnabled="True">
@@ -227,7 +226,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem MinColumnWidth="360"
                     Title="{product:ListShowCaseLangResource ListBoxEmptyIndicatorTitle}"
                     Description="{product:ListShowCaseLangResource ListBoxEmptyIndicatorDescription}"
                     IsDeferredContentEnabled="True">
@@ -252,7 +251,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:ListShowCaseLangResource FilterTitle}"
                     Description="{product:ListShowCaseLangResource FilterDescription}"
                     IsDeferredContentEnabled="True">
@@ -267,7 +266,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:ListShowCaseLangResource OrderedTitle}"
                     Description="{product:ListShowCaseLangResource OrderedDescription}"
                     IsDeferredContentEnabled="True">
@@ -280,7 +279,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:ListShowCaseLangResource SimpleListBoxTitle}"
                     Description="{product:ListShowCaseLangResource SimpleListBoxDescription}"
                     IsDeferredContentEnabled="True">
@@ -297,7 +296,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:ListShowCaseLangResource CandidateNavigationTitle}"
                     Description="{product:ListShowCaseLangResource CandidateNavigationDescription}"
                     IsDeferredContentEnabled="True">
@@ -317,7 +316,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:ListShowCaseLangResource SimpleListBoxItemsSourceTitle}"
                     Description="{product:ListShowCaseLangResource SimpleListBoxItemsSourceDescription}"
                     IsDeferredContentEnabled="True">
@@ -329,7 +328,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:ListShowCaseLangResource SearchableTitle}"
                     Description="{product:ListShowCaseLangResource SearchableDescription}"
                     IsDeferredContentEnabled="True">
@@ -352,7 +351,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:ListShowCaseLangResource LiveFilterTitle}"
                     Description="{product:ListShowCaseLangResource LiveFilterDescription}"
                     IsDeferredContentEnabled="True">
@@ -375,7 +374,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:ListShowCaseLangResource PaginationListTitle}"
                     Description="{product:ListShowCaseLangResource PaginationListDescription}"
                     IsDeferredContentEnabled="True">
@@ -394,12 +393,11 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:ListShowCaseLangResource SemanticPartStyleTitle}"
                     Description="{product:ListShowCaseLangResource SemanticPartStyleDescription}"
                     SourceKey="list-semantic-part"
                     BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
-                    Span="Full"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ListViewModel">
@@ -438,7 +436,8 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

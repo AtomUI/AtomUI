@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Tag.TagShowCase"
              xmlns:atom="https://atomui.net"
@@ -8,14 +9,14 @@
              xmlns:vm="using:AtomUIGallery.ShowCases.Tag"
              x:DataType="vm:TagViewModel"
              x:CompileBindings="True">
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Tag"
                     Category="{product:TagShowCaseLangResource ComponentCategory}"
                     Status="{product:TagShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:TagShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource DataDisplay_Tag}"
                     Description="{product:TagShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -76,19 +77,17 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
                 <gallery:ShowCasePanel.Styles>
                     <Style Selector="atom|Tag">
                         <Setter Property="Margin" Value="5" />
                     </Style>
                 </gallery:ShowCasePanel.Styles>
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" Classes="lead" Span="Full"
                     Title="{product:TagShowCaseLangResource BasicTitle}"
                     Description="{product:TagShowCaseLangResource BasicDescription}"
                     IsDeferredContentEnabled="True">
@@ -117,7 +116,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center"
                     Title="{product:TagShowCaseLangResource CheckableTagTitle}"
                     Description="{product:TagShowCaseLangResource CheckableTagDescription}"
                     IsDeferredContentEnabled="True">
@@ -150,7 +149,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:TagShowCaseLangResource ColorfulTagTitle}"
                     Description="{product:TagShowCaseLangResource ColorfulTagDescription}"
                     IsDeferredContentEnabled="True">
@@ -243,7 +242,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:TagShowCaseLangResource StatusTagTitle}"
                     Description="{product:TagShowCaseLangResource StatusTagDescription}"
                     IsDeferredContentEnabled="True">
@@ -342,7 +341,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center"
                     Title="{product:TagShowCaseLangResource IconTitle}"
                     Description="{product:TagShowCaseLangResource IconDescription}"
                     IsDeferredContentEnabled="True">
@@ -366,7 +365,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center"
                     Title="{product:TagShowCaseLangResource VariantTitle}"
                     Description="{product:TagShowCaseLangResource VariantDescription}"
                     IsDeferredContentEnabled="True">
@@ -416,12 +415,11 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     SourceKey="tag-semantic-part"
                     Title="{product:TagShowCaseLangResource SemanticPartStyleTitle}"
                     Description="{product:TagShowCaseLangResource SemanticPartStyleDescription}"
                     BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
-                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TagViewModel">
@@ -458,8 +456,8 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

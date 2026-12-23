@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.QRCode.QRCodeShowCase"
              xmlns:vm="using:AtomUIGallery.ShowCases.QRCode"
@@ -7,14 +8,14 @@
              xmlns:atom="https://atomui.net"
              xmlns:antdicons="https://atomui.net/icons/antdesign"
              x:DataType="vm:QRCodeViewModel">
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="QRCode"
                     Category="{product:QRCodeShowCaseLangResource ComponentCategory}"
                     Status="{product:QRCodeShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:QRCodeShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource DataDisplay_QRCode}"
                     Description="{product:QRCodeShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -42,13 +43,12 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
-                <gallery:ShowCaseItem Title="{product:QRCodeShowCaseLangResource BasicUsageTitle}"
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+                <gallery:ShowCaseItem Classes="field lead" Span="Full" Title="{product:QRCodeShowCaseLangResource BasicUsageTitle}"
                                       Description="{product:QRCodeShowCaseLangResource BasicUsageDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -72,7 +72,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:QRCodeShowCaseLangResource DifferentStatusTitle}"
+                <gallery:ShowCaseItem Span="Full" Title="{product:QRCodeShowCaseLangResource DifferentStatusTitle}"
                                       Description="{product:QRCodeShowCaseLangResource DifferentStatusDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -86,7 +86,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:QRCodeShowCaseLangResource CustomStatusRendererTitle}"
+                <gallery:ShowCaseItem Span="Full" Title="{product:QRCodeShowCaseLangResource CustomStatusRendererTitle}"
                                       Description="{product:QRCodeShowCaseLangResource CustomStatusRendererDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -129,7 +129,7 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-                <gallery:ShowCaseItem Title="{product:QRCodeShowCaseLangResource CustomSizeTitle}"
+                <gallery:ShowCaseItem Span="Full" Title="{product:QRCodeShowCaseLangResource CustomSizeTitle}"
                                       Description="{product:QRCodeShowCaseLangResource CustomSizeDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -149,7 +149,7 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-                <gallery:ShowCaseItem Title="{product:QRCodeShowCaseLangResource CustomColorTitle}"
+                <gallery:ShowCaseItem Span="Full" Title="{product:QRCodeShowCaseLangResource CustomColorTitle}"
                                       Description="{product:QRCodeShowCaseLangResource CustomColorDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -179,7 +179,7 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-                <gallery:ShowCaseItem Title="{product:QRCodeShowCaseLangResource AdvancedUsageTitle}"
+                <gallery:ShowCaseItem Span="Full" Title="{product:QRCodeShowCaseLangResource AdvancedUsageTitle}"
                                       Description="{product:QRCodeShowCaseLangResource AdvancedUsageDescription}"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -196,11 +196,10 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{product:QRCodeShowCaseLangResource SemanticPartStyleTitle}"
+                <gallery:ShowCaseItem Span="Full" Title="{product:QRCodeShowCaseLangResource SemanticPartStyleTitle}"
                                       Description="{product:QRCodeShowCaseLangResource SemanticPartStyleDescription}"
                                       SourceKey="qr-code-semantic-part"
                                       BadgeText="6.2.0"
-                                      IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:QRCodeViewModel">
@@ -247,7 +246,8 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

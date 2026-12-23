@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Carousel.CarouselShowCase"
              xmlns:atom="https://atomui.net"
@@ -14,14 +15,14 @@
         </Style>
     </UserControl.Styles>
 
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Carousel"
                     Category="{product:CarouselShowCaseLangResource ComponentCategory}"
                     Status="{product:CarouselShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:CarouselShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource DataDisplay_Carousel}"
                     Description="{product:CarouselShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -57,12 +58,11 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
                 <gallery:ShowCasePanel.Styles>
                     <Style Selector="atom|Carousel">
                         <Setter Property="Background" Value="#364d79" />
@@ -71,7 +71,7 @@
                     </Style>
                 </gallery:ShowCasePanel.Styles>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Classes="lead" Span="Full"
                     Title="{product:CarouselShowCaseLangResource BasicTitle}"
                     Description="{product:CarouselShowCaseLangResource BasicDescription}"
                     SourceKey="carousel-basic"
@@ -88,7 +88,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:CarouselShowCaseLangResource CardShapePositionTitle}"
                     Description="{product:CarouselShowCaseLangResource CardShapePositionDescription}"
                     SourceKey="carousel-position"
@@ -117,7 +117,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem MinColumnWidth="360"
                     Title="{product:CarouselShowCaseLangResource AutoScrollTitle}"
                     Description="{product:CarouselShowCaseLangResource AutoScrollDescription}"
                     SourceKey="carousel-autoplay"
@@ -134,7 +134,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem MinColumnWidth="360"
                     Title="{product:CarouselShowCaseLangResource FadeInTitle}"
                     Description="{product:CarouselShowCaseLangResource FadeInDescription}"
                     SourceKey="carousel-fade"
@@ -151,7 +151,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:CarouselShowCaseLangResource SwitchArrowsTitle}"
                     Description="{product:CarouselShowCaseLangResource SwitchArrowsDescription}"
                     SourceKey="carousel-arrows"
@@ -176,7 +176,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:CarouselShowCaseLangResource DotsProgressTitle}"
                     Description="{product:CarouselShowCaseLangResource DotsProgressDescription}"
                     SourceKey="carousel-progress"
@@ -197,7 +197,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:CarouselShowCaseLangResource DynamicTitle}"
                     Description="{product:CarouselShowCaseLangResource DynamicDescription}"
                     SourceKey="carousel-dynamic"
@@ -223,7 +223,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:CarouselShowCaseLangResource CustomTitle}"
                     Description="{product:CarouselShowCaseLangResource CustomDescription}"
                     SourceKey="carousel-custom"
@@ -261,7 +261,8 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

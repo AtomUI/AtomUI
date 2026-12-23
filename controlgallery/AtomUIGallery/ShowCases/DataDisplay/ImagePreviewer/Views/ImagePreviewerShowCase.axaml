@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.ImagePreviewer.ImagePreviewerShowCase"
              xmlns:atom="https://atomui.net"
@@ -6,14 +7,14 @@
              xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.ImagePreviewer"
              x:DataType="vm:ImagePreviewerViewModel">
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="ImagePreviewer"
                     Category="{product:ImagePreviewerShowCaseLangResource ComponentCategory}"
                     Status="{product:ImagePreviewerShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:ImagePreviewerShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource DataDisplay_ImagePreviewer}"
                     Description="{product:ImagePreviewerShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -114,13 +115,12 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
-                <gallery:ShowCaseItem
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" Classes="lead" Span="Full"
                     Title="{product:ImagePreviewerShowCaseLangResource BasicUsageTitle}"
                     Description="{product:ImagePreviewerShowCaseLangResource BasicUsageDescription}"
                     IsDeferredContentEnabled="True">
@@ -165,7 +165,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:ImagePreviewerShowCaseLangResource TwentyRemoteImagesTitle}"
                     Description="{product:ImagePreviewerShowCaseLangResource TwentyRemoteImagesDescription}"
                     IsDeferredContentEnabled="True">
@@ -178,7 +178,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:ImagePreviewerShowCaseLangResource PreviewFromOneImageTitle}"
                     Description="{product:ImagePreviewerShowCaseLangResource PreviewFromOneImageDescription}"
                     IsDeferredContentEnabled="True">
@@ -190,7 +190,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:ImagePreviewerShowCaseLangResource CustomPreviewImageTitle}"
                     Description="{product:ImagePreviewerShowCaseLangResource CustomPreviewImageDescription}"
                     IsDeferredContentEnabled="True">
@@ -204,10 +204,9 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:ImagePreviewerShowCaseLangResource RapidSwitchTitle}"
                     Description="{product:ImagePreviewerShowCaseLangResource RapidSwitchDescription}"
-                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ImagePreviewerViewModel">
@@ -234,10 +233,10 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:ImagePreviewerShowCaseLangResource SamePathReplacementTitle}"
                     Description="{product:ImagePreviewerShowCaseLangResource SamePathReplacementDescription}"
-                    IsVisible="{Binding IsFileReplacementAvailable}"
+                    v:ExampleReader.IsAvailable="{Binding IsFileReplacementAvailable}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ImagePreviewerViewModel">
@@ -252,10 +251,9 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:ImagePreviewerShowCaseLangResource MultipleImagePreviewTitle}"
                     Description="{product:ImagePreviewerShowCaseLangResource MultipleImagePreviewDescription}"
-                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ImagePreviewerViewModel">
@@ -266,12 +264,11 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:ImagePreviewerShowCaseLangResource SemanticPartStyleTitle}"
                     Description="{product:ImagePreviewerShowCaseLangResource SemanticPartStyleDescription}"
                     SourceKey="imagepreviewer-semantic-part"
                     BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
-                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ImagePreviewerViewModel">
@@ -323,7 +320,8 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

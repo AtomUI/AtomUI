@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="208" height="104" viewBox="0 0 208 104" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="surface" gradientUnits="userSpaceOnUse" x1="36.5" y1="37.5" x2="171.5" y2="94.5">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F4F8FF"/>
+    </linearGradient>
+    <linearGradient id="violet" gradientUnits="userSpaceOnUse" x1="43.75" y1="41.75" x2="58.25" y2="56.25">
+      <stop offset="0%" stop-color="#B29AFF"/>
+      <stop offset="100%" stop-color="#6A46DE"/>
+    </linearGradient>
+    <linearGradient id="jade" gradientUnits="userSpaceOnUse" x1="43.75" y1="58.75" x2="58.25" y2="73.25">
+      <stop offset="0%" stop-color="#40D4CB"/>
+      <stop offset="100%" stop-color="#049E95"/>
+    </linearGradient>
+    <linearGradient id="blue" gradientUnits="userSpaceOnUse" x1="43.75" y1="75.75" x2="58.25" y2="90.25">
+      <stop offset="0%" stop-color="#57AEFF"/>
+      <stop offset="100%" stop-color="#2357E9"/>
+    </linearGradient>
+  </defs>
+  <rect x="37" y="12" width="134" height="25" rx="5" fill="#516FA8" opacity="0.055"/>
+  <rect x="36" y="10" width="136" height="25" rx="5" fill="#516FA8" opacity="0.075"/>
+  <rect x="36.5" y="8.5" width="135" height="24" rx="5" fill="#FFFFFF" stroke="#286BFA" stroke-width="1"/>
+  <path d="M52 22C53.186 23.032 54.904 23.175 56.244 22.354 57.585 21.532 58.237 19.936 57.856 18.411 57.474 16.886 56.148 15.785 54.579 15.691 53.01 15.597 51.561 16.531 51 18L51 21Q53.5 25 55 21C55.172 18.104 53.344 15.465 50.572 14.608 47.8 13.751 44.802 14.898 43.309 17.385 41.816 19.873 42.215 23.059 44.276 25.101 46.337 27.143 49.525 27.515 52 26" fill="none" stroke="#286BFA" stroke-width="1.5"/>
+  <rect x="61" y="18" width="34" height="4" rx="2" fill="#286BFA"/>
+  <rect x="37" y="41" width="134" height="58" rx="6" fill="#516FA8" opacity="0.055"/>
+  <rect x="36" y="39" width="136" height="58" rx="6" fill="#516FA8" opacity="0.075"/>
+  <rect x="36.5" y="37.5" width="135" height="57" rx="6" fill="url(#surface)" stroke="#C4D3EB" stroke-width="1"/>
+  <rect x="40" y="41" width="128" height="16" rx="4" fill="#D9E9FF"/>
+  <circle cx="51" cy="49" r="7.25" fill="url(#violet)"/>
+  <circle cx="51" cy="47.2" r="2.15" fill="#FFF"/>
+  <path d="M47 53a4 3.6 0 0 1 8 0Z" fill="#FFF"/>
+  <rect x="65" y="47" width="38" height="3.8" rx="1.9" fill="#286BFA"/>
+  <rect x="107" y="47" width="33" height="3.8" rx="1.9" fill="#95AAC8"/>
+  <path d="M154.5 49L156.95 51.45 161.5 46.2" fill="none" stroke="#286BFA" stroke-width="1.4"/>
+  <circle cx="51" cy="66" r="7.25" fill="url(#jade)"/>
+  <circle cx="51" cy="64.2" r="2.15" fill="#FFF"/>
+  <path d="M47 70a4 3.6 0 0 1 8 0Z" fill="#FFF"/>
+  <rect x="65" y="64" width="27" height="3.8" rx="1.9" fill="#536B91"/>
+  <rect x="96" y="64" width="52" height="3.8" rx="1.9" fill="#95AAC8"/>
+  <circle cx="51" cy="83" r="7.25" fill="url(#blue)"/>
+  <circle cx="51" cy="81.2" r="2.15" fill="#FFF"/>
+  <path d="M47 87a4 3.6 0 0 1 8 0Z" fill="#FFF"/>
+  <rect x="65" y="81" width="34" height="3.8" rx="1.9" fill="#536B91"/>
+  <rect x="103" y="81" width="23" height="3.8" rx="1.9" fill="#95AAC8"/>
+</svg>

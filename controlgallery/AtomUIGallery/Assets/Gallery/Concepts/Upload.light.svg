@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="208" height="104" viewBox="0 0 208 104" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="surface" gradientUnits="userSpaceOnUse" x1="27" y1="15" x2="181" y2="89">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F4F8FF"/>
+    </linearGradient>
+    <linearGradient id="blue" gradientUnits="userSpaceOnUse" x1="75.239" y1="23.523" x2="137.128" y2="62">
+      <stop offset="0%" stop-color="#57AEFF"/>
+      <stop offset="100%" stop-color="#2357E9"/>
+    </linearGradient>
+    <linearGradient id="jade" gradientUnits="userSpaceOnUse" x1="68" y1="72" x2="119" y2="76">
+      <stop offset="0%" stop-color="#40D4CB"/>
+      <stop offset="100%" stop-color="#049E95"/>
+    </linearGradient>
+  </defs>
+  <rect stroke-dasharray="5 4" x="27" y="15" width="154" height="74" rx="10" fill="url(#surface)" stroke="#286BFA" stroke-width="1.45"/>
+  <path d="M89 62C71 62 71 40 87 39C92 16 124 20 125 42C141 43 141 62 126 62Z" fill="url(#blue)"/>
+  <path d="M105 54.32L105 39.68M98.9 45.78L105 39.68 111.1 45.78" fill="none" stroke="#FFF" stroke-width="2.318"/>
+  <rect x="68" y="72" width="72" height="4" rx="2" fill="#D1DEF1"/>
+  <rect x="68" y="72" width="51" height="4" rx="2" fill="url(#jade)"/>
+  <path d="M152 58L155.84 76.24 159.872 71.92 163.808 78.16 167.264 75.952 162.944 69.712 169.088 67.792Z" fill="#172649" stroke="#FFFFFF" stroke-width="1.392"/>
+</svg>

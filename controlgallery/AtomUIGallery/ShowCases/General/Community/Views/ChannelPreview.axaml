@@ -5,6 +5,13 @@
                   FontFamily="Helvetica Neue, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif">
     <g:GalleryOverlay.Styles>
         <StyleInclude Source="avares://AtomUIGallery/Workspace/Views/GalleryDialogStyles.axaml" />
+        <Style Selector="atom|Button#CloseAction">
+            <Setter Property="Foreground" Value="{DynamicResource GuideSub}" />
+            <Style Selector="^:pointerover">
+                <Setter Property="Background" Value="{DynamicResource GalleryActionHover}" />
+                <Setter Property="Foreground" Value="{DynamicResource GuideInk}" />
+            </Style>
+        </Style>
     </g:GalleryOverlay.Styles>
     <Grid>
         <Border Background="#46101423" PointerPressed="HandleBackdrop" />
@@ -13,10 +20,11 @@
                 <StackPanel>
                     <Grid ColumnDefinitions="*,Auto" Height="31">
                         <TextBlock Name="DialogTitle" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
-                        <Button Classes="icon" Grid.Column="1" Name="CloseAction" Click="HandleDismiss"
-                                AutomationProperties.Name="{product:WorkspaceWindowLangResource ClosePanel}">
+                        <atom:Button Grid.Column="1" Name="CloseAction" Click="HandleDismiss"
+                                     ButtonType="Text" SizeType="Custom" Width="31" Height="31" Padding="0" CornerRadius="7"
+                                     AutomationProperties.Name="{product:WorkspaceWindowLangResource ClosePanel}">
                             <v:GalleryGlyph Data="M5 5L19 19M19 5L5 19" />
-                        </Button>
+                        </atom:Button>
                     </Grid>
                     <Border Width="328" Height="328" CornerRadius="9" Padding="13" Background="White" Margin="0,4,0,0">
                         <Image Name="ChannelImage" Stretch="Uniform" />

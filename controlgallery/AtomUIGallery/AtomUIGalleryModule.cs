@@ -263,36 +263,52 @@ public static class AtomUIGalleryModule
     private static void ConfigureCatalog(GalleryCatalogOptions catalog)
     {
         catalog.CategoryPageKey = CatalogViewModel.ID;
-        catalog.Describe(PaletteViewModel.ID, "Palette", ["调色板", "調色板", "Paleta"]);
-        catalog.Describe(IconViewModel.ID, "Icons", ["图标", "圖標", "Ícones"]);
+        catalog.Describe(PaletteViewModel.ID, "Palette", ["调色板", "調色板", "Paleta"],
+                         CatalogPage.CreateImage);
+        catalog.Describe(IconViewModel.ID, "Icons", ["图标", "圖標", "Ícones"],
+                         CatalogPage.CreateImage);
         catalog.Describe(ButtonViewModel.ID, "Button", ["按钮", "按鈕", "Botão"],
                          CatalogPage.CreateImage, featuredOrder: 0);
-        catalog.Describe(FloatButtonViewModel.ID, "FloatButton", ["悬浮按钮", "懸浮按鈕"]);
+        catalog.Describe(FloatButtonViewModel.ID, "FloatButton", ["悬浮按钮", "懸浮按鈕"],
+                         CatalogPage.CreateImage);
         catalog.Describe(SplitButtonViewModel.ID, "SplitButton", ["分割按钮", "分割按鈕"],
                          CatalogPage.CreateImage);
-        catalog.Describe(SeparatorViewModel.ID, "Separator", ["分割线", "分割線"]);
-        catalog.Describe(TextBlockViewModel.ID, "TextBlock", ["文本", "文字"]);
+        catalog.Describe(SeparatorViewModel.ID, "Separator", ["分割线", "分割線"],
+                         CatalogPage.CreateImage);
+        catalog.Describe(TextBlockViewModel.ID, "TextBlock", ["文本", "文字"],
+                         CatalogPage.CreateImage);
         catalog.Describe(CustomizeThemeViewModel.ID, "CustomizeTheme", ["主题", "主題"]);
         catalog.Describe(WindowViewModel.ID, "Window", ["窗口", "視窗", "Janela"]);
         catalog.Describe(AdaptiveLayoutViewModel.ID, "AdaptiveLayout", ["自适应分栏", "自適應分欄"]);
-        catalog.Describe(FlexPanelViewModel.ID, "FlexPanel", ["弹性布局", "彈性佈局"]);
-        catalog.Describe(GridViewModel.ID, "Grid", ["栅格布局", "柵格佈局"]);
-        catalog.Describe(SpaceViewModel.ID, "Space", ["间距", "間距"]);
-        catalog.Describe(SplitterViewModel.ID, "Splitter", ["分隔面板"]);
-        catalog.Describe(MasonryViewModel.ID, "Masonry", ["瀑布流"]);
+        catalog.Describe(FlexPanelViewModel.ID, "FlexPanel", ["弹性布局", "彈性佈局"],
+                         CatalogPage.CreateImage);
+        catalog.Describe(GridViewModel.ID, "Grid", ["栅格布局", "柵格佈局"],
+                         CatalogPage.CreateImage);
+        catalog.Describe(SpaceViewModel.ID, "Space", ["间距", "間距"],
+                         CatalogPage.CreateImage);
+        catalog.Describe(SplitterViewModel.ID, "Splitter", ["分隔面板"],
+                         CatalogPage.CreateImage);
+        catalog.Describe(MasonryViewModel.ID, "Masonry", ["瀑布流"],
+                         CatalogPage.CreateImage);
         catalog.Describe(BreadcrumbViewModel.ID, "Breadcrumb", ["面包屑", "麵包屑", "Trilha"],
                          CatalogPage.CreateImage);
-        catalog.Describe(ButtonSpinnerViewModel.ID, "ButtonSpinner", ["选项按钮", "選項按鈕"]);
-        catalog.Describe(ComboBoxViewModel.ID, "ComboBox", ["组合框", "組合框"]);
-        catalog.Describe(DropdownButtonViewModel.ID, "DropdownButton", ["下拉菜单", "下拉菜單"]);
-        catalog.Describe(MenuViewModel.ID, "Menu", ["菜单", "菜單"]);
+        catalog.Describe(ButtonSpinnerViewModel.ID, "ButtonSpinner", ["选项按钮", "選項按鈕"],
+                         CatalogPage.CreateImage);
+        catalog.Describe(ComboBoxViewModel.ID, "ComboBox", ["组合框", "組合框"],
+                         CatalogPage.CreateImage);
+        catalog.Describe(DropdownButtonViewModel.ID, "DropdownButton", ["下拉菜单", "下拉菜單"],
+                         CatalogPage.CreateImage);
+        catalog.Describe(MenuViewModel.ID, "Menu", ["菜单", "菜單"],
+                         CatalogPage.CreateImage);
         catalog.Describe(PaginationViewModel.ID, "Pagination", ["分页", "分頁", "Paginação"],
                          CatalogPage.CreateImage);
         catalog.Describe(NavViewModel.ID, "SideNav / TopNav", ["导航", "導航"]);
         catalog.Describe(StepsViewModel.ID, "Steps", ["步骤条", "步驟條", "Etapas"],
                          CatalogPage.CreateImage, featuredOrder: 8);
-        catalog.Describe(TabControlViewModel.ID, "TabControl", ["标签页", "標籤頁"]);
-        catalog.Describe(TabStripViewModel.ID, "TabStrip", ["标签栏", "標籤欄", "Faixa de guias"]);
+        catalog.Describe(TabControlViewModel.ID, "TabControl", ["标签页", "標籤頁"],
+                         CatalogPage.CreateImage);
+        catalog.Describe(TabStripViewModel.ID, "TabStrip", ["标签栏", "標籤欄", "Faixa de guias"],
+                         CatalogPage.CreateImage);
         catalog.Describe(AutoCompleteViewModel.ID, "AutoComplete", ["自动完成", "自動完成"]);
         catalog.Describe(CascaderViewModel.ID, "Cascader", ["级联选择", "級聯選擇"]);
         catalog.Describe(CheckBoxViewModel.ID, "CheckBox", ["多选框", "多選框"],
@@ -303,48 +319,64 @@ public static class AtomUIGalleryModule
                          CatalogPage.CreateImage, featuredOrder: 2);
         catalog.Describe(TimePickerViewModel.ID, "TimePicker", ["时间选择器", "時間選擇器"],
                          CatalogPage.CreateImage);
-        catalog.Describe(FormViewModel.ID, "Form", ["表单", "表單", "Formulário"]);
+        catalog.Describe(FormViewModel.ID, "Form", ["表单", "表單", "Formulário"],
+                         CatalogPage.CreateImage);
         catalog.Describe(LineEditViewModel.ID, "LineEdit", ["输入框", "輸入框"],
                          CatalogPage.CreateImage);
         catalog.Describe(MentionsViewModel.ID, "Mentions", ["提及"]);
-        catalog.Describe(NumberUpDownViewModel.ID, "NumberUpDown", ["数字输入框", "數字輸入框"]);
+        catalog.Describe(NumberUpDownViewModel.ID, "NumberUpDown", ["数字输入框", "數字輸入框"],
+                         CatalogPage.CreateImage);
         catalog.Describe(RadioButtonViewModel.ID, "RadioButton", ["单选框", "單選框"],
                          CatalogPage.CreateImage);
         catalog.Describe(RateViewModel.ID, "Rate", ["评分", "評分", "Avaliação"],
                          CatalogPage.CreateImage);
-        catalog.Describe(SelectViewModel.ID, "Select", ["选择器", "選擇器", "Selecionar"]);
+        catalog.Describe(SelectViewModel.ID, "Select", ["选择器", "選擇器", "Selecionar"],
+                         CatalogPage.CreateImage);
         catalog.Describe(SliderViewModel.ID, "Slider", ["滑动输入条", "滑動輸入條"],
                          CatalogPage.CreateImage, featuredOrder: 6);
         catalog.Describe(ToggleSwitchViewModel.ID, "ToggleSwitch", ["开关", "開關"],
                          CatalogPage.CreateImage, featuredOrder: 4);
         catalog.Describe(TreeSelectViewModel.ID, "TreeSelect", ["树选择", "樹選擇"]);
         catalog.Describe(TransferViewModel.ID, "Transfer", ["穿梭框"]);
-        catalog.Describe(UploadViewModel.ID, "Upload", ["上传", "上傳", "Enviar arquivo"]);
+        catalog.Describe(UploadViewModel.ID, "Upload", ["上传", "上傳", "Enviar arquivo"],
+                         CatalogPage.CreateImage);
         catalog.Describe(AvatarViewModel.ID, "Avatar", ["头像", "頭像"],
                          CatalogPage.CreateImage, featuredOrder: 7);
-        catalog.Describe(BadgeViewModel.ID, "Badge", ["徽标数", "徽標數"]);
+        catalog.Describe(BadgeViewModel.ID, "Badge", ["徽标数", "徽標數"],
+                         CatalogPage.CreateImage);
         catalog.Describe(CalendarViewModel.ID, "Calendar", ["日历", "日曆", "Calendário"]);
-        catalog.Describe(CardViewModel.ID, "Card", ["卡片", "Cartão"]);
+        catalog.Describe(CardViewModel.ID, "Card", ["卡片", "Cartão"],
+                         CatalogPage.CreateImage);
         catalog.Describe(CarouselViewModel.ID, "Carousel", ["走马灯", "走馬燈"]);
-        catalog.Describe(CollapseViewModel.ID, "Collapse", ["折叠面板", "折疊面板", "Recolhimento"]);
-        catalog.Describe(DescriptionsViewModel.ID, "Descriptions", ["描述列表"]);
+        catalog.Describe(CollapseViewModel.ID, "Collapse", ["折叠面板", "折疊面板", "Recolhimento"],
+                         CatalogPage.CreateImage);
+        catalog.Describe(DescriptionsViewModel.ID, "Descriptions", ["描述列表"],
+                         CatalogPage.CreateImage);
         catalog.Describe(DataGridViewModel.ID, "DataGrid", ["数据表格", "數據表格"],
                          CatalogPage.CreateImage, featuredOrder: 1);
         catalog.Describe(DateViewerViewModel.ID, "DateViewer", ["日期面板", "Painel de datas"]);
-        catalog.Describe(ExpanderViewModel.ID, "Expander", ["展开面板", "展開面板"]);
-        catalog.Describe(EmptyViewModel.ID, "Empty", ["空状态", "空狀態", "Vazio"]);
+        catalog.Describe(ExpanderViewModel.ID, "Expander", ["展开面板", "展開面板"],
+                         CatalogPage.CreateImage);
+        catalog.Describe(EmptyViewModel.ID, "Empty", ["空状态", "空狀態", "Vazio"],
+                         CatalogPage.CreateImage);
         catalog.Describe(ImagePreviewerViewModel.ID, "ImagePreviewer", ["图片预览", "圖片預覽"]);
-        catalog.Describe(GroupBoxViewModel.ID, "GroupBox", ["分组盒", "分組盒"]);
+        catalog.Describe(GroupBoxViewModel.ID, "GroupBox", ["分组盒", "分組盒"],
+                         CatalogPage.CreateImage);
         catalog.Describe(InfoFlyoutViewModel.ID, "InfoFlyout", ["信息提示"]);
-        catalog.Describe(ListViewModel.ID, "List", ["列表", "Lista"]);
-        catalog.Describe(QRCodeViewModel.ID, "QRCode", ["二维码", "二維碼"]);
+        catalog.Describe(ListViewModel.ID, "List", ["列表", "Lista"],
+                         CatalogPage.CreateImage);
+        catalog.Describe(QRCodeViewModel.ID, "QRCode", ["二维码", "二維碼"],
+                         CatalogPage.CreateImage);
         catalog.Describe(SegmentedViewModel.ID, "Segmented", ["分段控制器"],
                          CatalogPage.CreateImage);
-        catalog.Describe(StatisticViewModel.ID, "Statistic", ["统计数值", "統計數值"]);
+        catalog.Describe(StatisticViewModel.ID, "Statistic", ["统计数值", "統計數值"],
+                         CatalogPage.CreateImage);
         catalog.Describe(TagViewModel.ID, "Tag", ["标签", "標籤"],
                          CatalogPage.CreateImage);
-        catalog.Describe(TimelineViewModel.ID, "Timeline", ["时间轴", "時間軸"]);
-        catalog.Describe(TreeViewViewModel.ID, "TreeView", ["树形控件", "樹形控件"]);
+        catalog.Describe(TimelineViewModel.ID, "Timeline", ["时间轴", "時間軸"],
+                         CatalogPage.CreateImage);
+        catalog.Describe(TreeViewViewModel.ID, "TreeView", ["树形控件", "樹形控件"],
+                         CatalogPage.CreateImage);
         catalog.Describe(TooltipViewModel.ID, "Tooltip", ["文字提示"]);
         catalog.Describe(TourViewModel.ID, "Tour", ["漫游式引导", "漫遊式引導"]);
         catalog.Describe(AlertViewModel.ID, "Alert", ["警告提示", "Alerta"],
@@ -357,12 +389,17 @@ public static class AtomUIGalleryModule
         catalog.Describe(PopupConfirmViewModel.ID, "PopupConfirm", ["气泡确认框", "氣泡確認框"]);
         catalog.Describe(ProgressBarViewModel.ID, "ProgressBar", ["进度条", "進度條"],
                          CatalogPage.CreateImage);
-        catalog.Describe(ResultViewModel.ID, "Result", ["结果", "結果", "Resultado"]);
-        catalog.Describe(SkeletonViewModel.ID, "Skeleton", ["骨架屏"]);
-        catalog.Describe(SpinViewModel.ID, "Spin", ["加载提示", "加載提示"]);
+        catalog.Describe(ResultViewModel.ID, "Result", ["结果", "結果", "Resultado"],
+                         CatalogPage.CreateImage);
+        catalog.Describe(SkeletonViewModel.ID, "Skeleton", ["骨架屏"],
+                         CatalogPage.CreateImage);
+        catalog.Describe(SpinViewModel.ID, "Spin", ["加载提示", "加載提示"],
+                         CatalogPage.CreateImage);
         catalog.Describe(WatermarkViewModel.ID, "Watermark", ["水印"]);
-        catalog.Describe(BorderBeamViewModel.ID, "BorderBeam", ["流光边框", "流光邊框"]);
-        catalog.Describe(TextEffectsViewModel.ID, "Text Effects", ["文本效果", "文字效果", "Efeitos de texto"]);
+        catalog.Describe(BorderBeamViewModel.ID, "BorderBeam", ["流光边框", "流光邊框"],
+                         CatalogPage.CreateImage);
+        catalog.Describe(TextEffectsViewModel.ID, "Text Effects", ["文本效果", "文字效果", "Efeitos de texto"],
+                         CatalogPage.CreateImage);
         catalog.Describe(SplashViewModel.ID, "Splash", ["启动页", "啟動頁"]);
     }
 

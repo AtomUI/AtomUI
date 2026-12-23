@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="208" height="104" viewBox="0 0 208 104" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="surface" gradientUnits="userSpaceOnUse" x1="19.5" y1="11.5" x2="102.5" y2="78.5">
+      <stop offset="0%" stop-color="#32415C"/>
+      <stop offset="100%" stop-color="#1C263B"/>
+    </linearGradient>
+    <linearGradient id="surface2" gradientUnits="userSpaceOnUse" x1="106.5" y1="26.5" x2="188.5" y2="93.5">
+      <stop offset="0%" stop-color="#32415C"/>
+      <stop offset="100%" stop-color="#1C263B"/>
+    </linearGradient>
+  </defs>
+  <rect x="20" y="15" width="82" height="68" rx="6" fill="#070C18" opacity="0.16"/>
+  <rect x="19" y="13" width="84" height="68" rx="6" fill="#070C18" opacity="0.18"/>
+  <rect x="19.5" y="11.5" width="83" height="67" rx="6" fill="url(#surface)" stroke="#536684" stroke-width="1"/>
+  <rect x="107" y="30" width="81" height="68" rx="6" fill="#070C18" opacity="0.16"/>
+  <rect x="106" y="28" width="83" height="68" rx="6" fill="#070C18" opacity="0.18"/>
+  <rect x="106.5" y="26.5" width="82" height="67" rx="6" fill="url(#surface2)" stroke="#536684" stroke-width="1"/>
+  <rect x="31" y="24" width="39" height="3.7" rx="1.85" fill="#879DBC"/>
+  <path d="M86.5 23L89.5 26 86.5 29" fill="none" stroke="#879DBC" stroke-width="1.6"/>
+  <rect x="25" y="36" width="72" height="17" rx="4" fill="#294F88"/>
+  <rect x="31" y="43" width="30" height="3.7" rx="1.85" fill="#639EFF"/>
+  <path d="M86.5 42L89.5 45 86.5 48" fill="none" stroke="#639EFF" stroke-width="1.6"/>
+  <rect x="31" y="62" width="43" height="3.7" rx="1.85" fill="#879DBC"/>
+  <path d="M86.5 61L89.5 64 86.5 67" fill="none" stroke="#879DBC" stroke-width="1.6"/>
+  <rect x="118" y="39" width="39" height="3.7" rx="1.85" fill="#879DBC"/>
+  <rect x="118" y="58" width="30" height="3.7" rx="1.85" fill="#879DBC"/>
+  <rect x="112" y="70" width="72" height="17" rx="4" fill="#294F88"/>
+  <rect x="118" y="77" width="43" height="3.7" rx="1.85" fill="#639EFF"/>
+  <path d="M170.2 79L172.86 81.66 177.8 75.96" fill="none" stroke="#639EFF" stroke-width="1.52"/>
+  <path d="M68 45L71.04 59.44 74.232 56.02 77.348 60.96 80.084 59.212 76.664 54.272 81.528 52.752Z" fill="#172649" stroke="#FFFFFF" stroke-width="1.102"/>
+</svg>

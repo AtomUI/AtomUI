@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="208" height="104" viewBox="0 0 208 104" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="jade" gradientUnits="userSpaceOnUse" x1="25" y1="39" x2="51" y2="65">
+      <stop offset="0%" stop-color="#40D4CB"/>
+      <stop offset="100%" stop-color="#049E95"/>
+    </linearGradient>
+    <linearGradient id="blue" gradientUnits="userSpaceOnUse" x1="91" y1="39" x2="117" y2="65">
+      <stop offset="0%" stop-color="#57AEFF"/>
+      <stop offset="100%" stop-color="#2357E9"/>
+    </linearGradient>
+  </defs>
+  <rect x="38" y="50.5" width="68" height="3" rx="1.5" fill="#286BFA"/>
+  <rect x="108" y="50.5" width="65" height="3" rx="1.5" fill="#D1DEF1"/>
+  <circle cx="38" cy="52" r="13" fill="url(#jade)"/>
+  <path d="M32.5 52L36.35 55.85 43.5 47.6" fill="none" stroke="#FFF" stroke-width="2.2"/>
+  <circle cx="104" cy="52" r="19" fill="#D9E9FF"/>
+  <circle cx="104" cy="52" r="13" fill="url(#blue)"/>
+  <circle cx="104" cy="52" r="4.5" fill="#FFF"/>
+  <circle cx="170" cy="52" r="12" fill="#FFFFFF" stroke="#C4D3EB" stroke-width="1.7"/>
+  <circle cx="170" cy="52" r="4" fill="#95AAC8"/>
+</svg>

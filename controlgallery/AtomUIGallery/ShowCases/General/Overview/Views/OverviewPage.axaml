@@ -8,6 +8,37 @@
              xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Overview"
              x:DataType="vm:OverviewViewModel">
+    <UserControl.Resources>
+        <ControlTheme x:Key="InstallMethod" TargetType="atom:RadioButton">
+            <Setter Property="IsMotionEnabled" Value="{atom:SharedTokenResource EnableMotion}" />
+            <Setter Property="Height" Value="39" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource GuideSub}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="0,0,0,2" Background="Transparent" Padding="1,0">
+                        <ContentPresenter Content="{TemplateBinding Content}" VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^[IsMotionEnabled=True]">
+                <Setter Property="Transitions">
+                    <Transitions>
+                        <atom:SolidColorBrushTransition Property="Foreground" Duration="0:0:0.16" Easing="0.25,0.1,0.25,1" />
+                        <atom:SolidColorBrushTransition Property="BorderBrush" Duration="0:0:0.16" Easing="0.25,0.1,0.25,1" />
+                    </Transitions>
+                </Setter>
+            </Style>
+            <Style Selector="^:pointerover, ^:checked">
+                <Setter Property="Foreground" Value="{DynamicResource GuideAccent}" />
+            </Style>
+            <Style Selector="^:checked">
+                <Setter Property="BorderBrush" Value="{DynamicResource GuideAccent}" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </Style>
+        </ControlTheme>
+    </UserControl.Resources>
     <UserControl.Styles>
         <Style Selector="TextBlock.section">
             <Setter Property="Foreground" Value="{DynamicResource GuideInk}" />
@@ -36,26 +67,34 @@
         <Style Selector="gallery|GalleryPageFrame:compact gallery|GalleryTilePanel">
             <Setter Property="Columns" Value="1" />
         </Style>
-        <Style Selector="RadioButton.method">
-            <Setter Property="Height" Value="39" />
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="Foreground" Value="{DynamicResource GuideSub}" />
-            <Setter Property="BorderBrush" Value="Transparent" />
-            <Setter Property="Template">
-                <ControlTemplate>
-                    <Border BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="0,0,0,2" Background="Transparent" Padding="1,0">
-                        <ContentPresenter Content="{TemplateBinding Content}" VerticalAlignment="Center" />
-                    </Border>
-                </ControlTemplate>
-            </Setter>
+        <Style Selector="gallery|GalleryInstallCommand">
+            <Setter Property="Background" Value="Transparent" />
         </Style>
-        <Style Selector="RadioButton.method:checked">
-            <Setter Property="Foreground" Value="{DynamicResource GuideAccent}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource GuideAccent}" />
-            <Setter Property="FontWeight" Value="SemiBold" />
+        <Style Selector="gallery|GalleryShortcut">
+            <Setter Property="Foreground" Value="{DynamicResource GuideInk}" />
         </Style>
-        <Style Selector="RadioButton.method:pointerover">
+        <Style Selector="gallery|GalleryShortcut:pointerover">
+            <Setter Property="Background" Value="{DynamicResource CatalogPanel}" />
             <Setter Property="Foreground" Value="{DynamicResource GuideAccent}" />
+        </Style>
+        <Style Selector="gallery|GalleryShortcut.sample:pointerover">
+            <Setter Property="Foreground" Value="{DynamicResource GuideSampleAccent}" />
+        </Style>
+        <Style Selector="gallery|GalleryShortcut.community:pointerover">
+            <Setter Property="Foreground" Value="{DynamicResource GuideCommunityAccent}" />
+        </Style>
+        <Style Selector="gallery|GalleryShortcut /template/ Border#Separator">
+            <Setter Property="Background" Value="{DynamicResource GuideEdge}" />
+        </Style>
+        <Style Selector="gallery|GalleryInstallCommand /template/ gallery|GalleryCopyButton /template/ atom|Button#PART_Copy">
+            <Setter Property="Background" Value="{DynamicResource GuidePaper}" />
+            <Setter Property="Foreground" Value="{DynamicResource GuideInk}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CatalogHoverEdge}" />
+            <Style Selector="^:pointerover">
+                <Setter Property="Background" Value="{DynamicResource GalleryActionHover}" />
+                <Setter Property="Foreground" Value="{DynamicResource GuideInk}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource CatalogHoverEdge}" />
+            </Style>
         </Style>
         <Style Selector="atom|HyperLinkButton.study">
             <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -64,7 +103,8 @@
             <Setter Property="BorderBrush" Value="{DynamicResource GuideEdge}" />
             <Setter Property="Template">
                 <ControlTemplate>
-                    <Border Background="{DynamicResource GuidePaper}" Padding="16"
+                    <Border Name="Surface" Theme="{DynamicResource GalleryResourceCardSurface}" Classes="interactive"
+                            Classes.motion="{TemplateBinding IsMotionEnabled}" Background="{DynamicResource GuidePaper}" Padding="16"
                             BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="13">
                         <ContentPresenter Content="{TemplateBinding Content}" />
                     </Border>
@@ -72,7 +112,7 @@
             </Setter>
         </Style>
         <Style Selector="atom|HyperLinkButton.study:pointerover">
-            <Setter Property="BorderBrush" Value="{DynamicResource GuideAccent}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource GuideCardHoverEdge}" />
         </Style>
     </UserControl.Styles>
     <atom:ScrollViewer Background="{DynamicResource GuidePaper}" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" IsLiteMode="True">
@@ -84,7 +124,7 @@
                         <Image Source="/Assets/Gallery/release.webp" Stretch="Uniform"
                                AutomationProperties.Name="{product:CaseNavigationLangResource BannerDescription}" />
                     </Border>
-                    <gallery:GalleryShortcut Foreground="{DynamicResource GuideInk}" Content="{product:CaseNavigationLangResource Components}"
+                    <gallery:GalleryShortcut Content="{product:CaseNavigationLangResource Components}"
                                              Description="{product:CaseNavigationLangResource ExploreComponents}"
                                              Click="HandleCatalogClick">
                         <gallery:GalleryShortcut.Icon>
@@ -93,7 +133,7 @@
                             </Border>
                         </gallery:GalleryShortcut.Icon>
                     </gallery:GalleryShortcut>
-                    <gallery:GalleryShortcut Foreground="{DynamicResource GuideInk}" Content="{product:CaseNavigationLangResource TrySample}"
+                    <gallery:GalleryShortcut Classes="sample" Content="{product:CaseNavigationLangResource TrySample}"
                                              Description="{product:CaseNavigationLangResource ExploreSample}"
                                              Click="HandleSampleClick">
                         <gallery:GalleryShortcut.Icon>
@@ -102,7 +142,7 @@
                             </Border>
                         </gallery:GalleryShortcut.Icon>
                     </gallery:GalleryShortcut>
-                    <gallery:GalleryShortcut Foreground="{DynamicResource GuideInk}" Content="{product:CaseNavigationLangResource Community}"
+                    <gallery:GalleryShortcut Classes="community" Content="{product:CaseNavigationLangResource Community}"
                                              Description="{product:CaseNavigationLangResource ExploreCommunity}"
                                              Click="HandleCommunityClick">
                         <gallery:GalleryShortcut.Icon>
@@ -122,26 +162,28 @@
                     </Border>
                 </WrapPanel>
                 <TextBlock Classes="hint" Text="{product:OverviewPageLangResource InstallDescription}" />
-                <Border CornerRadius="13" BorderThickness="1" ClipToBounds="True" BorderBrush="{DynamicResource GuideEdge}">
+                <Border CornerRadius="13" BorderThickness="1" BorderBrush="{DynamicResource GuideEdge}"
+                        Background="{DynamicResource GuideCode}">
                     <StackPanel>
-                        <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource GuideEdge}">
+                        <Border CornerRadius="12.5,12.5,0,0" Background="{DynamicResource GuidePaper}"
+                                BorderThickness="0,0,0,1" BorderBrush="{DynamicResource GuideEdge}">
                             <WrapPanel ItemSpacing="17" Margin="16,0">
-                                <RadioButton Classes="method" Name="DotNetCli" GroupName="Installation" IsChecked="True"
+                                <atom:RadioButton Theme="{StaticResource InstallMethod}" Name="DotNetCli" GroupName="Installation" IsChecked="True"
                                              Content="{product:OverviewPageLangResource DotNetCliTab}" />
-                                <RadioButton Classes="method" Name="PackageReference" GroupName="Installation"
+                                <atom:RadioButton Theme="{StaticResource InstallMethod}" Name="PackageReference" GroupName="Installation"
                                              Content="{product:OverviewPageLangResource PackageReferenceTab}" />
-                                <RadioButton Classes="method" Name="PackageManager" GroupName="Installation"
+                                <atom:RadioButton Theme="{StaticResource InstallMethod}" Name="PackageManager" GroupName="Installation"
                                              Content="{product:OverviewPageLangResource PackageManagerTab}" />
                             </WrapPanel>
                         </Border>
                         <gallery:GalleryInstallCommand Text="{Binding DotNetCliInstallCommand}" FlowDirection="LeftToRight"
-                                                       Background="{DynamicResource GuideCode}" CopyLabel="{product:OverviewPageLangResource Copy}"
+                                                       CopyLabel="{product:OverviewPageLangResource Copy}"
                                                        IsVisible="{Binding #DotNetCli.IsChecked}" />
                         <gallery:GalleryInstallCommand Text="{Binding PackageReferenceInstallCommand}" FlowDirection="LeftToRight"
-                                                       Background="{DynamicResource GuideCode}" CopyLabel="{product:OverviewPageLangResource Copy}"
+                                                       CopyLabel="{product:OverviewPageLangResource Copy}"
                                                        IsVisible="{Binding #PackageReference.IsChecked}" />
                         <gallery:GalleryInstallCommand Text="{Binding PackageManagerInstallCommand}" FlowDirection="LeftToRight"
-                                                       Background="{DynamicResource GuideCode}" CopyLabel="{product:OverviewPageLangResource Copy}"
+                                                       CopyLabel="{product:OverviewPageLangResource Copy}"
                                                        IsVisible="{Binding #PackageManager.IsChecked}" />
                     </StackPanel>
                 </Border>
@@ -149,8 +191,7 @@
                 <TextBlock Classes="hint" Text="{product:OverviewPageLangResource LearningLinksDescription}" />
                 <gallery:GalleryTilePanel>
                     <atom:HyperLinkButton Classes="study" NavigateUri="https://www.atomui.net/manual/AtomUIProgrammingBible/6.0"
-                                          AutomationProperties.Name="{product:OverviewPageLangResource UserManualTitle}"
-                                          atom:ToolTip.Tip="{product:OverviewPageLangResource OpenLearningLink}">
+                                          AutomationProperties.Name="{product:OverviewPageLangResource UserManualTitle}">
                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
                             <v:GalleryGlyph Data="{StaticResource Gallery.book-open}" Width="19" Height="19" Foreground="{DynamicResource GuideAccent}" VerticalAlignment="Top" />
                             <StackPanel Grid.Column="1" Spacing="6">
@@ -163,8 +204,7 @@
                         </Grid>
                     </atom:HyperLinkButton>
                     <atom:HyperLinkButton Classes="study" NavigateUri="https://www.atomui.net/reference/AtomUIOSS/v6.0.1"
-                                          AutomationProperties.Name="{product:OverviewPageLangResource ApiDocsTitle}"
-                                          atom:ToolTip.Tip="{product:OverviewPageLangResource OpenLearningLink}">
+                                          AutomationProperties.Name="{product:OverviewPageLangResource ApiDocsTitle}">
                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
                             <v:GalleryGlyph Data="{StaticResource Gallery.code-xml}" Width="19" Height="19" Foreground="{DynamicResource GuideAccent}" VerticalAlignment="Top" />
                             <StackPanel Grid.Column="1" Spacing="6">

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="208" height="104" viewBox="0 0 208 104" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="blue" gradientUnits="userSpaceOnUse" x1="30" y1="17" x2="127" y2="37">
+      <stop offset="0%" stop-color="#509FFA"/>
+      <stop offset="100%" stop-color="#265ADB"/>
+    </linearGradient>
+    <linearGradient id="frost" gradientUnits="userSpaceOnUse" x1="132" y1="17" x2="178" y2="37">
+      <stop offset="0%" stop-color="#41577B"/>
+      <stop offset="100%" stop-color="#23324B"/>
+    </linearGradient>
+    <linearGradient id="frost2" gradientUnits="userSpaceOnUse" x1="30" y1="42" x2="76" y2="62">
+      <stop offset="0%" stop-color="#41577B"/>
+      <stop offset="100%" stop-color="#23324B"/>
+    </linearGradient>
+    <linearGradient id="jade" gradientUnits="userSpaceOnUse" x1="81" y1="42" x2="127" y2="62">
+      <stop offset="0%" stop-color="#40D4CB"/>
+      <stop offset="100%" stop-color="#049E95"/>
+    </linearGradient>
+    <linearGradient id="blue2" gradientUnits="userSpaceOnUse" x1="132" y1="42" x2="178" y2="62">
+      <stop offset="0%" stop-color="#509FFA"/>
+      <stop offset="100%" stop-color="#265ADB"/>
+    </linearGradient>
+    <linearGradient id="jade2" gradientUnits="userSpaceOnUse" x1="30" y1="67" x2="76" y2="87">
+      <stop offset="0%" stop-color="#40D4CB"/>
+      <stop offset="100%" stop-color="#049E95"/>
+    </linearGradient>
+    <linearGradient id="blue3" gradientUnits="userSpaceOnUse" x1="81" y1="67" x2="178" y2="87">
+      <stop offset="0%" stop-color="#509FFA"/>
+      <stop offset="100%" stop-color="#265ADB"/>
+    </linearGradient>
+  </defs>
+  <rect x="30" y="17" width="97" height="20" rx="4" fill="url(#blue)" stroke="#536684" stroke-width="0.5"/>
+  <rect x="132" y="17" width="46" height="20" rx="4" fill="url(#frost)" stroke="#536684" stroke-width="0.5"/>
+  <rect x="30" y="42" width="46" height="20" rx="4" fill="url(#frost2)" stroke="#536684" stroke-width="0.5"/>
+  <rect x="81" y="42" width="46" height="20" rx="4" fill="url(#jade)" stroke="#536684" stroke-width="0.5"/>
+  <rect x="132" y="42" width="46" height="20" rx="4" fill="url(#blue2)" stroke="#536684" stroke-width="0.5"/>
+  <rect x="30" y="67" width="46" height="20" rx="4" fill="url(#jade2)" stroke="#536684" stroke-width="0.5"/>
+  <rect x="81" y="67" width="97" height="20" rx="4" fill="url(#blue3)" stroke="#536684" stroke-width="0.5"/>
+</svg>

@@ -546,16 +546,6 @@
         <source>Quick start</source>
       </segment>
     </unit>
-    <unit id="GridView">
-      <segment>
-        <source>Grid view</source>
-      </segment>
-    </unit>
-    <unit id="ListView">
-      <segment>
-        <source>List view</source>
-      </segment>
-    </unit>
     <unit id="ZoomPreview">
       <segment>
         <source>View actual-size preview</source>

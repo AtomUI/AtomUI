@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="208" height="104" viewBox="0 0 208 104" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="surface" gradientUnits="userSpaceOnUse" x1="27.5" y1="34.5" x2="180.5" y2="69.5">
+      <stop offset="0%" stop-color="#32415C"/>
+      <stop offset="100%" stop-color="#1C263B"/>
+    </linearGradient>
+  </defs>
+  <rect x="28" y="38" width="152" height="36" rx="7" fill="#070C18" opacity="0.16"/>
+  <rect x="27" y="36" width="154" height="36" rx="7" fill="#070C18" opacity="0.18"/>
+  <rect x="27.5" y="34.5" width="153" height="35" rx="7" fill="url(#surface)" stroke="#536684" stroke-width="1"/>
+  <path d="M28 64H180" fill="none" stroke="#536684" stroke-width="1"/>
+  <rect x="40" y="47" width="28" height="4" rx="2" fill="#879DBC"/>
+  <rect x="90" y="47" width="28" height="4" rx="2" fill="#639EFF"/>
+  <rect x="84" y="62" width="40" height="3" rx="1.5" fill="#639EFF"/>
+  <rect x="140" y="47" width="28" height="4" rx="2" fill="#879DBC"/>
+  <path d="M109 54L112.68 71.48 116.544 67.34 120.316 73.32 123.628 71.204 119.488 65.224 125.376 63.384Z" fill="#172649" stroke="#FFFFFF" stroke-width="1.334"/>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="208" height="104" viewBox="0 0 208 104" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="surface" gradientUnits="userSpaceOnUse" x1="44.5" y1="34.5" x2="79.5" y2="69.5">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F4F8FF"/>
+    </linearGradient>
+    <linearGradient id="blue" gradientUnits="userSpaceOnUse" x1="86" y1="34" x2="122" y2="70">
+      <stop offset="0%" stop-color="#57AEFF"/>
+      <stop offset="100%" stop-color="#2357E9"/>
+    </linearGradient>
+    <linearGradient id="surface2" gradientUnits="userSpaceOnUse" x1="128.5" y1="34.5" x2="163.5" y2="69.5">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F4F8FF"/>
+    </linearGradient>
+  </defs>
+  <path d="M27.5 55L24.5 52 27.5 49" fill="none" stroke="#95AAC8" stroke-width="1.6"/>
+  <path d="M180.5 49L183.5 52 180.5 55" fill="none" stroke="#95AAC8" stroke-width="1.6"/>
+  <rect x="45" y="38" width="34" height="36" rx="7" fill="#516FA8" opacity="0.055"/>
+  <rect x="44" y="36" width="36" height="36" rx="7" fill="#516FA8" opacity="0.075"/>
+  <rect x="44.5" y="34.5" width="35" height="35" rx="7" fill="url(#surface)" stroke="#C4D3EB" stroke-width="1"/>
+  <rect x="86" y="34" width="36" height="36" rx="7" fill="url(#blue)"/>
+  <rect x="129" y="38" width="34" height="36" rx="7" fill="#516FA8" opacity="0.055"/>
+  <rect x="128" y="36" width="36" height="36" rx="7" fill="#516FA8" opacity="0.075"/>
+  <rect x="128.5" y="34.5" width="35" height="35" rx="7" fill="url(#surface2)" stroke="#C4D3EB" stroke-width="1"/>
+  <path d="M58 49L63 45V59M59 59H67M142 46C150 42 154 51 146 52C154 52 151 62 142 58" fill="none" stroke="#536B91" stroke-width="2.2"/>
+  <path d="M99 48C101 41 112 45 108 50L99 59H109" fill="none" stroke="#FFF" stroke-width="2.35"/>
+</svg>

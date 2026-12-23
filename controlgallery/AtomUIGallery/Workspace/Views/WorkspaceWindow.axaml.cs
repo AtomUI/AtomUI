@@ -69,7 +69,7 @@ public partial class WorkspaceWindow : ReactiveWindow<WorkspaceWindowViewModel>
             GalleryKitConfigurationProvider.GetRequired(), ViewModel.CaseNavigation)
         {
             Name   = "ShowCaseNavigation",
-            Footer = Resources["GallerySettingsButton"]
+            Footer = Resources["GalleryRepositoryFooter"]
         };
         _navigation = showCaseNavigation;
         _shellView = new GalleryShellView(

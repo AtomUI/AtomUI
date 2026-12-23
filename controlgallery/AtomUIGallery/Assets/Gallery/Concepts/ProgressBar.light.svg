@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="208" height="104" viewBox="0 0 208 104" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="jade" gradientUnits="userSpaceOnUse" x1="102" y1="31" x2="174" y2="38.5">
+      <stop offset="0%" stop-color="#40D4CB"/>
+      <stop offset="100%" stop-color="#049E95"/>
+    </linearGradient>
+    <linearGradient id="blue" gradientUnits="userSpaceOnUse" x1="102" y1="48" x2="156" y2="55.5">
+      <stop offset="0%" stop-color="#57AEFF"/>
+      <stop offset="100%" stop-color="#2357E9"/>
+    </linearGradient>
+    <linearGradient id="violet" gradientUnits="userSpaceOnUse" x1="102" y1="65" x2="139" y2="72.5">
+      <stop offset="0%" stop-color="#B29AFF"/>
+      <stop offset="100%" stop-color="#6A46DE"/>
+    </linearGradient>
+  </defs>
+  <circle cx="59" cy="52" r="25" fill="none" stroke="#D1DEF1" stroke-width="7.5"/>
+  <path d="M59 27A25 25 0 1 1 35.2 59.7" fill="none" stroke="#286BFA" stroke-width="7.5"/>
+  <path d="M52.4 52L57.02 56.62 65.6 46.72" fill="none" stroke="#286BFA" stroke-width="2.64"/>
+  <rect x="102" y="31" width="75" height="7.5" rx="3.75" fill="#D1DEF1"/>
+  <rect x="102" y="31" width="72" height="7.5" rx="3.75" fill="url(#jade)"/>
+  <rect x="102" y="48" width="75" height="7.5" rx="3.75" fill="#D1DEF1"/>
+  <rect x="102" y="48" width="54" height="7.5" rx="3.75" fill="url(#blue)"/>
+  <rect x="102" y="65" width="75" height="7.5" rx="3.75" fill="#D1DEF1"/>
+  <rect x="102" y="65" width="37" height="7.5" rx="3.75" fill="url(#violet)"/>
+</svg>

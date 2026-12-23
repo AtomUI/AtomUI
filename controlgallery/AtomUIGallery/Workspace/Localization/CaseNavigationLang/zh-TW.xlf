@@ -655,18 +655,6 @@
         <target state="translated">快速開始</target>
       </segment>
     </unit>
-    <unit id="GridView">
-      <segment>
-        <source>Grid view</source>
-        <target state="translated">網格檢視</target>
-      </segment>
-    </unit>
-    <unit id="ListView">
-      <segment>
-        <source>List view</source>
-        <target state="translated">清單檢視</target>
-      </segment>
-    </unit>
     <unit id="ZoomPreview">
       <segment>
         <source>View actual-size preview</source>

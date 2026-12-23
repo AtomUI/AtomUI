@@ -655,18 +655,6 @@
         <target state="translated">Início rápido</target>
       </segment>
     </unit>
-    <unit id="GridView">
-      <segment>
-        <source>Grid view</source>
-        <target state="translated">Grade</target>
-      </segment>
-    </unit>
-    <unit id="ListView">
-      <segment>
-        <source>List view</source>
-        <target state="translated">Lista</target>
-      </segment>
-    </unit>
     <unit id="ZoomPreview">
       <segment>
         <source>View actual-size preview</source>

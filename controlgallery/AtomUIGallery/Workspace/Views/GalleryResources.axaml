@@ -1,4 +1,5 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:atom="https://atomui.net"
                     xmlns:views="using:AtomUIGallery.Workspace.Views">
     <ResourceDictionary.MergedDictionaries>
         <ResourceInclude Source="avares://AtomUIGallery/Workspace/Views/GalleryGlyphs.axaml" />
@@ -9,6 +10,7 @@
             <SolidColorBrush x:Key="CatalogActionEdge">#241A1416</SolidColorBrush>
             <SolidColorBrush x:Key="CatalogActionSurface">#59FFFFFF</SolidColorBrush>
             <SolidColorBrush x:Key="CatalogActionPrimary">#242125</SolidColorBrush>
+            <SolidColorBrush x:Key="CatalogActionPrimaryHover">#272328</SolidColorBrush>
             <SolidColorBrush x:Key="CatalogActionPrimaryText">White</SolidColorBrush>
             <SolidColorBrush x:Key="CatalogTitle">#231D21</SolidColorBrush>
             <Color x:Key="CatalogGlow">#70FFB698</Color>
@@ -22,9 +24,15 @@
             <SolidColorBrush x:Key="GuideSub">#646974</SolidColorBrush>
             <SolidColorBrush x:Key="GuideMuted">#787F8B</SolidColorBrush>
             <SolidColorBrush x:Key="GuideEdge">#E7E8EB</SolidColorBrush>
+            <SolidColorBrush x:Key="GuideCardHoverEdge">#E39A9D</SolidColorBrush>
+            <SolidColorBrush x:Key="GuideSampleAccent">#4967D8</SolidColorBrush>
+            <SolidColorBrush x:Key="GuideCommunityAccent">#078673</SolidColorBrush>
+            <SolidColorBrush x:Key="CatalogHoverEdge">#DCE0E6</SolidColorBrush>
+            <SolidColorBrush x:Key="GalleryActionHover">#EDEFF3</SolidColorBrush>
             <SolidColorBrush x:Key="GuidePaper">White</SolidColorBrush>
             <SolidColorBrush x:Key="GuideCode">#FAFBFC</SolidColorBrush>
             <SolidColorBrush x:Key="CatalogPanel">#F8F9FA</SolidColorBrush>
+            <SolidColorBrush x:Key="CatalogSelectedView">White</SolidColorBrush>
             <SolidColorBrush x:Key="GuideAccent">#DF3639</SolidColorBrush>
             <SolidColorBrush x:Key="GuideHover">#ECEEF2</SolidColorBrush>
         </ResourceDictionary>
@@ -33,6 +41,7 @@
             <SolidColorBrush x:Key="CatalogActionEdge">#36FFFFFF</SolidColorBrush>
             <SolidColorBrush x:Key="CatalogActionSurface">#17EEEEEE</SolidColorBrush>
             <SolidColorBrush x:Key="CatalogActionPrimary">#FFF4EE</SolidColorBrush>
+            <SolidColorBrush x:Key="CatalogActionPrimaryHover">White</SolidColorBrush>
             <SolidColorBrush x:Key="CatalogActionPrimaryText">#302226</SolidColorBrush>
             <SolidColorBrush x:Key="CatalogTitle">#FFF5EC</SolidColorBrush>
             <Color x:Key="CatalogGlow">#60A13D27</Color>
@@ -46,13 +55,35 @@
             <SolidColorBrush x:Key="GuideSub">#A6A8B1</SolidColorBrush>
             <SolidColorBrush x:Key="GuideMuted">#989DA8</SolidColorBrush>
             <SolidColorBrush x:Key="GuideEdge">#323339</SolidColorBrush>
+            <SolidColorBrush x:Key="GuideCardHoverEdge">#8C5053</SolidColorBrush>
+            <SolidColorBrush x:Key="GuideSampleAccent">#98B0FF</SolidColorBrush>
+            <SolidColorBrush x:Key="GuideCommunityAccent">#5CD2BA</SolidColorBrush>
+            <SolidColorBrush x:Key="CatalogHoverEdge">#42444A</SolidColorBrush>
+            <SolidColorBrush x:Key="GalleryActionHover">#2B2C31</SolidColorBrush>
             <SolidColorBrush x:Key="GuidePaper">#19191C</SolidColorBrush>
             <SolidColorBrush x:Key="GuideCode">#22252B</SolidColorBrush>
             <SolidColorBrush x:Key="CatalogPanel">#141417</SolidColorBrush>
+            <SolidColorBrush x:Key="CatalogSelectedView">#27282E</SolidColorBrush>
             <SolidColorBrush x:Key="GuideAccent">#FF7474</SolidColorBrush>
             <SolidColorBrush x:Key="GuideHover">#333640</SolidColorBrush>
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
+    <ControlTheme x:Key="GalleryHoverButton" TargetType="Button">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource GuideSub}" />
+        <Style Selector="^.motion">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <atom:SolidColorBrushTransition Property="Background" Duration="0:0:0.16" Easing="0.25,0.1,0.25,1" />
+                    <atom:SolidColorBrushTransition Property="Foreground" Duration="0:0:0.16" Easing="0.25,0.1,0.25,1" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="^:pointerover">
+            <Setter Property="Background" Value="{DynamicResource GalleryActionHover}" />
+            <Setter Property="Foreground" Value="{DynamicResource GuideInk}" />
+        </Style>
+    </ControlTheme>
     <ControlTheme x:Key="{x:Type views:GalleryGlyph}" TargetType="views:GalleryGlyph">
         <Setter Property="Width" Value="16" />
         <Setter Property="Height" Value="16" />

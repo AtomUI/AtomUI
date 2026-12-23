@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="208" height="104" viewBox="0 0 208 104" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="blue" gradientUnits="userSpaceOnUse" x1="36" y1="15" x2="78" y2="43">
+      <stop offset="0%" stop-color="#57AEFF"/>
+      <stop offset="100%" stop-color="#2357E9"/>
+    </linearGradient>
+    <linearGradient id="frost" gradientUnits="userSpaceOnUse" x1="36" y1="48" x2="78" y2="89">
+      <stop offset="0%" stop-color="#EFF5FF"/>
+      <stop offset="100%" stop-color="#CCDDFF"/>
+    </linearGradient>
+    <linearGradient id="violet" gradientUnits="userSpaceOnUse" x1="83" y1="15" x2="125" y2="61">
+      <stop offset="0%" stop-color="#B29AFF"/>
+      <stop offset="100%" stop-color="#6A46DE"/>
+    </linearGradient>
+    <linearGradient id="jade" gradientUnits="userSpaceOnUse" x1="83" y1="66" x2="125" y2="89">
+      <stop offset="0%" stop-color="#40D4CB"/>
+      <stop offset="100%" stop-color="#049E95"/>
+    </linearGradient>
+    <linearGradient id="frost2" gradientUnits="userSpaceOnUse" x1="130" y1="15" x2="172" y2="35">
+      <stop offset="0%" stop-color="#EFF5FF"/>
+      <stop offset="100%" stop-color="#CCDDFF"/>
+    </linearGradient>
+    <linearGradient id="blue2" gradientUnits="userSpaceOnUse" x1="130" y1="40" x2="172" y2="89">
+      <stop offset="0%" stop-color="#57AEFF"/>
+      <stop offset="100%" stop-color="#2357E9"/>
+    </linearGradient>
+  </defs>
+  <rect x="36" y="15" width="42" height="28" rx="5" fill="url(#blue)" stroke="#C4D3EB" stroke-width="0.45"/>
+  <rect x="36" y="48" width="42" height="41" rx="5" fill="url(#frost)" stroke="#C4D3EB" stroke-width="0.45"/>
+  <rect x="83" y="15" width="42" height="46" rx="5" fill="url(#violet)" stroke="#C4D3EB" stroke-width="0.45"/>
+  <rect x="83" y="66" width="42" height="23" rx="5" fill="url(#jade)" stroke="#C4D3EB" stroke-width="0.45"/>
+  <rect x="130" y="15" width="42" height="20" rx="5" fill="url(#frost2)" stroke="#C4D3EB" stroke-width="0.45"/>
+  <rect x="130" y="40" width="42" height="49" rx="5" fill="url(#blue2)" stroke="#C4D3EB" stroke-width="0.45"/>
+</svg>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="208" height="104" viewBox="0 0 208 104" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="frost" gradientUnits="userSpaceOnUse" x1="25.866" y1="11.037" x2="141.438" y2="90.012">
+      <stop offset="0%" stop-color="#EFF5FF"/>
+      <stop offset="100%" stop-color="#CCDDFF"/>
+    </linearGradient>
+    <linearGradient id="surface" gradientUnits="userSpaceOnUse" x1="43.5" y1="14.5" x2="159.5" y2="86.5">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F4F8FF"/>
+    </linearGradient>
+    <linearGradient id="sky1" gradientUnits="userSpaceOnUse" x1="47" y1="18" x2="156" y2="82.98">
+      <stop offset="0%" stop-color="#9DF2CF"/>
+      <stop offset="100%" stop-color="#26B5BA"/>
+    </linearGradient>
+    <linearGradient id="blue" gradientUnits="userSpaceOnUse" x1="157" y1="74" x2="175" y2="91">
+      <stop offset="0%" stop-color="#57AEFF"/>
+      <stop offset="100%" stop-color="#2357E9"/>
+    </linearGradient>
+  </defs>
+  <path d="M32.014 27.992L127.079 14.631C130.361 14.17 133.395 16.456 133.856 19.738L141.51 74.202C141.972 77.484 139.685 80.518 136.404 80.979L41.338 94.34C38.057 94.801 35.023 92.515 34.562 89.233L26.907 34.768C26.446 31.487 28.732 28.453 32.014 27.992Z" fill="#516FA8" opacity="0.055"/>
+  <path d="M30.745 26.15L127.791 12.511C131.073 12.05 134.107 14.337 134.568 17.618L142.222 72.083C142.684 75.364 140.397 78.398 137.116 78.859L40.07 92.498C36.788 92.96 33.754 90.673 33.293 87.392L25.638 32.927C25.177 29.646 27.464 26.612 30.745 26.15Z" fill="#516FA8" opacity="0.075"/>
+  <path d="M31.031 24.595L127.087 11.096C130.369 10.634 133.403 12.921 133.864 16.202L141.379 69.677C141.841 72.958 139.554 75.992 136.273 76.453L40.217 89.953C36.935 90.414 33.901 88.128 33.44 84.847L25.925 31.372C25.464 28.091 27.75 25.057 31.031 24.595Z" fill="url(#frost)" stroke="#C4D3EB" stroke-width="1"/>
+  <rect x="44" y="18" width="115" height="73" rx="7" fill="#516FA8" opacity="0.055"/>
+  <rect x="43" y="16" width="117" height="73" rx="7" fill="#516FA8" opacity="0.075"/>
+  <rect x="43.5" y="14.5" width="116" height="72" rx="7" fill="url(#surface)" stroke="#C4D3EB" stroke-width="1"/>
+  <rect x="47" y="18" width="109" height="64.98" rx="6.54" fill="url(#sky1)"/>
+  <circle cx="122.21" cy="36.411" r="7.63" fill="#FFF5CC"/>
+  <path d="M47 66.735L73.16 42.909Q76.43 39.66 79.7 42.909L106.95 67.818 129.84 51.573Q133.11 49.407 136.38 52.656L156 67.818V76.482Q156 82.98 149.46 82.98H53.54Q47 82.98 47 76.482Z" fill="#4FD6C6"/>
+  <path d="M47 75.399L63.35 63.486Q66.62 61.32 69.89 63.486L86.24 73.233 111.31 52.656Q114.58 49.407 117.85 52.656L156 75.399V76.482Q156 82.98 149.46 82.98H53.54Q47 82.98 47 76.482Z" fill="#078B99"/>
+  <path d="M157 74L175 91" fill="none" stroke="#FFFFFF" stroke-width="10"/>
+  <path d="M157 74L175 91" fill="none" stroke="url(#blue)" stroke-width="6.5"/>
+  <circle cx="143" cy="60" r="21" fill="#FFFFFF" stroke="#286BFA" stroke-width="4"/>
+  <circle cx="143" cy="60" r="17" fill="#D9E9FF"/>
+  <path d="M133 60H153M143 50V70" fill="none" stroke="#286BFA" stroke-width="3"/>
+</svg>

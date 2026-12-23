@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="208" height="104" viewBox="0 0 208 104" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="frost" gradientUnits="userSpaceOnUse" x1="27" y1="32" x2="67" y2="72">
+      <stop offset="0%" stop-color="#41577B"/>
+      <stop offset="100%" stop-color="#23324B"/>
+    </linearGradient>
+    <linearGradient id="blue" gradientUnits="userSpaceOnUse" x1="84" y1="32" x2="124" y2="72">
+      <stop offset="0%" stop-color="#509FFA"/>
+      <stop offset="100%" stop-color="#265ADB"/>
+    </linearGradient>
+    <linearGradient id="frost2" gradientUnits="userSpaceOnUse" x1="141" y1="32" x2="181" y2="72">
+      <stop offset="0%" stop-color="#41577B"/>
+      <stop offset="100%" stop-color="#23324B"/>
+    </linearGradient>
+  </defs>
+  <rect x="27" y="32" width="40" height="40" rx="7" fill="url(#frost)" stroke="#536684" stroke-width="0.75"/>
+  <circle cx="47" cy="52" r="5" fill="#89C2FF"/>
+  <rect x="84" y="32" width="40" height="40" rx="7" fill="url(#blue)" stroke="#536684" stroke-width="0.75"/>
+  <circle cx="104" cy="52" r="5" fill="#FFF"/>
+  <rect x="141" y="32" width="40" height="40" rx="7" fill="url(#frost2)" stroke="#536684" stroke-width="0.75"/>
+  <circle cx="161" cy="52" r="5" fill="#89C2FF"/>
+  <path stroke-dasharray="3 3" d="M69 23V81M82 23V81" fill="none" stroke="#639EFF" stroke-width="1.1"/>
+  <path d="M70 52h11m-3 -3l3 3l-3 3m-5 0l-3 -3l3 -3" fill="none" stroke="#639EFF" stroke-width="1.4"/>
+  <path stroke-dasharray="3 3" d="M126 23V81M139 23V81" fill="none" stroke="#639EFF" stroke-width="1.1"/>
+  <path d="M127 52h11m-3 -3l3 3l-3 3m-5 0l-3 -3l3 -3" fill="none" stroke="#639EFF" stroke-width="1.4"/>
+</svg>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="208" height="104" viewBox="0 0 208 104" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="surface" gradientUnits="userSpaceOnUse" x1="40.5" y1="9.5" x2="167.5" y2="94.5">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F4F8FF"/>
+    </linearGradient>
+    <linearGradient id="violet" gradientUnits="userSpaceOnUse" x1="60" y1="19" x2="75" y2="31">
+      <stop offset="0%" stop-color="#B29AFF"/>
+      <stop offset="100%" stop-color="#6A46DE"/>
+    </linearGradient>
+    <linearGradient id="blue" gradientUnits="userSpaceOnUse" x1="83" y1="37" x2="98" y2="49">
+      <stop offset="0%" stop-color="#57AEFF"/>
+      <stop offset="100%" stop-color="#2357E9"/>
+    </linearGradient>
+    <linearGradient id="blue2" gradientUnits="userSpaceOnUse" x1="103" y1="56" x2="112" y2="67">
+      <stop offset="0%" stop-color="#57AEFF"/>
+      <stop offset="100%" stop-color="#2357E9"/>
+    </linearGradient>
+    <linearGradient id="frost" gradientUnits="userSpaceOnUse" x1="80" y1="74" x2="89" y2="85">
+      <stop offset="0%" stop-color="#EFF5FF"/>
+      <stop offset="100%" stop-color="#CCDDFF"/>
+    </linearGradient>
+  </defs>
+  <rect x="41" y="13" width="126" height="86" rx="8" fill="#516FA8" opacity="0.055"/>
+  <rect x="40" y="11" width="128" height="86" rx="8" fill="#516FA8" opacity="0.075"/>
+  <rect x="40.5" y="9.5" width="127" height="85" rx="8" fill="url(#surface)" stroke="#C4D3EB" stroke-width="1"/>
+  <path d="M65 33V79H76M65 43H78M88 52V61H101" fill="none" stroke="#95AAC8" stroke-width="1.2"/>
+  <rect x="96" y="53" width="63" height="17" rx="4" fill="#D9E9FF"/>
+  <path d="M56 23.5L53 26.5 50 23.5" fill="none" stroke="#95AAC8" stroke-width="1.6"/>
+  <path d="M60 19h6l3 3h6v9h-15Z" fill="url(#violet)"/>
+  <rect x="82" y="23" width="42" height="4" rx="2" fill="#536B91"/>
+  <path d="M79 41.5L76 44.5 73 41.5" fill="none" stroke="#95AAC8" stroke-width="1.6"/>
+  <path d="M83 37h6l3 3h6v9h-15Z" fill="url(#blue)"/>
+  <rect x="105" y="41" width="30" height="4" rx="2" fill="#536B91"/>
+  <rect x="103" y="56" width="9" height="11" rx="2" fill="url(#blue2)"/>
+  <rect x="119" y="59" width="31" height="4" rx="2" fill="#286BFA"/>
+  <rect x="80" y="74" width="9" height="11" rx="2" fill="url(#frost)"/>
+  <rect x="96" y="77" width="43" height="4" rx="2" fill="#95AAC8"/>
+</svg>

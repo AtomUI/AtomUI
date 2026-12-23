@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="208" height="104" viewBox="0 0 208 104" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="jade" gradientUnits="userSpaceOnUse" x1="84" y1="17" x2="124" y2="57">
+      <stop offset="0%" stop-color="#40D4CB"/>
+      <stop offset="100%" stop-color="#049E95"/>
+    </linearGradient>
+    <linearGradient id="blue" gradientUnits="userSpaceOnUse" x1="141" y1="14" x2="157" y2="30">
+      <stop offset="0%" stop-color="#509FFA"/>
+      <stop offset="100%" stop-color="#265ADB"/>
+    </linearGradient>
+  </defs>
+  <circle cx="104" cy="37" r="27" fill="#294F88"/>
+  <circle cx="104" cy="37" r="20" fill="url(#jade)"/>
+  <path d="M94.9 37L101.27 43.37 113.1 29.72" fill="none" stroke="#FFF" stroke-width="3.64"/>
+  <rect x="70" y="71" width="68" height="5" rx="2.5" fill="#CDDDF3"/>
+  <rect x="54" y="84" width="100" height="3.4" rx="1.7" fill="#879DBC"/>
+  <path d="M58 25V37M52 31H64M147 49V57M143 53H151" fill="none" stroke="#AC96FF" stroke-width="2.4"/>
+  <circle cx="64" cy="54" r="3" fill="#FCAA6B"/>
+  <path d="M149 14Q150 21 157 22Q150 23 149 30Q148 23 141 22Q148 21 149 14" fill="url(#blue)"/>
+  <circle cx="134" cy="15" r="2" fill="#38D8BD"/>
+</svg>

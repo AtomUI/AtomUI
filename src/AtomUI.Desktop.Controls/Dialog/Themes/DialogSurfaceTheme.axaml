@@ -14,6 +14,7 @@
                 <Panel>
                     <atom:ShadowsAwareContainer Name="PART_ShadowHost"
                                                 Classes.semantic-scope-frame-host="True"
+                                                SurfaceBorderThickness="{CompiledBinding #Frame.BorderThickness}"
                                                 IsOverlayMode="True">
                         <Border Name="Frame"
                                 Classes.semantic-container="True"

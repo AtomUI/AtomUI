@@ -3,11 +3,21 @@
              x:Class="AtomUIGallery.ShowCases.Community.CommunityPage"
              xmlns:gallery="https://atomui.net/gallery-kit/desktop"
              xmlns:atom="https://atomui.net"
-             xmlns:antdicons="https://atomui.net/icons/antdesign"
              xmlns:product="https://atomui.net/gallery"
              xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:views="clr-namespace:AtomUIGallery.ShowCases.Community">
     <UserControl.Styles>
+        <Style Selector=":is(Button).community-link">
+            <Setter Property="Height" Value="32" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="{DynamicResource GuideSub}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Style Selector="^:pointerover">
+                <Setter Property="Foreground" Value="{DynamicResource GuideAccent}" />
+            </Style>
+        </Style>
         <Style Selector="Svg#AtomInnovationLogo">
             <Setter Property="MaxWidth" Value="188" />
             <Setter Property="Path" Value="/Assets/atom-innovation-logo.svg" />
@@ -54,10 +64,11 @@
             <Setter Property="Height" Value="29" />
             <Setter Property="FontSize" Value="12" />
             <Setter Property="Foreground" Value="{DynamicResource GuideInk}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource GuideEdge}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CatalogHoverEdge}" />
+            <Setter Property="Background" Value="{DynamicResource GuidePaper}" />
             <Setter Property="Template">
                 <ControlTemplate>
-                    <Border Background="{DynamicResource GuidePaper}" CornerRadius="6" Padding="10,0"
+                    <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="10,0" BoxShadow="0 1 2 0 #081F3042"
                             BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}">
                         <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
                             <ContentPresenter Content="{TemplateBinding Content}" />
@@ -69,7 +80,23 @@
             </Setter>
         </Style>
         <Style Selector="atom|HyperLinkButton.site:pointerover">
-            <Setter Property="BorderBrush" Value="{DynamicResource GuideAccent}" />
+            <Setter Property="Background" Value="{DynamicResource GalleryActionHover}" />
+            <Setter Property="Foreground" Value="{DynamicResource GuideInk}" />
+        </Style>
+        <Style Selector="gallery|GalleryResourcePreview">
+            <Setter Property="Background" Value="{DynamicResource GuidePaper}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource GuideEdge}" />
+        </Style>
+        <Style Selector="gallery|GalleryResourcePreview:pointerover">
+            <Setter Property="BorderBrush" Value="{DynamicResource GuideCardHoverEdge}" />
+        </Style>
+        <Style Selector="gallery|GalleryResourcePreview /template/ Border#ZoomIndicator">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="BorderBrush" Value="#DDDDDF" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Style Selector="^ > atom|Icon">
+                <Setter Property="StrokeBrush" Value="#282932" />
+            </Style>
         </Style>
         <Style Selector="gallery|GalleryTilePanel">
             <Setter Property="Columns" Value="4" />
@@ -182,28 +209,28 @@
                 </Border>
                 <TextBlock Classes="title" Text="{product:CaseNavigationLangResource Channels}" Margin="0,24,0,12" />
                 <gallery:GalleryTilePanel>
-                    <gallery:GalleryResourcePreview ZoomRequested="HandleChannelZoom" BorderBrush="{DynamicResource GuideEdge}"
+                    <gallery:GalleryResourcePreview ZoomRequested="HandleChannelZoom"
                                                     Title="{product:CommunityPageLangResource WeChatOfficial}"
                                                     Description="{product:CommunityPageLangResource WeChatOfficialDescription}">
-                        <Border Width="340" Height="340" Padding="13.6" Background="White" CornerRadius="8">
-                            <Image Source="/Assets/qinware-wechatpress.png" Stretch="Uniform" />
+                        <Border Width="340" Height="340" Padding="34" Background="White" CornerRadius="8">
+                            <Image Source="/Assets/atominno-wechatpress.png" Stretch="Uniform" />
                         </Border>
                     </gallery:GalleryResourcePreview>
-                    <gallery:GalleryResourcePreview ZoomRequested="HandleChannelZoom" BorderBrush="{DynamicResource GuideEdge}"
+                    <gallery:GalleryResourcePreview ZoomRequested="HandleChannelZoom"
                                                     Title="{product:CommunityPageLangResource TelegramGroup}"
                                                     Description="{product:CommunityPageLangResource TelegramGroupDescription}">
                         <Border Width="340" Height="340" Padding="13.6" Background="White" CornerRadius="8">
                             <Image Source="/Assets/atomui-telegram.png" Stretch="Uniform" />
                         </Border>
                     </gallery:GalleryResourcePreview>
-                    <gallery:GalleryResourcePreview ZoomRequested="HandleChannelZoom" BorderBrush="{DynamicResource GuideEdge}"
+                    <gallery:GalleryResourcePreview ZoomRequested="HandleChannelZoom"
                                                     Title="{product:CommunityPageLangResource WeChatGroup}"
                                                     Description="{product:CommunityPageLangResource WeChatGroupDescription}">
                         <Border Width="340" Height="340" Padding="13.6" Background="White" CornerRadius="8">
                             <Image Source="/Assets/atomui-wechat.png" Stretch="Uniform" />
                         </Border>
                     </gallery:GalleryResourcePreview>
-                    <gallery:GalleryResourcePreview ZoomRequested="HandleChannelZoom" BorderBrush="{DynamicResource GuideEdge}"
+                    <gallery:GalleryResourcePreview ZoomRequested="HandleChannelZoom"
                                                     Title="{product:CommunityPageLangResource QQGroup}"
                                                     Description="{product:CommunityPageLangResource QQGroupDescription}">
                         <Border Width="340" Height="340" Padding="13.6" Background="White" CornerRadius="8">
@@ -212,15 +239,15 @@
                     </gallery:GalleryResourcePreview>
                 </gallery:GalleryTilePanel>
                 <Grid ColumnDefinitions="*,Auto" Margin="0,16,0,0" MinHeight="31">
-                    <atom:HyperLinkButton HorizontalAlignment="Left" FontSize="12" Padding="0" Foreground="{DynamicResource GuideSub}"
+                    <atom:HyperLinkButton HorizontalAlignment="Left" Classes="community-link" SizeType="Custom"
                                           NavigateUri="https://github.com/AtomUI/AtomUI/issues">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <TextBlock Text="{product:CaseNavigationLangResource ReportIssue}" />
                             <v:GalleryGlyph Data="{StaticResource Gallery.arrow-up-right}" Width="12" Height="12" VerticalAlignment="Center" />
                         </StackPanel>
                     </atom:HyperLinkButton>
-                    <atom:Button Grid.Column="1" ButtonType="Text" Click="HandleInstallationClick" Foreground="{DynamicResource GuideAccent}"
-                                 Padding="0" FontSize="12">
+                    <atom:Button Grid.Column="1" ButtonType="Text" Click="HandleInstallationClick"
+                                 Classes="community-link" SizeType="Custom">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <TextBlock Text="{product:CaseNavigationLangResource Installation}" />
                             <v:GalleryGlyph Data="{StaticResource Gallery.arrow-right}" Width="14" Height="14" VerticalAlignment="Center" />

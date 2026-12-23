@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="208" height="104" viewBox="0 0 208 104" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="surface" gradientUnits="userSpaceOnUse" x1="43.5" y1="11.5" x2="164.5" y2="92.5">
+      <stop offset="0%" stop-color="#32415C"/>
+      <stop offset="100%" stop-color="#1C263B"/>
+    </linearGradient>
+    <linearGradient id="blue" gradientUnits="userSpaceOnUse" x1="68" y1="56.5" x2="80" y2="68.5">
+      <stop offset="0%" stop-color="#509FFA"/>
+      <stop offset="100%" stop-color="#265ADB"/>
+    </linearGradient>
+    <linearGradient id="blue2" gradientUnits="userSpaceOnUse" x1="128" y1="56.5" x2="140" y2="68.5">
+      <stop offset="0%" stop-color="#509FFA"/>
+      <stop offset="100%" stop-color="#265ADB"/>
+    </linearGradient>
+    <linearGradient id="blue3" gradientUnits="userSpaceOnUse" x1="129" y1="82" x2="154" y2="87">
+      <stop offset="0%" stop-color="#509FFA"/>
+      <stop offset="100%" stop-color="#265ADB"/>
+    </linearGradient>
+  </defs>
+  <rect x="44" y="15" width="120" height="82" rx="8" fill="#070C18" opacity="0.16"/>
+  <rect x="43" y="13" width="122" height="82" rx="8" fill="#070C18" opacity="0.18"/>
+  <rect x="43.5" y="11.5" width="121" height="81" rx="8" fill="url(#surface)" stroke="#536684" stroke-width="1"/>
+  <path d="M57.5 25L54.5 22 57.5 19" fill="none" stroke="#879DBC" stroke-width="1.6"/>
+  <rect x="86" y="20" width="36" height="4" rx="2" fill="#CDDDF3"/>
+  <path d="M150.5 19L153.5 22 150.5 25" fill="none" stroke="#879DBC" stroke-width="1.6"/>
+  <path d="M44 32H164" fill="none" stroke="#536684" stroke-width="1"/>
+  <rect x="73" y="57" width="62" height="11" rx="5.5" fill="#294F88"/>
+  <circle cx="74" cy="62.5" r="6" fill="url(#blue)"/>
+  <circle cx="134" cy="62.5" r="6" fill="url(#blue2)"/>
+  <circle cx="59" cy="40.5" r="1.8" fill="#879DBC"/>
+  <circle cx="59" cy="51.5" r="1.8" fill="#879DBC"/>
+  <circle cx="59" cy="62.5" r="1.8" fill="#879DBC"/>
+  <circle cx="59" cy="73.5" r="1.8" fill="#879DBC"/>
+  <circle cx="74" cy="40.5" r="1.8" fill="#879DBC"/>
+  <circle cx="74" cy="51.5" r="1.8" fill="#879DBC"/>
+  <circle cx="74" cy="62.5" r="1.8" fill="#FFF"/>
+  <circle cx="74" cy="73.5" r="1.8" fill="#879DBC"/>
+  <circle cx="89" cy="40.5" r="1.8" fill="#879DBC"/>
+  <circle cx="89" cy="51.5" r="1.8" fill="#879DBC"/>
+  <circle cx="89" cy="62.5" r="1.8" fill="#639EFF"/>
+  <circle cx="89" cy="73.5" r="1.8" fill="#879DBC"/>
+  <circle cx="104" cy="40.5" r="1.8" fill="#879DBC"/>
+  <circle cx="104" cy="51.5" r="1.8" fill="#879DBC"/>
+  <circle cx="104" cy="62.5" r="1.8" fill="#639EFF"/>
+  <circle cx="104" cy="73.5" r="1.8" fill="#879DBC"/>
+  <circle cx="119" cy="40.5" r="1.8" fill="#879DBC"/>
+  <circle cx="119" cy="51.5" r="1.8" fill="#879DBC"/>
+  <circle cx="119" cy="62.5" r="1.8" fill="#639EFF"/>
+  <circle cx="119" cy="73.5" r="1.8" fill="#879DBC"/>
+  <circle cx="134" cy="40.5" r="1.8" fill="#879DBC"/>
+  <circle cx="134" cy="51.5" r="1.8" fill="#879DBC"/>
+  <circle cx="134" cy="62.5" r="1.8" fill="#FFF"/>
+  <circle cx="149" cy="40.5" r="1.8" fill="#879DBC"/>
+  <circle cx="149" cy="51.5" r="1.8" fill="#879DBC"/>
+  <circle cx="149" cy="62.5" r="1.8" fill="#879DBC"/>
+  <rect x="129" y="82" width="25" height="5" rx="2.5" fill="url(#blue3)"/>
+  <rect x="54" y="83" width="35" height="3" rx="1.5" fill="#516583"/>
+</svg>

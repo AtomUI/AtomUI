@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="208" height="104" viewBox="0 0 208 104" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="surface" gradientUnits="userSpaceOnUse" x1="38.5" y1="10.5" x2="169.5" y2="93.5">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F4F8FF"/>
+    </linearGradient>
+    <linearGradient id="saturation" gradientUnits="userSpaceOnUse" x1="46" y1="18" x2="138" y2="18">
+      <stop offset="0%" stop-color="#FAFEFF"/>
+      <stop offset="100%" stop-color="#1677FF"/>
+    </linearGradient>
+    <linearGradient id="value" gradientUnits="userSpaceOnUse" x1="46" y1="18" x2="46" y2="69">
+      <stop offset="0%" stop-color="#091432" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#091432"/>
+    </linearGradient>
+    <linearGradient id="blue" gradientUnits="userSpaceOnUse" x1="145" y1="18" x2="162" y2="69">
+      <stop offset="0%" stop-color="#57AEFF"/>
+      <stop offset="100%" stop-color="#2357E9"/>
+    </linearGradient>
+    <linearGradient id="spectrum" gradientUnits="userSpaceOnUse" x1="46" y1="77" x2="162" y2="77">
+      <stop offset="0%" stop-color="#F75A77"/>
+      <stop offset="16.7%" stop-color="#FF9555"/>
+      <stop offset="33.3%" stop-color="#F8C740"/>
+      <stop offset="50%" stop-color="#1FD8AA"/>
+      <stop offset="66.7%" stop-color="#25A3FC"/>
+      <stop offset="83.3%" stop-color="#5452F4"/>
+      <stop offset="100%" stop-color="#D268EC"/>
+    </linearGradient>
+  </defs>
+  <rect x="39" y="14" width="130" height="84" rx="8" fill="#516FA8" opacity="0.055"/>
+  <rect x="38" y="12" width="132" height="84" rx="8" fill="#516FA8" opacity="0.075"/>
+  <rect x="38.5" y="10.5" width="131" height="83" rx="8" fill="url(#surface)" stroke="#C4D3EB" stroke-width="1"/>
+  <rect x="46" y="18" width="92" height="51" rx="4" fill="url(#saturation)"/>
+  <rect x="46" y="18" width="92" height="51" rx="4" fill="url(#value)"/>
+  <circle cx="115" cy="33" r="6" fill="none" stroke="#162346" stroke-width="3" opacity="0.28"/>
+  <circle cx="115" cy="33" r="5.5" fill="none" stroke="#FFF" stroke-width="2"/>
+  <rect x="145" y="18" width="17" height="51" rx="4" fill="url(#blue)"/>
+  <rect x="46" y="77" width="116" height="9" rx="4.5" fill="url(#spectrum)"/>
+  <circle cx="125" cy="81.5" r="5" fill="#367DF8" stroke="#FFF" stroke-width="2"/>
+</svg>

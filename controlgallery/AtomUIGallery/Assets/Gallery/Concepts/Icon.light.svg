@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="208" height="104" viewBox="0 0 208 104" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="surface" gradientUnits="userSpaceOnUse" x1="29" y1="16" x2="62" y2="49">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F4F8FF"/>
+    </linearGradient>
+    <linearGradient id="surface2" gradientUnits="userSpaceOnUse" x1="68" y1="16" x2="101" y2="49">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F4F8FF"/>
+    </linearGradient>
+    <linearGradient id="surface3" gradientUnits="userSpaceOnUse" x1="107" y1="16" x2="140" y2="49">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F4F8FF"/>
+    </linearGradient>
+    <linearGradient id="surface4" gradientUnits="userSpaceOnUse" x1="146" y1="16" x2="179" y2="49">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F4F8FF"/>
+    </linearGradient>
+    <linearGradient id="surface5" gradientUnits="userSpaceOnUse" x1="29" y1="55" x2="62" y2="88">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F4F8FF"/>
+    </linearGradient>
+    <linearGradient id="surface6" gradientUnits="userSpaceOnUse" x1="68" y1="55" x2="101" y2="88">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F4F8FF"/>
+    </linearGradient>
+    <linearGradient id="surface7" gradientUnits="userSpaceOnUse" x1="107" y1="55" x2="140" y2="88">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F4F8FF"/>
+    </linearGradient>
+    <linearGradient id="surface8" gradientUnits="userSpaceOnUse" x1="146" y1="55" x2="179" y2="88">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F4F8FF"/>
+    </linearGradient>
+    <linearGradient id="rose" gradientUnits="userSpaceOnUse" x1="35.242" y1="23.435" x2="55.758" y2="41">
+      <stop offset="0%" stop-color="#FF8193"/>
+      <stop offset="100%" stop-color="#F13362"/>
+    </linearGradient>
+    <linearGradient id="blue" gradientUnits="userSpaceOnUse" x1="110.06" y1="22.477" x2="135.938" y2="38">
+      <stop offset="0%" stop-color="#57AEFF"/>
+      <stop offset="100%" stop-color="#2357E9"/>
+    </linearGradient>
+    <linearGradient id="jade" gradientUnits="userSpaceOnUse" x1="152" y1="22" x2="172" y2="42">
+      <stop offset="0%" stop-color="#40D4CB"/>
+      <stop offset="100%" stop-color="#049E95"/>
+    </linearGradient>
+  </defs>
+  <rect x="29" y="16" width="33" height="33" rx="8" fill="url(#surface)" stroke="#C4D3EB" stroke-width="0.9"/>
+  <rect x="68" y="16" width="33" height="33" rx="8" fill="url(#surface2)" stroke="#C4D3EB" stroke-width="0.9"/>
+  <rect x="107" y="16" width="33" height="33" rx="8" fill="url(#surface3)" stroke="#C4D3EB" stroke-width="0.9"/>
+  <rect x="146" y="16" width="33" height="33" rx="8" fill="url(#surface4)" stroke="#C4D3EB" stroke-width="0.9"/>
+  <rect x="29" y="55" width="33" height="33" rx="8" fill="url(#surface5)" stroke="#C4D3EB" stroke-width="0.9"/>
+  <rect x="68" y="55" width="33" height="33" rx="8" fill="url(#surface6)" stroke="#C4D3EB" stroke-width="0.9"/>
+  <rect x="107" y="55" width="33" height="33" rx="8" fill="url(#surface7)" stroke="#C4D3EB" stroke-width="0.9"/>
+  <rect x="146" y="55" width="33" height="33" rx="8" fill="url(#surface8)" stroke="#C4D3EB" stroke-width="0.9"/>
+  <path d="M45.5 41L37 33C31 24 42 20 45.5 27C49 20 60 24 54 33Z" fill="url(#rose)"/>
+  <path d="M84 22L87.2 28.6L94.5 30L89 35L90.8 42L84 38L77.2 42L79 35L73.5 30L80.8 28.6Z" fill="#F8894C"/>
+  <path d="M114 38H131C139 37 136 28 131 28C129 20 117 21 116 29C109 29 108 37 114 38Z" fill="url(#blue)"/>
+  <circle cx="162" cy="32" r="10" fill="url(#jade)"/>
+  <path d="M158 34Q162 40 166 34M159 29V30M165 29V30" fill="none" stroke="#FFF" stroke-width="1.75"/>
+  <path d="M36 68L45 61L55 68V80H48V73H42V80H36ZM77 63H91V80L84 75L77 80Z" fill="none" stroke="#286BFA" stroke-width="2"/>
+  <path d="M118 65L111 71L118 77M128 65L135 71L128 77M125 62L121 80" fill="none" stroke="#8868F8" stroke-width="2"/>
+  <path d="M155 64L169 78M169 64L155 78M162 61V81M152 71H172" fill="none" stroke="#11BAA3" stroke-width="2.6"/>
+</svg>

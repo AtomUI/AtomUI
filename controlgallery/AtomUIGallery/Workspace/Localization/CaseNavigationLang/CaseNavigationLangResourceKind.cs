@@ -36,14 +36,6 @@ public enum CaseNavigationLangResourceKind
     /// </summary>
     QuickStart,
     /// <summary>
-    /// Grid view.
-    /// </summary>
-    GridView,
-    /// <summary>
-    /// List view.
-    /// </summary>
-    ListView,
-    /// <summary>
     /// View preview.
     /// </summary>
     ZoomPreview,

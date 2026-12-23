@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="208" height="104" viewBox="0 0 208 104" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="blue" gradientUnits="userSpaceOnUse" x1="30" y1="26" x2="92" y2="48">
+      <stop offset="0%" stop-color="#57AEFF"/>
+      <stop offset="100%" stop-color="#2357E9"/>
+    </linearGradient>
+    <linearGradient id="blue2" gradientUnits="userSpaceOnUse" x1="30.5" y1="26.5" x2="91.5" y2="47.5">
+      <stop offset="0%" stop-color="#57AEFF"/>
+      <stop offset="100%" stop-color="#2357E9"/>
+    </linearGradient>
+    <linearGradient id="violet" gradientUnits="userSpaceOnUse" x1="100" y1="26" x2="178" y2="48">
+      <stop offset="0%" stop-color="#B29AFF"/>
+      <stop offset="100%" stop-color="#6A46DE"/>
+    </linearGradient>
+    <linearGradient id="violet2" gradientUnits="userSpaceOnUse" x1="100.5" y1="26.5" x2="177.5" y2="47.5">
+      <stop offset="0%" stop-color="#B29AFF"/>
+      <stop offset="100%" stop-color="#6A46DE"/>
+    </linearGradient>
+    <linearGradient id="jade" gradientUnits="userSpaceOnUse" x1="39" y1="56" x2="118" y2="78">
+      <stop offset="0%" stop-color="#40D4CB"/>
+      <stop offset="100%" stop-color="#049E95"/>
+    </linearGradient>
+    <linearGradient id="jade2" gradientUnits="userSpaceOnUse" x1="39.5" y1="56.5" x2="117.5" y2="77.5">
+      <stop offset="0%" stop-color="#40D4CB"/>
+      <stop offset="100%" stop-color="#049E95"/>
+    </linearGradient>
+  </defs>
+  <rect x="30" y="26" width="62" height="22" rx="6" fill="url(#blue)" opacity="0.12"/>
+  <rect x="30.5" y="26.5" width="61" height="21" rx="5.5" fill="none" stroke="url(#blue2)" stroke-width="1" opacity="0.7"/>
+  <rect x="40" y="35.1" width="31" height="3.8" rx="1.9" fill="#286BFA"/>
+  <path d="M78 34l6 6m0 -6l-6 6" fill="none" stroke="#286BFA" stroke-width="1.6"/>
+  <rect x="100" y="26" width="78" height="22" rx="6" fill="url(#violet)" opacity="0.12"/>
+  <rect x="100.5" y="26.5" width="77" height="21" rx="5.5" fill="none" stroke="url(#violet2)" stroke-width="1" opacity="0.7"/>
+  <path d="M109.75 37L112.025 39.275 116.25 34.4" fill="none" stroke="#8868F8" stroke-width="1.3"/>
+  <rect x="124" y="35.1" width="44" height="3.8" rx="1.9" fill="#8868F8"/>
+  <rect x="39" y="56" width="79" height="22" rx="6" fill="url(#jade)" opacity="0.12"/>
+  <rect x="39.5" y="56.5" width="78" height="21" rx="5.5" fill="none" stroke="url(#jade2)" stroke-width="1" opacity="0.7"/>
+  <rect x="49" y="65.1" width="48" height="3.8" rx="1.9" fill="#11BAA3"/>
+  <path d="M104 64l6 6m0 -6l-6 6" fill="none" stroke="#11BAA3" stroke-width="1.6"/>
+  <rect x="126" y="56" width="43" height="22" rx="6" fill="#F8894C" opacity="0.12"/>
+  <rect x="126.5" y="56.5" width="42" height="21" rx="5.5" fill="none" stroke="#F8894C" stroke-width="1" opacity="0.7"/>
+  <rect x="136" y="65.1" width="23" height="3.8" rx="1.9" fill="#F8894C"/>
+</svg>

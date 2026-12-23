@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="208" height="104" viewBox="0 0 208 104" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="surface" gradientUnits="userSpaceOnUse" x1="23.5" y1="33.5" x2="184.5" y2="70.5">
+      <stop offset="0%" stop-color="#32415C"/>
+      <stop offset="100%" stop-color="#1C263B"/>
+    </linearGradient>
+  </defs>
+  <rect x="24" y="37" width="160" height="38" rx="8" fill="#070C18" opacity="0.16"/>
+  <rect x="23" y="35" width="162" height="38" rx="8" fill="#070C18" opacity="0.18"/>
+  <rect x="23.5" y="33.5" width="161" height="37" rx="8" fill="url(#surface)"/>
+  <path d="M148 33.5H176.5A8 8 0 0 1 184.5 41.5V62.5A8 8 0 0 1 176.5 70.5H148Z" fill="#294F88"/>
+  <rect x="23.5" y="33.5" width="161" height="37" rx="8" stroke="#536684" stroke-width="1"/>
+  <path d="M59 34V70M148 34V70" fill="none" stroke="#536684" stroke-width="1.15"/>
+  <path d="M35 52H47" fill="none" stroke="#CDDDF3" stroke-width="2"/>
+  <path d="M160 52H173M166.5 45.5V58.5" fill="none" stroke="#639EFF" stroke-width="2.25"/>
+  <path d="M89 48L94 44V60M108 44H112Q117 44 117 49V55Q117 60 112 60H108Q104 60 104 55V49Q104 44 108 44Z" fill="none" stroke="#CDDDF3" stroke-width="2.25"/>
+  <path d="M160 59.5L163.8 77.55 167.79 73.275 171.685 79.45 175.105 77.265 170.83 71.09 176.91 69.19Z" fill="#172649" stroke="#FFFFFF" stroke-width="1.377"/>
+</svg>

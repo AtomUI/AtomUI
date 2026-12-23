@@ -19,21 +19,36 @@ using ActionButton = Avalonia.Controls.Button;
 
 namespace AtomUIGallery.ShowCases.Catalog;
 
-internal sealed record CatalogTile(GalleryCatalogEntry Entry, Control Preview, IBrush Wash, string Caption);
+internal sealed record CatalogTile(GalleryCatalogEntry Entry, string Illustration, IBrush Wash, string Caption,
+                                   bool IsPreviewAvailable);
 
 /// <summary>
-/// Displays featured and registered component routes with independent, passive preview images.
+/// Displays featured and registered component routes with light and dark component illustrations.
 /// </summary>
-public partial class CatalogPage : GalleryReactiveUserControl<CatalogViewModel>
+public partial class CatalogPage : GalleryReactiveUserControl<CatalogViewModel>, AtomUI.Controls.IMotionAwareControl
 {
+    /// <summary>
+    /// Identifies the motion preference shared by catalog surfaces and preview actions.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsMotionEnabledProperty =
+        AtomUI.Controls.MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<CatalogPage>();
+
+    /// <summary>
+    /// Gets or sets whether catalog cards animate when the pointer enters or leaves them.
+    /// </summary>
+    public bool IsMotionEnabled
+    {
+        get => GetValue(IsMotionEnabledProperty);
+        set => SetValue(IsMotionEnabledProperty, value);
+    }
+
     private static readonly string[] Designs = ["AntDesign", "PrimeNG", "Shadcn"];
     private static readonly string[] Tints = ["#236AFB", "#7661EF", "#F25E48", "#DA55A2", "#0CB595", "#E99A28"];
-    private readonly Dictionary<string, Bitmap> _images = new();
+    private readonly Dictionary<Uri, Bitmap> _images = new();
     private GalleryWorkspaceViewModel? _workspace;
     private ILanguageManager? _language;
     private IThemeManager? _theme;
     private bool _isFeatured = true;
-    private bool _isList;
 
     /// <summary>
     /// Creates a product directory without constructing the demonstration pages.
@@ -64,7 +79,6 @@ public partial class CatalogPage : GalleryReactiveUserControl<CatalogViewModel>
         }
         var location = _workspace.Navigation.TakeReturnLocation(CatalogViewModel.ID);
         _isFeatured = _workspace.Navigation.CurrentCategory is null && (location?.IsFeatured ?? true);
-        _isList = location?.IsList ?? false;
         RefreshCards();
         if (location is not null)
         {
@@ -121,27 +135,24 @@ public partial class CatalogPage : GalleryReactiveUserControl<CatalogViewModel>
 
     private static bool IsDark => Application.Current?.GetThemeManager()?.CurrentTheme?.Appearance == ThemeAppearance.Dark;
 
-    internal GalleryPreviewImage GetImage(string name, int variant, bool dark)
+    internal GalleryPreviewImage GetImage(GalleryCatalogEntry entry, int variant, bool dark)
     {
-        var asset = $"{name}.{Designs[variant]}.{(dark ? "dark" : "light")}.webp";
+        var name = $"{entry.Key.Value}.{Designs[variant]}.{(dark ? "dark" : "light")}.webp";
+        var asset = new Uri($"avares://AtomUIGallery/Assets/Gallery/Controls/{name}");
         if (!_images.TryGetValue(asset, out var bitmap))
         {
-            using var stream = AssetLoader.Open(new Uri($"avares://AtomUIGallery/Assets/Gallery/Controls/{asset}"));
+            using var stream = AssetLoader.Open(asset);
             bitmap = new Bitmap(stream);
             _images.Add(asset, bitmap);
         }
         return new GalleryPreviewImage(bitmap, captureScale: 2);
     }
 
-    private CatalogTile CreateTile(GalleryCatalogEntry entry, int index)
+    private static CatalogTile CreateTile(GalleryCatalogEntry entry, int index, bool hasVariant, bool dark)
     {
-        var name = entry.TechnicalName;
-        if (entry.CreatePreview() is not Avalonia.Controls.Image preview || CurrentVariant < 0)
-        {
-            return new CatalogTile(entry, GalleryGlyph.Create(PlaceholderIcon(name))(),
-                                   (IBrush)this.FindResource("CatalogPanel")!, entry.DisplayName == name ? "" : entry.DisplayName);
-        }
-        preview.Source = GetImage(name, CurrentVariant, IsDark);
+        var caption = entry.DisplayName == entry.TechnicalName ? "" : entry.DisplayName;
+        var name = $"{entry.Key.Value}.{(dark ? "dark" : "light")}.svg";
+        var illustration = $"avares://AtomUIGallery/Assets/Gallery/Concepts/{name}";
         var tint = Color.Parse(Tints[(entry.FeaturedOrder ?? index) % Tints.Length]);
         var brush = new LinearGradientBrush
         {
@@ -149,78 +160,14 @@ public partial class CatalogPage : GalleryReactiveUserControl<CatalogViewModel>
             EndPoint = RelativePoint.BottomRight,
             GradientStops =
             {
-                new GradientStop(Color.FromArgb(IsDark ? (byte)20 : (byte)15, tint.R, tint.G, tint.B), 0),
-                new GradientStop(Color.FromArgb(IsDark ? (byte)31 : (byte)23, tint.R, tint.G, tint.B), 1)
+                new GradientStop(Color.FromArgb(dark ? (byte)20 : (byte)15, tint.R, tint.G, tint.B), 0),
+                new GradientStop(Color.FromArgb(dark ? (byte)31 : (byte)23, tint.R, tint.G, tint.B), 1)
             }
         };
-        return new CatalogTile(entry, preview, brush, entry.DisplayName == name ? "" : entry.DisplayName);
+        return new CatalogTile(entry, illustration, brush, caption, hasVariant && entry.IsPreviewAvailable);
     }
 
-    internal static Control CreateImage() => new Avalonia.Controls.Image { IsHitTestVisible = false };
-
-    private static string PlaceholderIcon(string name) => name switch
-    {
-        "Palette" => "palette",
-        "Icons" => "shapes",
-        "FloatButton" => "circle-plus",
-        "Separator" => "separator-horizontal",
-        "TextBlock" => "type",
-        "CustomizeTheme" => "swatch-book",
-        "Window" => "app-window",
-        "AdaptiveLayout" => "panels-top-left",
-        "FlexPanel" => "panels-left-bottom",
-        "Grid" => "layout-grid",
-        "Space" => "space",
-        "Splitter" => "columns-2",
-        "Masonry" => "layout-dashboard",
-        "ButtonSpinner" => "chevrons-up-down",
-        "ComboBox" => "list-filter",
-        "DropdownButton" => "panel-top-open",
-        "Menu" => "menu",
-        "SideNav / TopNav" => "panel-left",
-        "TabControl" => "panels-top-left",
-        "TabStrip" => "panel-top",
-        "AutoComplete" => "text-cursor-input",
-        "Cascader" => "list-tree",
-        "Form" => "clipboard-list",
-        "Mentions" => "at-sign",
-        "NumberUpDown" => "list-plus",
-        "Select" => "list-filter",
-        "TreeSelect" => "network",
-        "Transfer" => "arrow-right-left",
-        "Upload" => "upload",
-        "Badge" => "badge",
-        "Calendar" => "calendar-days",
-        "Card" => "panels-top-left",
-        "Carousel" => "gallery-horizontal-end",
-        "Collapse" => "chevrons-down-up",
-        "Descriptions" => "list",
-        "DateViewer" => "calendar-range",
-        "Expander" => "unfold-vertical",
-        "Empty" => "inbox",
-        "ImagePreviewer" => "images",
-        "GroupBox" => "group",
-        "InfoFlyout" => "info",
-        "List" => "list",
-        "QRCode" => "qr-code",
-        "Statistic" => "chart-column",
-        "Timeline" => "list-tree",
-        "TreeView" => "network",
-        "Tooltip" => "message-circle-question",
-        "Tour" => "signpost",
-        "Drawer" => "panel-right-open",
-        "Message" => "message-square",
-        "Notification" => "bell",
-        "PopupConfirm" => "message-square-more",
-        "Result" => "circle-check",
-        "Skeleton" => "panel-top",
-        "Spin" => "loader-circle",
-        "Watermark" => "stamp",
-        "BorderBeam" => "scan-line",
-        "Text Effects" => "baseline",
-        "Splash" => "sparkles",
-        _ => "box"
-    };
+    internal static Image CreateImage() => new() { IsHitTestVisible = false };
 
     private void RefreshCards()
     {
@@ -229,7 +176,7 @@ public partial class CatalogPage : GalleryReactiveUserControl<CatalogViewModel>
             return;
         }
         var category = _workspace.Navigation.CurrentCategory;
-        Hero.IsVisible = ScopeAction.IsVisible = ScopeDivider.IsVisible = category is null;
+        Hero.IsVisible = ScopeAction.IsVisible = category is null;
         Heading.Classes.Set("category", category is not null);
         var count = (category?.Children.Count ?? _workspace.Navigation.Catalog.Components.Count).ToString();
         HeroDescription.Text = localizer.Get(TextKey.ExploreGallery).Replace("COUNT", count);
@@ -249,15 +196,9 @@ public partial class CatalogPage : GalleryReactiveUserControl<CatalogViewModel>
         {
             indexed = indexed.Where(item => item.entry.FeaturedOrder.HasValue).OrderBy(item => item.entry.FeaturedOrder);
         }
-        Cards.ItemsSource = indexed.Select(item => CreateTile(item.entry, item.index)).ToArray();
-        UpdateMode();
-    }
-
-    private void UpdateMode()
-    {
-        GridAction.Classes.Set("chosen", !_isList);
-        ListAction.Classes.Set("chosen", _isList);
-        Cards.Classes.Set("list", _isList);
+        var hasVariant = CurrentVariant >= 0;
+        var dark = IsDark;
+        Cards.ItemsSource = indexed.Select(item => CreateTile(item.entry, item.index, hasVariant, dark)).ToArray();
     }
 
     private void HandleScope(object? sender, RoutedEventArgs e)
@@ -265,12 +206,6 @@ public partial class CatalogPage : GalleryReactiveUserControl<CatalogViewModel>
         _isFeatured = !_isFeatured;
         RefreshCards();
         PageScroll.Offset = default;
-    }
-
-    private void HandleMode(object? sender, RoutedEventArgs e)
-    {
-        _isList = sender == ListAction;
-        UpdateMode();
     }
 
     private void HandleStart(object? sender, RoutedEventArgs e)
@@ -296,15 +231,15 @@ public partial class CatalogPage : GalleryReactiveUserControl<CatalogViewModel>
         if (_workspace is { } workspace)
         {
             workspace.Navigation.OpenFromCatalog(new GalleryCatalogAnchor(CatalogViewModel.ID, tile.Entry.Key,
-                workspace.Navigation.CurrentCategory?.Key, string.Empty, _isFeatured, _isList, PageScroll.Offset.Y));
+                workspace.Navigation.CurrentCategory?.Key, string.Empty, _isFeatured, PageScroll.Offset.Y));
         }
     }
 
     private void HandlePreview(object? sender, RoutedEventArgs e)
     {
-        if (sender is ActionButton { DataContext: CatalogTile tile })
+        if (sender is ActionButton { DataContext: CatalogTile { IsPreviewAvailable: true } tile } && CurrentVariant >= 0)
         {
-            new CatalogPreview().Show(this, tile, Math.Max(0, CurrentVariant), IsDark);
+            new CatalogPreview().Show(this, tile, CurrentVariant, IsDark);
         }
     }
 }

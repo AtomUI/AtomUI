@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="208" height="104" viewBox="0 0 208 104" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="launch" gradientUnits="userSpaceOnUse" x1="34.5" y1="12.5" x2="173.5" y2="91.5">
+      <stop offset="0%" stop-color="#173461"/>
+      <stop offset="100%" stop-color="#332977"/>
+    </linearGradient>
+  </defs>
+  <rect x="35" y="16" width="138" height="80" rx="9" fill="#070C18" opacity="0.16"/>
+  <rect x="34" y="14" width="140" height="80" rx="9" fill="#070C18" opacity="0.18"/>
+  <rect x="34.5" y="12.5" width="139" height="79" rx="9" fill="url(#launch)" stroke="#4659A1" stroke-width="1"/>
+  <path d="M35 58Q74 88 129 60Q157 44 173 48V84Q173 91 166 91H42Q35 91 35 84Z" fill="#60CFFF" opacity="0.14"/>
+  <path d="M35 76Q102 48 173 78V84Q173 91 166 91H42Q35 91 35 84Z" fill="#AD90FF" opacity="0.21"/>
+  <path d="M85 59.4L101.17 31.47Q104.11 27.06 107.05 31.47L123.22 59.4H115.87L104.11 38.82 95.29 53.52H107.05L110.725 59.4Z" fill="#C5DAFF"/>
+  <rect x="73" y="72" width="62" height="3.2" rx="1.6" fill="#506296"/>
+  <rect x="73" y="72" width="37" height="3.2" rx="1.6" fill="#9ECFFF"/>
+</svg>

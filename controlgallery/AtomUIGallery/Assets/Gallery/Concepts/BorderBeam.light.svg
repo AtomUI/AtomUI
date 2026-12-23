@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="208" height="104" viewBox="0 0 208 104" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="surface" gradientUnits="userSpaceOnUse" x1="32.5" y1="17.5" x2="175.5" y2="86.5">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F4F8FF"/>
+    </linearGradient>
+    <linearGradient id="edgeBlue" gradientUnits="userSpaceOnUse" x1="33" y1="18" x2="118" y2="18">
+      <stop offset="0%" stop-color="#8868F8"/>
+      <stop offset="100%" stop-color="#62A9FF"/>
+    </linearGradient>
+    <linearGradient id="edgeViolet" gradientUnits="userSpaceOnUse" x1="95" y1="44" x2="175" y2="44">
+      <stop offset="0%" stop-color="#62A9FF"/>
+      <stop offset="100%" stop-color="#8868F8"/>
+    </linearGradient>
+    <linearGradient id="blue" gradientUnits="userSpaceOnUse" x1="86" y1="37.3" x2="122.4" y2="66">
+      <stop offset="0%" stop-color="#57AEFF"/>
+      <stop offset="100%" stop-color="#2357E9"/>
+    </linearGradient>
+  </defs>
+  <rect x="32" y="17" width="144" height="70" rx="14" fill="none" stroke="#286BFA" stroke-width="5" opacity="0.12"/>
+  <rect x="33" y="21" width="142" height="70" rx="14" fill="#516FA8" opacity="0.055"/>
+  <rect x="32" y="19" width="144" height="70" rx="14" fill="#516FA8" opacity="0.075"/>
+  <rect x="32.5" y="17.5" width="143" height="69" rx="14" fill="url(#surface)" stroke="#C4D3EB" stroke-width="1"/>
+  <path d="M33 57V31Q33 18 46 18H118" fill="none" stroke="url(#edgeBlue)" stroke-width="3.7"/>
+  <path d="M175 44V73Q175 86 162 86H95" fill="none" stroke="url(#edgeViolet)" stroke-width="3.7"/>
+  <path d="M86 66L101.4 39.4Q104.2 35.2 107 39.4L122.4 66H115.4L104.2 46.4 95.8 60.4H107L110.5 66Z" fill="url(#blue)"/>
+  <circle cx="118" cy="18" r="10" fill="#62A9FF" opacity="0.22"/>
+  <path d="M108 18Q117 17 118 7 119 17 128 18 119 19 118 29 117 19 108 18" fill="#286BFA"/>
+  <circle cx="118" cy="18" r="2" fill="#FFF"/>
+  <circle cx="95" cy="86" r="10" fill="#62A9FF" opacity="0.22"/>
+  <path d="M85 86Q94 85 95 75 96 85 105 86 96 87 95 97 94 87 85 86" fill="#286BFA"/>
+  <circle cx="95" cy="86" r="2" fill="#FFF"/>
+</svg>

@@ -144,11 +144,11 @@
                                Tag="{x:Static workspaceviews:WindowMenuItemKind.OtherThemes}" />
                 <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemEnableMotion}"
                                ToggleType="CheckBox"
-                               IsChecked="True"
+                               IsChecked="{atom:SharedTokenResource EnableMotion}"
                                Tag="{x:Static workspaceviews:WindowMenuItemKind.Motion}" />
                 <atom:MenuItem Header="{product:WorkspaceWindowLangResource MenuItemEnableInteractionEffect}"
                                ToggleType="CheckBox"
-                               IsChecked="True"
+                               IsChecked="{atom:SharedTokenResource EnableInteractionEffect}"
                                Tag="{x:Static workspaceviews:WindowMenuItemKind.WaveSpirit}" />
             </atom:MenuItem>
             <atom:MenuItem Name="LanguageAction"

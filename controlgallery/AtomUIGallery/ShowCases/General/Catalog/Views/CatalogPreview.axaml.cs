@@ -1,4 +1,5 @@
 using AtomUI.GalleryKit.Desktop.Controls;
+using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
@@ -25,6 +26,7 @@ public partial class CatalogPreview : GalleryOverlay
 
     internal void Show(CatalogPage page, CatalogTile tile, int variant, bool dark)
     {
+        PreviewSurface.Child = tile.Entry.CreatePreview();
         _page = page;
         _tile = tile;
         _variant = variant;
@@ -55,9 +57,9 @@ public partial class CatalogPreview : GalleryOverlay
         Moon.IsVisible = !_isDark;
         Sun.IsVisible = _isDark;
         PreviewSurface.Background = Brush.Parse(_isDark ? "#161719" : "#F5F7FA");
-        if (_page is not null && _tile is not null)
+        if (_page is not null && _tile is not null && PreviewSurface.Child is Image image)
         {
-            PreviewImage.Source = _page.GetImage(_tile.Entry.TechnicalName, _variant, _isDark);
+            image.Source = _page.GetImage(_tile.Entry, _variant, _isDark);
         }
     }
 

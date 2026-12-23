@@ -238,20 +238,10 @@ public partial class WorkspaceAppearanceMenu : UserControl
                              .Subscribe();
                     break;
                 case WindowMenuItemKind.Motion:
-                    if (!menuItem.IsChecked &&
-                        FindSiblingMenuItem(menuItem, WindowMenuItemKind.WaveSpirit) is { } waveSpiritMenuItem)
-                    {
-                        waveSpiritMenuItem.IsChecked = false;
-                    }
                     viewModel.ToggleMotionCommand.Execute(menuItem.IsChecked)
                              .Subscribe();
                     break;
                 case WindowMenuItemKind.WaveSpirit:
-                    if (menuItem.IsChecked &&
-                        FindSiblingMenuItem(menuItem, WindowMenuItemKind.Motion) is { } motionMenuItem)
-                    {
-                        motionMenuItem.IsChecked = true;
-                    }
                     viewModel.ToggleWaveSpiritCommand.Execute(menuItem.IsChecked)
                              .Subscribe();
                     break;
@@ -282,25 +272,5 @@ public partial class WorkspaceAppearanceMenu : UserControl
                     break;
             }
         }
-    }
-
-    private static MenuItem? FindSiblingMenuItem(MenuItem menuItem, WindowMenuItemKind kind)
-    {
-        if (menuItem.Parent is not MenuItem parent)
-        {
-            return null;
-        }
-
-        foreach (var item in parent.Items)
-        {
-            if (item is MenuItem sibling &&
-                sibling.Tag is WindowMenuItemKind siblingKind &&
-                siblingKind == kind)
-            {
-                return sibling;
-            }
-        }
-
-        return null;
     }
 }

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="208" height="104" viewBox="0 0 208 104" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="26" y1="38" x2="54" y2="65">
+      <stop offset="0%" stop-color="#FFCB54"/>
+      <stop offset="100%" stop-color="#F6882F"/>
+    </linearGradient>
+    <linearGradient id="gold2" gradientUnits="userSpaceOnUse" x1="58" y1="38" x2="86" y2="65">
+      <stop offset="0%" stop-color="#FFCB54"/>
+      <stop offset="100%" stop-color="#F6882F"/>
+    </linearGradient>
+    <linearGradient id="gold3" gradientUnits="userSpaceOnUse" x1="90" y1="38" x2="118" y2="65">
+      <stop offset="0%" stop-color="#FFCB54"/>
+      <stop offset="100%" stop-color="#F6882F"/>
+    </linearGradient>
+    <linearGradient id="gold4" gradientUnits="userSpaceOnUse" x1="122" y1="38" x2="150" y2="65">
+      <stop offset="0%" stop-color="#FFCB54"/>
+      <stop offset="100%" stop-color="#F6882F"/>
+    </linearGradient>
+    <linearGradient id="frost" gradientUnits="userSpaceOnUse" x1="154" y1="38" x2="182" y2="65">
+      <stop offset="0%" stop-color="#41577B"/>
+      <stop offset="100%" stop-color="#23324B"/>
+    </linearGradient>
+  </defs>
+  <path d="M40 38L44.4 47 54 48.6 47 55.5 48.6 65 40 60.5 31.4 65 33 55.5 26 48.6 35.6 47Z" fill="url(#gold)" stroke="#FCAA6B" stroke-width="0.75"/>
+  <path d="M72 38L76.4 47 86 48.6 79 55.5 80.6 65 72 60.5 63.4 65 65 55.5 58 48.6 67.6 47Z" fill="url(#gold2)" stroke="#FCAA6B" stroke-width="0.75"/>
+  <path d="M104 38L108.4 47 118 48.6 111 55.5 112.6 65 104 60.5 95.4 65 97 55.5 90 48.6 99.6 47Z" fill="url(#gold3)" stroke="#FCAA6B" stroke-width="0.75"/>
+  <path d="M136 38L140.4 47 150 48.6 143 55.5 144.6 65 136 60.5 127.4 65 129 55.5 122 48.6 131.6 47Z" fill="url(#gold4)" stroke="#FCAA6B" stroke-width="0.75"/>
+  <path d="M168 38L172.4 47 182 48.6 175 55.5 176.6 65 168 60.5 159.4 65 161 55.5 154 48.6 163.6 47Z" fill="url(#frost)" stroke="#536684" stroke-width="0.75"/>
+  <path d="M137 29V23M146 32L150 27M128 32L124 27" fill="none" stroke="#FCAA6B" stroke-width="2"/>
+  <path d="M141 58L145.28 78.33 149.774 73.515 154.161 80.47 158.013 78.009 153.198 71.054 160.046 68.914Z" fill="#172649" stroke="#FFFFFF" stroke-width="1.552"/>
+</svg>

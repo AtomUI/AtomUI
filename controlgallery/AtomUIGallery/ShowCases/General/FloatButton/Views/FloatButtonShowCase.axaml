@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.FloatButton.FloatButtonShowCase"
              xmlns:atom="https://atomui.net"
@@ -7,14 +8,14 @@
              xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.FloatButton"
              x:DataType="vm:FloatButtonViewModel">
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="FloatButton"
                     Category="{product:FloatButtonShowCaseLangResource ComponentCategory}"
                     Status="{product:FloatButtonShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:FloatButtonShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource General_FloatButton}"
                     Description="{product:FloatButtonShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -100,13 +101,12 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
-                <gallery:ShowCaseItem
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+                <gallery:ShowCaseItem Classes="lead" Span="Full"
                     Title="{product:FloatButtonShowCaseLangResource BasicTitle}"
                     Description="{product:FloatButtonShowCaseLangResource BasicDescription}"
                     IsDeferredContentEnabled="True">
@@ -281,7 +281,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:FloatButtonShowCaseLangResource GroupTitle}"
                     Description="{product:FloatButtonShowCaseLangResource GroupDescription}"
                     IsDeferredContentEnabled="True">
@@ -309,7 +309,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:FloatButtonShowCaseLangResource MenuModeTitle}"
                     Description="{product:FloatButtonShowCaseLangResource MenuModeDescription}"
                     IsDeferredContentEnabled="True">
@@ -341,7 +341,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:FloatButtonShowCaseLangResource ControlledModeTitle}"
                     Description="{product:FloatButtonShowCaseLangResource ControlledModeDescription}"
                     IsDeferredContentEnabled="True">
@@ -380,9 +380,8 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:FloatButtonShowCaseLangResource PlacementTitle}"
-                    IsOccupyEntireRow="True"
                     Description="{product:FloatButtonShowCaseLangResource PlacementDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -433,7 +432,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:FloatButtonShowCaseLangResource BackTopTitle}"
                     Description="{product:FloatButtonShowCaseLangResource BackTopDescription}"
                     IsDeferredContentEnabled="True">
@@ -460,7 +459,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:FloatButtonShowCaseLangResource BackTopProgressTitle}"
                     Description="{product:FloatButtonShowCaseLangResource BackTopProgressDescription}"
                     IsDeferredContentEnabled="True">
@@ -592,12 +591,11 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:FloatButtonShowCaseLangResource SemanticPartStyleTitle}"
                     Description="{product:FloatButtonShowCaseLangResource SemanticPartStyleDescription}"
                     SourceKey="float-button-semantic-part"
                     BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
-                    Span="Full"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:FloatButtonViewModel">
@@ -637,7 +635,8 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

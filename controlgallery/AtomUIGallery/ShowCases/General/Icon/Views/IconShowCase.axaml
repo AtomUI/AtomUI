@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Icon.IconShowCase"
              xmlns:atom="https://atomui.net"
@@ -6,36 +7,38 @@
              xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Icon"
              x:DataType="vm:IconViewModel">
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}"
-          RowDefinitions="Auto,Auto,*">
-        <gallery:GalleryShowCaseHeader
-            Grid.Row="0"
-            Title="Icon"
-            Category="{product:IconShowCaseLangResource ComponentCategory}"
-            Status="{product:IconShowCaseLangResource ComponentStatusStable}"
-            Subtitle="{product:IconShowCaseLangResource PageSubtitle}"
-            Description="{product:IconShowCaseLangResource PageDescription}"
-            Namespace="AtomUI.Controls"
-            Package="AtomUI.Icons.AntDesign"
-            BaseClass="Icon"
-            MetadataValueWidth="220" />
+    <v:ExamplePage>
+        <Grid MaxWidth="1048"
+              RowDefinitions="Auto,Auto,*">
+            <gallery:GalleryShowCaseHeader
+                Grid.Row="0"
+                Title="Icon"
+                Category="{product:IconShowCaseLangResource ComponentCategory}"
+                Status="{product:IconShowCaseLangResource ComponentStatusStable}"
+                Subtitle="{product:CaseNavigationLangResource General_Icons}"
+                Description="{product:IconShowCaseLangResource PageDescription}"
+                Namespace="AtomUI.Controls"
+                Package="AtomUI.Icons.AntDesign"
+                BaseClass="Icon"
+                MetadataValueWidth="220" />
 
-        <atom:TabStrip Name="ScenarioTabs"
-                       Grid.Row="1"
-                       Margin="28,0,28,0"
-                       SizeType="Large"
-                       SelectedIndex="0">
-            <atom:TabStripItem Content="{product:IconShowCaseLangResource P2HeaderOutlined}"
-                               Tag="Outlined"
-                               IsSelected="True" />
-            <atom:TabStripItem Content="{product:IconShowCaseLangResource P2HeaderFilled}"
-                               Tag="Filled" />
-            <atom:TabStripItem Content="{product:IconShowCaseLangResource P2HeaderTwoTone}"
-                               Tag="TwoTone" />
-        </atom:TabStrip>
+            <atom:TabStrip Name="ScenarioTabs"
+                           Grid.Row="1"
+                           Margin="28,0,28,0"
+                           SizeType="Large"
+                           SelectedIndex="0">
+                <atom:TabStripItem Content="{product:IconShowCaseLangResource P2HeaderOutlined}"
+                                   Tag="Outlined"
+                                   IsSelected="True" />
+                <atom:TabStripItem Content="{product:IconShowCaseLangResource P2HeaderFilled}"
+                                   Tag="Filled" />
+                <atom:TabStripItem Content="{product:IconShowCaseLangResource P2HeaderTwoTone}"
+                                   Tag="TwoTone" />
+            </atom:TabStrip>
 
-        <ContentControl Name="ScenarioContentHost"
-                        Grid.Row="2"
-                        Margin="28,10,28,28" />
-    </Grid>
+            <ContentControl Name="ScenarioContentHost"
+                            Grid.Row="2"
+                            Margin="28,10,28,28" />
+        </Grid>
+    </v:ExamplePage>
 </UserControl>

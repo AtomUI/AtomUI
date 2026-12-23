@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Palette.PaletteShowCase"
              xmlns:atom="https://atomui.net"
@@ -61,14 +62,14 @@
         </DataTemplate>
     </UserControl.Resources>
 
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage>
         <gallery:GalleryStickyTabsHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryStickyTabsHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Palette"
                     Category="{product:PaletteShowCaseLangResource ComponentCategory}"
                     Status="{product:PaletteShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:PaletteShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource General_Palette}"
                     Description="{product:PaletteShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Theme.Derivation"
                     Package="AtomUI.Controls"
@@ -91,5 +92,5 @@
             <ContentControl Name="ScenarioContentHost">
             </ContentControl>
         </gallery:GalleryStickyTabsHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

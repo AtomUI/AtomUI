@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Window.WindowShowCase"
              xmlns:atom="https://atomui.net"
@@ -6,27 +7,31 @@
              xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.Window"
              x:DataType="vm:WindowViewModel">
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryStickyTabsHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryStickyTabsHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Window"
                     Category="{product:WindowShowCaseLangResource ComponentCategory}"
                     Status="{product:WindowShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:WindowShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource General_Window}"
                     Description="{product:WindowShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
                     BaseClass="Window" />
             </gallery:GalleryStickyTabsHost.Header>
 
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
-                <gallery:ShowCaseItem
+            <gallery:GalleryStickyTabsHost.StickyContent>
+                <atom:TabStrip SelectedIndex="0">
+                    <atom:TabStripItem Content="{gallery:SemanticPartPreviewLangResource ExamplesTabLabel}" />
+                </atom:TabStrip>
+            </gallery:GalleryStickyTabsHost.StickyContent>
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" Classes="lead" Span="Full"
                     Title="{product:WindowShowCaseLangResource BasicTitle}"
                     Description="{product:WindowShowCaseLangResource BasicDescription}"
                     IsDeferredContentEnabled="True">
@@ -39,7 +44,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center"
                     Title="{product:WindowShowCaseLangResource TitleAlignmentTitle}"
                     Description="{product:WindowShowCaseLangResource TitleAlignmentDescription}"
                     IsDeferredContentEnabled="True">
@@ -52,7 +57,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center"
                     Title="{product:WindowShowCaseLangResource IsTitleVisibleTitle}"
                     Description="{product:WindowShowCaseLangResource IsTitleVisibleDescription}"
                     SourceKey="window-title-visibility"
@@ -66,7 +71,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center"
                     Title="{product:WindowShowCaseLangResource LogoVisibilityTitle}"
                     Description="{product:WindowShowCaseLangResource LogoVisibilityDescription}"
                     IsDeferredContentEnabled="True">
@@ -79,7 +84,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center"
                     Title="{product:WindowShowCaseLangResource AddOnTitle}"
                     Description="{product:WindowShowCaseLangResource AddOnDescription}"
                     IsDeferredContentEnabled="True">
@@ -92,7 +97,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center"
                     Title="{product:WindowShowCaseLangResource FullScreenTitleBarTitle}"
                     Description="{product:WindowShowCaseLangResource FullScreenTitleBarDescription}"
                     IsDeferredContentEnabled="True">
@@ -105,7 +110,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center"
                     Title="{product:WindowShowCaseLangResource CaptionButtonsTitle}"
                     Description="{product:WindowShowCaseLangResource CaptionButtonsDescription}"
                     IsDeferredContentEnabled="True">
@@ -118,7 +123,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center"
                     Title="{product:WindowShowCaseLangResource TitleBarlessTitle}"
                     Description="{product:WindowShowCaseLangResource TitleBarlessDescription}"
                     IsDeferredContentEnabled="True">
@@ -131,7 +136,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center"
                     Title="{product:WindowShowCaseLangResource FrameLayerTitle}"
                     Description="{product:WindowShowCaseLangResource FrameLayerDescription}"
                     IsDeferredContentEnabled="True">
@@ -143,7 +148,7 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:WindowShowCaseLangResource PlaygroundTitle}"
                     Description="{product:WindowShowCaseLangResource PlaygroundDescription}"
                     IsDeferredContentEnabled="True">
@@ -155,7 +160,8 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryStickyTabsHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

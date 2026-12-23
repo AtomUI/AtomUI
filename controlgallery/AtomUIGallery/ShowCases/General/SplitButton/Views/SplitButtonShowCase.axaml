@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.SplitButton.SplitButtonShowCase"
              xmlns:atom="https://atomui.net"
@@ -7,14 +8,14 @@
              xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.SplitButton"
              x:DataType="vm:SplitButtonViewModel">
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="SplitButton"
                     Category="{product:SplitButtonShowCaseLangResource ComponentCategory}"
                     Status="{product:SplitButtonShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:SplitButtonShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource General_SplitButton}"
                     Description="{product:SplitButtonShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -81,14 +82,12 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
-    <gallery:ShowCaseItem
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" Classes="lead" Span="Full"
         Title="{product:SplitButtonShowCaseLangResource BasicTitle}"
         Description="{product:SplitButtonShowCaseLangResource BasicDescription}"
         IsDeferredContentEnabled="True">
@@ -112,7 +111,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center"
         Title="{product:SplitButtonShowCaseLangResource SizeTitle}"
         Description="{product:SplitButtonShowCaseLangResource SizeDescription}"
         IsDeferredContentEnabled="True">
@@ -251,7 +250,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center"
         Title="{product:SplitButtonShowCaseLangResource DangerButtonsTitle}"
         Description="{product:SplitButtonShowCaseLangResource DangerButtonsDescription}"
         IsDeferredContentEnabled="True">
@@ -298,7 +297,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center"
         Title="{product:SplitButtonShowCaseLangResource CustomIconTitle}"
         Description="{product:SplitButtonShowCaseLangResource CustomIconDescription}"
         IsDeferredContentEnabled="True">
@@ -344,7 +343,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center"
         Title="{product:SplitButtonShowCaseLangResource FlyoutTriggerTypeTitle}"
         Description="{product:SplitButtonShowCaseLangResource FlyoutTriggerTypeDescription}"
         IsDeferredContentEnabled="True">
@@ -400,10 +399,9 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem Span="Full"
         Title="{product:SplitButtonShowCaseLangResource ButtonTypeTitle}"
         Description="{product:SplitButtonShowCaseLangResource ButtonTypeDescription}"
-        IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:SplitButtonViewModel">
@@ -461,7 +459,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center"
         Title="{product:SplitButtonShowCaseLangResource SemanticStylesTitle}"
         Description="{product:SplitButtonShowCaseLangResource SemanticStylesDescription}"
         IsDeferredContentEnabled="True">
@@ -532,8 +530,8 @@
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
-
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

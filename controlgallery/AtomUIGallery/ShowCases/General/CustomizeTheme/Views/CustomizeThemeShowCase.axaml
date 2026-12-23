@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.CustomizeTheme.CustomizeThemeShowCase"
              xmlns:atom="https://atomui.net"
@@ -6,14 +7,14 @@
              xmlns:product="https://atomui.net/gallery"
              xmlns:vm="using:AtomUIGallery.ShowCases.CustomizeTheme"
              x:DataType="vm:CustomizeThemeViewModel">
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryStickyTabsHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryStickyTabsHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Customize Theme"
                     Category="{product:CustomizeThemeShowCaseLangResource ComponentCategory}"
                     Status="{product:CustomizeThemeShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:CustomizeThemeShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource General_CustomizeTheme}"
                     Description="{product:CustomizeThemeShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Theme"
                     Package="AtomUI.Core"
@@ -21,13 +22,16 @@
                     MetadataValueWidth="220" />
             </gallery:GalleryStickyTabsHost.Header>
 
-
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
+            <gallery:GalleryStickyTabsHost.StickyContent>
+                <atom:TabStrip SelectedIndex="0">
+                    <atom:TabStripItem Content="{gallery:SemanticPartPreviewLangResource ExamplesTabLabel}" />
+                </atom:TabStrip>
+            </gallery:GalleryStickyTabsHost.StickyContent>
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
                 <gallery:ShowCasePanel.Styles>
                     <Style Selector="atom|Button">
                         <Setter Property="Margin" Value="5" />
@@ -36,7 +40,7 @@
                         <Setter Property="Margin" Value="0, 0, 5, 0" />
                     </Style>
                 </gallery:ShowCasePanel.Styles>
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem HorizontalContentAlignment="Center" Classes="lead" Span="Full"
                     Title="{product:CustomizeThemeShowCaseLangResource CustomizeDesignTokenTitle}"
                     Description="{product:CustomizeThemeShowCaseLangResource CustomizeDesignTokenDescription}"
                     IsDeferredContentEnabled="True">
@@ -113,7 +117,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:CustomizeThemeShowCaseLangResource RuntimeTokenUpdatesTitle}"
                     Description="{product:CustomizeThemeShowCaseLangResource RuntimeTokenUpdatesDescription}"
                     IsDeferredContentEnabled="True">
@@ -151,7 +155,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:CustomizeThemeShowCaseLangResource CustomizeControlTokenTitle}"
                     Description="{product:CustomizeThemeShowCaseLangResource CustomizeControlTokenDescription}"
                     IsDeferredContentEnabled="True">
@@ -184,7 +188,7 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem
+                <gallery:ShowCaseItem Span="Full"
                     Title="{product:CustomizeThemeShowCaseLangResource NestedThemeTitle}"
                     Description="{product:CustomizeThemeShowCaseLangResource NestedThemeDescription}"
                     IsDeferredContentEnabled="True">
@@ -206,7 +210,8 @@
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryStickyTabsHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

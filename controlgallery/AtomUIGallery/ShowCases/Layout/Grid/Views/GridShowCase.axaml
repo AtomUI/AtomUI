@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Grid.GridShowCase"
              xmlns:vm="using:AtomUIGallery.ShowCases.Grid"
@@ -31,14 +32,14 @@
         </Style>
     </UserControl.Styles>
 
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryStickyTabsHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryStickyTabsHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Grid"
                     Category="{product:GridShowCaseLangResource ComponentCategory}"
                     Status="{product:GridShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:GridShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource Layout_Grid}"
                     Description="{product:GridShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Controls"
                     Package="AtomUI.Controls"
@@ -46,14 +47,17 @@
                     MetadataValueWidth="220" />
             </gallery:GalleryStickyTabsHost.Header>
 
-
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
-    <gallery:ShowCaseItem Title="{product:GridShowCaseLangResource BasicGridTitle}" Description="{product:GridShowCaseLangResource BasicGridDescription}" IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
+            <gallery:GalleryStickyTabsHost.StickyContent>
+                <atom:TabStrip SelectedIndex="0">
+                    <atom:TabStripItem Content="{gallery:SemanticPartPreviewLangResource ExamplesTabLabel}" />
+                </atom:TabStrip>
+            </gallery:GalleryStickyTabsHost.StickyContent>
+            <v:ExampleReader MinPreviewWidth="760">
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="1" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+    <gallery:ShowCaseItem Classes="lead" Span="Full" Title="{product:GridShowCaseLangResource BasicGridTitle}" Description="{product:GridShowCaseLangResource BasicGridDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:GridViewModel">
         <StackPanel Margin="20" Spacing="12">
@@ -120,7 +124,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{product:GridShowCaseLangResource GutterTitle}" Description="{product:GridShowCaseLangResource GutterDescription}" IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
+    <gallery:ShowCaseItem Span="Full" Title="{product:GridShowCaseLangResource GutterTitle}" Description="{product:GridShowCaseLangResource GutterDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:GridViewModel">
         <StackPanel Margin="20" Spacing="12">
@@ -244,7 +248,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{product:GridShowCaseLangResource OffsetTitle}" Description="{product:GridShowCaseLangResource OffsetDescription}" IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
+    <gallery:ShowCaseItem Span="Full" Title="{product:GridShowCaseLangResource OffsetTitle}" Description="{product:GridShowCaseLangResource OffsetDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:GridViewModel">
         <StackPanel Margin="20" Spacing="12">
@@ -286,7 +290,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{product:GridShowCaseLangResource PushPullTitle}" Description="{product:GridShowCaseLangResource PushPullDescription}" IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
+    <gallery:ShowCaseItem Span="Full" Title="{product:GridShowCaseLangResource PushPullTitle}" Description="{product:GridShowCaseLangResource PushPullDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:GridViewModel">
         <StackPanel Margin="20" Spacing="12">
@@ -307,7 +311,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{product:GridShowCaseLangResource JustifyTitle}" Description="{product:GridShowCaseLangResource JustifyDescription}" IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
+    <gallery:ShowCaseItem Span="Full" Title="{product:GridShowCaseLangResource JustifyTitle}" Description="{product:GridShowCaseLangResource JustifyDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:GridViewModel">
         <StackPanel Margin="20" Spacing="12">
@@ -471,7 +475,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{product:GridShowCaseLangResource AlignTitle}" Description="{product:GridShowCaseLangResource AlignDescription}" IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
+    <gallery:ShowCaseItem Span="Full" Title="{product:GridShowCaseLangResource AlignTitle}" Description="{product:GridShowCaseLangResource AlignDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:GridViewModel">
         <StackPanel Margin="20" Spacing="12">
@@ -557,7 +561,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{product:GridShowCaseLangResource OrderTitle}" Description="{product:GridShowCaseLangResource OrderDescription}" IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
+    <gallery:ShowCaseItem Span="Full" Title="{product:GridShowCaseLangResource OrderTitle}" Description="{product:GridShowCaseLangResource OrderDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:GridViewModel">
         <StackPanel Margin="20" Spacing="12">
@@ -613,7 +617,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{product:GridShowCaseLangResource FlexTitle}" Description="{product:GridShowCaseLangResource FlexDescription}" IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
+    <gallery:ShowCaseItem Span="Full" Title="{product:GridShowCaseLangResource FlexTitle}" Description="{product:GridShowCaseLangResource FlexDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:GridViewModel">
         <StackPanel Margin="20" Spacing="12">
@@ -675,7 +679,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{product:GridShowCaseLangResource ColInfoTitle}" Description="{product:GridShowCaseLangResource ColInfoDescription}" IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
+    <gallery:ShowCaseItem Span="Full" Title="{product:GridShowCaseLangResource ColInfoTitle}" Description="{product:GridShowCaseLangResource ColInfoDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:GridViewModel">
         <StackPanel Margin="20" Spacing="12">
@@ -763,7 +767,8 @@
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryStickyTabsHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

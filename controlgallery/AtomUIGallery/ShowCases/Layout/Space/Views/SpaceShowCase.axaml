@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.Space.SpaceShowCase"
              xmlns:atom="https://atomui.net"
@@ -30,14 +31,14 @@
         </Style>
     </UserControl.Styles>
 
-    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+    <v:ExamplePage Classes="examples">
         <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
             <gallery:GalleryShowCaseHost.Header>
                 <gallery:GalleryShowCaseHeader
                     Title="Space"
                     Category="{product:SpaceShowCaseLangResource ComponentCategory}"
                     Status="{product:SpaceShowCaseLangResource ComponentStatusStable}"
-                    Subtitle="{product:SpaceShowCaseLangResource PageSubtitle}"
+                    Subtitle="{product:CaseNavigationLangResource Layout_Space}"
                     Description="{product:SpaceShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
@@ -82,14 +83,13 @@
                 </DataTemplate>
             </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
 
-            <gallery:ShowCasePanel Name="ExamplesContent"
-                                   IsScrollEnabled="False"
-                                   IsDeferredLoadingEnabled="True"
-                                   InitialDeferredLoadItemCount="4"
-                                   DeferredLoadBatchSize="2"
-                                   ContentMargin="28,10,28,28">
-    <gallery:ShowCaseItem Description="{product:SpaceShowCaseLangResource BasicDescription}"
-                          Title="{product:SpaceShowCaseLangResource BasicTitle}" IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
+            <v:ExampleReader>
+                <gallery:ShowCasePanel Name="ExamplesContent"
+                                       LayoutMode="Rows" MaxColumns="2" MinItemWidth="320" ColumnGap="16" RowGap="16"
+                                       IsScrollEnabled="False" ContentMargin="0" IsDeferredLoadingEnabled="True"
+                                       InitialDeferredLoadItemCount="1" DeferredLoadBatchSize="2" DeferredLoadViewportBuffer="24">
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" Classes="lead" Span="Full" Description="{product:SpaceShowCaseLangResource BasicDescription}"
+                          Title="{product:SpaceShowCaseLangResource BasicTitle}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:SpaceViewModel">
         <StackPanel Orientation="Horizontal" Spacing="10">
@@ -112,8 +112,8 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Description="{product:SpaceShowCaseLangResource VerticalSpaceDescription}"
-                          Title="{product:SpaceShowCaseLangResource VerticalSpaceTitle}" IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360" Description="{product:SpaceShowCaseLangResource VerticalSpaceDescription}"
+                          Title="{product:SpaceShowCaseLangResource VerticalSpaceTitle}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:SpaceViewModel">
         <atom:Space Orientation="Vertical" HorizontalAlignment="Stretch" Height="300">
@@ -142,8 +142,7 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{product:SpaceShowCaseLangResource SizeTitle}"
-                          IsOccupyEntireRow="True"
+    <gallery:ShowCaseItem HorizontalContentAlignment="Center" MinColumnWidth="360" Title="{product:SpaceShowCaseLangResource SizeTitle}"
                           Description="{product:SpaceShowCaseLangResource SizeDescription}"  IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:SpaceViewModel">
@@ -178,12 +177,11 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{product:SpaceShowCaseLangResource AlignTitle}"
-                          Description="{product:SpaceShowCaseLangResource AlignDescription}"
-                          IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
+    <gallery:ShowCaseItem Span="Full" Title="{product:SpaceShowCaseLangResource AlignTitle}"
+                          Description="{product:SpaceShowCaseLangResource AlignDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:SpaceViewModel">
-        <StackPanel Orientation="Horizontal" Spacing="10">
+        <WrapPanel ItemSpacing="10" LineSpacing="10">
             <Border Classes="align-box">
                 <atom:Space ItemsAlignment="Start" Orientation="Horizontal">
                     <atom:TextBlock Text="{product:SpaceShowCaseLangResource P2TextCenter}" />
@@ -213,14 +211,13 @@
                     </Border>
                 </atom:Space>
             </Border>
-        </StackPanel>
+        </WrapPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{product:SpaceShowCaseLangResource WrapTitle}"
-                          Description="{product:SpaceShowCaseLangResource WrapDescription}"
-                          IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
+    <gallery:ShowCaseItem Span="Full" Title="{product:SpaceShowCaseLangResource WrapTitle}"
+                          Description="{product:SpaceShowCaseLangResource WrapDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:SpaceViewModel">
         <atom:Space Orientation="Horizontal" ItemSpacing="8" LineSpacing="16">
@@ -244,9 +241,8 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{product:SpaceShowCaseLangResource SplitTitle}"
-                          Description="{product:SpaceShowCaseLangResource SplitDescription}"
-                          IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
+    <gallery:ShowCaseItem Span="Full" Title="{product:SpaceShowCaseLangResource SplitTitle}"
+                          Description="{product:SpaceShowCaseLangResource SplitDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:SpaceViewModel">
         <atom:Space Orientation="Horizontal" ItemsAlignment="Center">
@@ -263,9 +259,8 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{product:SpaceShowCaseLangResource CompactFormTitle}"
-                          Description="{product:SpaceShowCaseLangResource CompactFormDescription}"
-                          IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
+    <gallery:ShowCaseItem Span="Full" Title="{product:SpaceShowCaseLangResource CompactFormTitle}"
+                          Description="{product:SpaceShowCaseLangResource CompactFormDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:SpaceViewModel">
         <StackPanel Spacing="10">
@@ -410,9 +405,8 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{product:SpaceShowCaseLangResource CompactButtonTitle}"
-                          Description="{product:SpaceShowCaseLangResource CompactButtonDescription}"
-                          IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
+    <gallery:ShowCaseItem Span="Full" Title="{product:SpaceShowCaseLangResource CompactButtonTitle}"
+                          Description="{product:SpaceShowCaseLangResource CompactButtonDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:SpaceViewModel">
         <StackPanel Spacing="10">
@@ -475,9 +469,8 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem Title="{product:SpaceShowCaseLangResource VerticalCompactTitle}"
-                          Description="{product:SpaceShowCaseLangResource VerticalCompactDescription}"
-                          IsOccupyEntireRow="True" IsDeferredContentEnabled="True">
+    <gallery:ShowCaseItem Span="Full" Title="{product:SpaceShowCaseLangResource VerticalCompactTitle}"
+                          Description="{product:SpaceShowCaseLangResource VerticalCompactDescription}" IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:SpaceViewModel">
         <StackPanel Spacing="10" Orientation="Horizontal">
@@ -502,11 +495,10 @@
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
-    <gallery:ShowCaseItem Title="{product:SpaceShowCaseLangResource SemanticPartStyleTitle}"
+    <gallery:ShowCaseItem Span="Full" Title="{product:SpaceShowCaseLangResource SemanticPartStyleTitle}"
                           Description="{product:SpaceShowCaseLangResource SemanticPartStyleDescription}"
                           SourceKey="space-semantic-part"
                           BadgeText="{x:Static product:GalleryVersionInfo.DisplayVersion}"
-                          Span="Full"
                           IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:SpaceViewModel">
@@ -558,7 +550,8 @@
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
-            </gallery:ShowCasePanel>
+                </gallery:ShowCasePanel>
+            </v:ExampleReader>
         </gallery:GalleryShowCaseHost>
-    </Grid>
+    </v:ExamplePage>
 </UserControl>

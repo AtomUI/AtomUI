@@ -20,8 +20,6 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 public partial class TransferTreeView : TreeView, ITransferTreeView, ITransferDecoratorProvider
 {
-    internal override object DragIndicatorLineWidthKey => TransferTreeViewTokenKey.DragIndicatorLineWidth;
-
     #region 公共属性定义
     /// <summary>
     /// Identifies the <see cref="SelectedKeys" /> property.
@@ -116,6 +114,8 @@ public partial class TransferTreeView : TreeView, ITransferTreeView, ITransferDe
 
     #endregion
     
+    internal override object DragIndicatorLineWidthKey => TransferTreeViewTokenKey.DragIndicatorLineWidth;
+
     private bool _isApplyingCheckedItemsToSelectedKeys;
     private bool _isApplyingSelectedKeysToCheckedItems;
     private INotifyCollectionChanged? _selectedKeysCollectionChangedSource;

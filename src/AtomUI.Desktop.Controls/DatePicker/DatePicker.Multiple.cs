@@ -62,8 +62,8 @@ public partial class DatePicker
     internal static readonly DirectProperty<DatePicker, IReadOnlyList<DayTag>> DayTagsProperty =
         AvaloniaProperty.RegisterDirect<DatePicker, IReadOnlyList<DayTag>>(nameof(DayTags), picker => picker.DayTags);
 
-    private IReadOnlyList<DayTag> _dayTags = [];
     private IReadOnlyList<DateTime>? _renderedDays;
+    private IReadOnlyList<DayTag> _dayTags = [];
 
     internal IReadOnlyList<DayTag> DayTags
     {

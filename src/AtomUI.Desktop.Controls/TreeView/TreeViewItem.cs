@@ -198,6 +198,17 @@ public partial class TreeViewItem : AvaloniaTreeItem, IRadioButton, ITreeItemNod
     /// </summary>
     public EntityKey? ItemKey { get; set; }
 
+    /// <summary>
+    /// The kind of check indicator the node shows: none, a check box or a radio button. The owning
+    /// <see cref="TreeView" /> forwards its value to every item container, so set it there and not on a single
+    /// node. A change updates the pseudo-classes of the item and re-registers it with its radio group.
+    /// </summary>
+    public ItemToggleType ToggleType
+    {
+        get => GetValue(ToggleTypeProperty);
+        set => SetValue(ToggleTypeProperty, value);
+    }
+
     #endregion
 
     #region 公共事件定义
@@ -451,17 +462,6 @@ public partial class TreeViewItem : AvaloniaTreeItem, IRadioButton, ITreeItemNod
         set => SetAndRaise(IsSwitcherRotationProperty, ref _isSwitcherRotation, value);
     }
     
-    /// <summary>
-    /// The kind of check indicator the node shows: none, a check box or a radio button. The owning
-    /// <see cref="TreeView" /> forwards its value to every item container, so set it there and not on a single
-    /// node. A change updates the pseudo-classes of the item and re-registers it with its radio group.
-    /// </summary>
-    public ItemToggleType ToggleType
-    {
-        get => GetValue(ToggleTypeProperty);
-        set => SetValue(ToggleTypeProperty, value);
-    }
-
     internal bool IsShowLeafIcon
     {
         get => GetValue(IsShowLeafIconProperty);

@@ -18,10 +18,6 @@ namespace AtomUI.Controls;
 [PseudoClasses(ErrorPseudoClass, OpaquePseudoClass)]
 public class Splash : TemplatedControl
 {
-    internal const string CloseButtonPart = "PART_CloseButton";
-    private const string ErrorPseudoClass = ":error";
-    private const string OpaquePseudoClass = ":opaque";
-
     /// <summary>
     /// Identifies the <see cref="Logo" /> property.
     /// </summary>
@@ -69,6 +65,10 @@ public class Splash : TemplatedControl
     /// </summary>
     public static readonly RoutedEvent<RoutedEventArgs> CloseRequestedEvent =
         RoutedEvent.Register<Splash, RoutedEventArgs>(nameof(CloseRequested), RoutingStrategies.Bubble);
+
+    internal const string CloseButtonPart = "PART_CloseButton";
+    private const string ErrorPseudoClass = ":error";
+    private const string OpaquePseudoClass = ":opaque";
 
     private Control? _closeButton;
 

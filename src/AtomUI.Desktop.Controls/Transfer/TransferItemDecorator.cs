@@ -17,32 +17,6 @@ internal class TransferItemDecorator : TemplatedControl,
                                        IInputControlStatusAware,
                                        ICustomizableSizeTypeAware
 {
-    // These values belong to the transfer host, while the filter editor and dropdown keep their registered identities.
-    internal static readonly StyledProperty<IBrush?> FilterIconBrushProperty =
-        AvaloniaProperty.Register<TransferItemDecorator, IBrush?>(nameof(FilterIconBrush));
-    internal static readonly StyledProperty<Thickness> FilterMarginProperty =
-        AvaloniaProperty.Register<TransferItemDecorator, Thickness>(nameof(FilterMargin));
-    internal static readonly StyledProperty<double> SelectionIconSizeProperty =
-        AvaloniaProperty.Register<TransferItemDecorator, double>(nameof(SelectionIconSize));
-
-    internal IBrush? FilterIconBrush
-    {
-        get => GetValue(FilterIconBrushProperty);
-        set => SetValue(FilterIconBrushProperty, value);
-    }
-
-    internal Thickness FilterMargin
-    {
-        get => GetValue(FilterMarginProperty);
-        set => SetValue(FilterMarginProperty, value);
-    }
-
-    internal double SelectionIconSize
-    {
-        get => GetValue(SelectionIconSizeProperty);
-        set => SetValue(SelectionIconSizeProperty, value);
-    }
-
     #region 公共属性定义
 
     public static readonly StyledProperty<object?> TitleProperty =
@@ -87,15 +61,6 @@ internal class TransferItemDecorator : TemplatedControl,
     public static readonly StyledProperty<bool> IsOneWayProperty =
         AbstractTransfer.IsOneWayProperty.AddOwner<TransferItemDecorator>();
     
-    internal static readonly StyledProperty<string?> FilterTextProperty =
-        AvaloniaProperty.Register<TransferItemDecorator, string?>(nameof(FilterText));
-
-    internal string? FilterText
-    {
-        get => GetValue(FilterTextProperty);
-        set => SetValue(FilterTextProperty, value);
-    }
-
     public static readonly StyledProperty<string?> FilterPlaceholderTextProperty =
         AvaloniaProperty.Register<TransferItemDecorator, string?>(nameof(FilterPlaceholderText));
     
@@ -241,6 +206,41 @@ internal class TransferItemDecorator : TemplatedControl,
     #endregion
 
     #region 内部属性定义
+
+    // These values belong to the transfer host, while the filter editor and dropdown keep their registered identities.
+    internal static readonly StyledProperty<IBrush?> FilterIconBrushProperty =
+        AvaloniaProperty.Register<TransferItemDecorator, IBrush?>(nameof(FilterIconBrush));
+    internal static readonly StyledProperty<Thickness> FilterMarginProperty =
+        AvaloniaProperty.Register<TransferItemDecorator, Thickness>(nameof(FilterMargin));
+    internal static readonly StyledProperty<double> SelectionIconSizeProperty =
+        AvaloniaProperty.Register<TransferItemDecorator, double>(nameof(SelectionIconSize));
+
+    internal IBrush? FilterIconBrush
+    {
+        get => GetValue(FilterIconBrushProperty);
+        set => SetValue(FilterIconBrushProperty, value);
+    }
+
+    internal Thickness FilterMargin
+    {
+        get => GetValue(FilterMarginProperty);
+        set => SetValue(FilterMarginProperty, value);
+    }
+
+    internal double SelectionIconSize
+    {
+        get => GetValue(SelectionIconSizeProperty);
+        set => SetValue(SelectionIconSizeProperty, value);
+    }
+
+    internal static readonly StyledProperty<string?> FilterTextProperty =
+        AvaloniaProperty.Register<TransferItemDecorator, string?>(nameof(FilterText));
+
+    internal string? FilterText
+    {
+        get => GetValue(FilterTextProperty);
+        set => SetValue(FilterTextProperty, value);
+    }
 
     internal static readonly StyledProperty<double> HeaderHeightProperty =
         AvaloniaProperty.Register<TransferItemDecorator, double>(nameof(HeaderHeight));

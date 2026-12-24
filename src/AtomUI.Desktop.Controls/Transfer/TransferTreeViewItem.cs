@@ -12,8 +12,6 @@ namespace AtomUI.Desktop.Controls;
 [TokenOwnerTransparent]
 public class TransferTreeViewItem : TreeViewItem
 {
-    internal void SetSearchHidden(bool hidden) => PseudoClasses.Set(":search-hidden", hidden);
-
     #region 公共属性定义
 
     /// <summary>
@@ -33,6 +31,8 @@ public class TransferTreeViewItem : TreeViewItem
     }
     #endregion
     
+    internal void SetSearchHidden(bool hidden) => PseudoClasses.Set(":search-hidden", hidden);
+
     /// <summary>
     /// Creates a <see cref="TransferTreeViewItem" /> as the container of a child item, so that the containers of a
     /// whole tree have the same type. The base implementation is not called.

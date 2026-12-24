@@ -14,10 +14,6 @@ namespace AtomUI.Desktop.Controls;
 
 internal class SplitterPanel : Panel
 {
-    private const double DragEpsilon = 0.001;
-    private const string HandleScopeClass = "semantic-scope-handle";
-
-
     #region 公共属性定义
     public static readonly StyledProperty<Orientation> OrientationProperty =
         Splitter.OrientationProperty.AddOwner<SplitterPanel>();
@@ -98,6 +94,9 @@ internal class SplitterPanel : Panel
 
     #endregion
     
+    private const double DragEpsilon = 0.001;
+    private const string HandleScopeClass = "semantic-scope-handle";
+
     static SplitterPanel()
     {
         AffectsMeasure<SplitterPanel>(OrientationProperty, HandleSizeProperty, SplitBarSizeProperty);

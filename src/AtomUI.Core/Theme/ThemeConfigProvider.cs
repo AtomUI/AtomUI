@@ -22,8 +22,6 @@ namespace AtomUI.Theme;
 /// </remarks>
 public class ThemeConfigProvider : ThemeVariantScope
 {
-    private static readonly ThemeConfig s_defaultConfig = new ThemeConfigBuilder().Build();
-
     #region 公共属性定义
 
     /// <summary>
@@ -64,6 +62,8 @@ public class ThemeConfigProvider : ThemeVariantScope
     public event EventHandler<ThemeChangeFailedEventArgs>? ThemeChangeFailed;
 
     #endregion
+
+    private static readonly ThemeConfig s_defaultConfig = new ThemeConfigBuilder().Build();
 
     private ThemeScopeRegistration? _registration;
     private ThemeContext? _context;

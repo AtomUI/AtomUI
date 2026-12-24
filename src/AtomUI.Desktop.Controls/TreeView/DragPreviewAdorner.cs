@@ -47,7 +47,6 @@ internal class DragPreviewAdorner : Decorator
 
 internal class DragPreview : Decorator
 {
-    private readonly TreeViewItemHeader _previewControl;
     public static readonly StyledProperty<IBrush?> BackgroundProperty =
         Border.BackgroundProperty.AddOwner<DragPreview>();
 
@@ -57,6 +56,7 @@ internal class DragPreview : Decorator
         set => SetValue(BackgroundProperty, value);
     }
     
+    private readonly TreeViewItemHeader _previewControl;
     private readonly VisualBrush _visualBrush;
     private IDisposable? _backgroundBindingDisposable;
     

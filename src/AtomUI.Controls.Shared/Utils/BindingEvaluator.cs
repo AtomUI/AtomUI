@@ -18,9 +18,6 @@ namespace AtomUI.Controls.Utils;
 /// </remarks>
 internal sealed class BindingEvaluator<T> : StyledElement, IDisposable
 {
-    private BindingExpressionBase? _expression;
-    private BindingBase? _lastBinding;
-
     [SuppressMessage(
         "AvaloniaProperty",
         "AVP1002:AvaloniaProperty objects should not be owned by a generic type",
@@ -37,6 +34,9 @@ internal sealed class BindingEvaluator<T> : StyledElement, IDisposable
         get => GetValue(ValueProperty);
         set => SetValue(ValueProperty, value);
     }
+
+    private BindingExpressionBase? _expression;
+    private BindingBase? _lastBinding;
 
     public T Evaluate(object? dataContext)
     {

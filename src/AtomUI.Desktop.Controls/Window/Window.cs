@@ -38,8 +38,6 @@ public partial class Window : AvaloniaWindow,
                               IOperationSystemAware,
                               IMediaBreakAwareControl
 {
-    private const double WindowsCsdMinimumHeightInTitleBars = 2;
-
     #region 公共属性定义
     /// <summary>
     /// Identifies the <see cref="Logo" /> property.
@@ -208,18 +206,6 @@ public partial class Window : AvaloniaWindow,
     public static readonly StyledProperty<IBrush?> TitleBarFrameBackgroundProperty =
         AvaloniaProperty.Register<Window, IBrush?>(nameof(TitleBarFrameBackground));
 
-    // A theme that gives the title bar a fill of its own (the image previewer) publishes it here and projects it onto
-    // TitleBarFrameBackground; the window then hands it to the title bar as the theme's fill, so the theme's title color
-    // is kept on it.
-    internal static readonly StyledProperty<IBrush?> ThemeTitleBarFrameBackgroundProperty =
-        AvaloniaProperty.Register<Window, IBrush?>(nameof(ThemeTitleBarFrameBackground));
-
-    internal IBrush? ThemeTitleBarFrameBackground
-    {
-        get => GetValue(ThemeTitleBarFrameBackgroundProperty);
-        set => SetValue(ThemeTitleBarFrameBackgroundProperty, value);
-    }
-    
     /// <summary>
     /// Identifies the <see cref="IsMinimizeCaptionButtonVisible" /> property.
     /// </summary>
@@ -663,6 +649,18 @@ public partial class Window : AvaloniaWindow,
     #endregion
     
     #region 内部属性定义
+    // A theme that gives the title bar a fill of its own (the image previewer) publishes it here and projects it onto
+    // TitleBarFrameBackground; the window then hands it to the title bar as the theme's fill, so the theme's title color
+    // is kept on it.
+    internal static readonly StyledProperty<IBrush?> ThemeTitleBarFrameBackgroundProperty =
+        AvaloniaProperty.Register<Window, IBrush?>(nameof(ThemeTitleBarFrameBackground));
+
+    internal IBrush? ThemeTitleBarFrameBackground
+    {
+        get => GetValue(ThemeTitleBarFrameBackgroundProperty);
+        set => SetValue(ThemeTitleBarFrameBackgroundProperty, value);
+    }
+
     internal static readonly DirectProperty<Window, Thickness> NativeChromeInsetsProperty =
         AvaloniaProperty.RegisterDirect<Window, Thickness>(
             nameof(NativeChromeInsets),
@@ -776,6 +774,8 @@ public partial class Window : AvaloniaWindow,
             nameof(VisibleFrameBorderThickness),
             o => o.VisibleFrameBorderThickness,
             (o, v) => o.VisibleFrameBorderThickness = v);
+
+    private const double WindowsCsdMinimumHeightInTitleBars = 2;
 
     private static readonly IDataTemplate s_windowIconLogoTemplate =
         new FuncDataTemplate<WindowIcon>((icon, _) => CreateWindowIconLogo(icon));

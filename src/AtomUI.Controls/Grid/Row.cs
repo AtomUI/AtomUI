@@ -20,9 +20,6 @@ namespace AtomUI.Controls;
 /// </remarks>
 public class Row : Panel
 {
-    private const int GridColumns = 24;
-    private static readonly Comparison<RowChildInfo> s_compareRowChildInfo = CompareRowChildInfo;
-
     /// <summary>
     /// Identifies the <see cref="Gutter" /> property.
     /// </summary>
@@ -142,6 +139,9 @@ public class Row : Panel
         get => GetValue(IsWrappedProperty);
         set => SetValue(IsWrappedProperty, value);
     }
+
+    private const int GridColumns = 24;
+    private static readonly Comparison<RowChildInfo> s_compareRowChildInfo = CompareRowChildInfo;
 
     private MediaBreakPoint? _breakPoint;
     private IMediaBreakAwareControl? _mediaOwner;

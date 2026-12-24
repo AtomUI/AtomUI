@@ -58,6 +58,9 @@ internal partial class TreeViewItemHeader : ContentControl
     public static readonly StyledProperty<bool> IsMaskedProperty =
         AvaloniaProperty.Register<TreeViewItemHeader, bool>(nameof(IsMasked));
     
+    public static readonly StyledProperty<IBrush?> ContentFrameBackgroundProperty =
+        AvaloniaProperty.Register<TreeViewItemHeader, IBrush?>(nameof (ContentFrameBackground));
+
     public bool IsExpanded
     {
         get => GetValue(IsExpandedProperty);
@@ -172,9 +175,6 @@ internal partial class TreeViewItemHeader : ContentControl
     internal static readonly StyledProperty<bool> IsPressedProperty =
         AvaloniaProperty.Register<TreeViewItemHeader, bool>(nameof(IsPressed), false);
     
-    public static readonly StyledProperty<IBrush?> ContentFrameBackgroundProperty =
-        AvaloniaProperty.Register<TreeViewItemHeader, IBrush?>(nameof (ContentFrameBackground));
-
     internal static readonly DirectProperty<TreeViewItemHeader, TreeItemHoverMode> NodeHoverModeProperty =
         AvaloniaProperty.RegisterDirect<TreeViewItemHeader, TreeItemHoverMode>(nameof(NodeHoverMode),
             o => o.NodeHoverMode,

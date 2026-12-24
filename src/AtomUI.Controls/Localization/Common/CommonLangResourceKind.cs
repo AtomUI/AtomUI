@@ -70,5 +70,13 @@ public enum CommonLangResourceKind
     /// <summary>
     /// The accessible name of the action that masks a visible password.
     /// </summary>
-    HidePassword
+    HidePassword,
+    /// <summary>
+    /// The one-based position and length of a one-time code.
+    /// </summary>
+    OtpPosition,
+    /// <summary>
+    /// The validation status of an invalid one-time code.
+    /// </summary>
+    OtpInvalid
 }

@@ -96,6 +96,6 @@
         <Setter Property="IsMotionEnabled" Value="{atom:OtpLineEditTokenResource EnableMotion}" />
         <Setter Property="JoinCells" Value="{atom:OtpLineEditTokenResource JoinCells}" />
         <Setter Property="CellGap" Value="{atom:OtpLineEditTokenResource CellGap}" />
-        <Setter Property="KeyboardNavigation.TabNavigation" Value="None" />
+        <Setter Property="KeyboardNavigation.TabNavigation" Value="Continue" />
     </ControlTheme>
 </ResourceDictionary>

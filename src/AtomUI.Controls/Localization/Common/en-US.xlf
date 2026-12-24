@@ -76,5 +76,15 @@
         <source>Submit</source>
       </segment>
     </unit>
+    <unit id="OtpPosition">
+      <segment>
+        <source>Position {0} of {1}</source>
+      </segment>
+    </unit>
+    <unit id="OtpInvalid">
+      <segment>
+        <source>Invalid code</source>
+      </segment>
+    </unit>
   </file>
 </xliff>

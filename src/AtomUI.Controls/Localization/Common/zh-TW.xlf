@@ -91,5 +91,17 @@
         <target state="translated">提交</target>
       </segment>
     </unit>
+    <unit id="OtpPosition">
+      <segment>
+        <source>Position {0} of {1}</source>
+        <target state="translated">第 {0} 位，共 {1} 位</target>
+      </segment>
+    </unit>
+    <unit id="OtpInvalid">
+      <segment>
+        <source>Invalid code</source>
+        <target state="translated">驗證碼無效</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

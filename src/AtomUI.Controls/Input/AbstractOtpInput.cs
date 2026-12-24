@@ -1,7 +1,9 @@
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text;
+using AtomUI.Controls.Localization;
 using AtomUI.Desktop.Controls;
+using AtomUI.Localization;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Automation.Peers;
@@ -768,9 +770,80 @@ public abstract class AbstractOtpInput : TemplatedControl, IInputControlStatusAw
     {
         private AbstractOtpInput Input => (AbstractOtpInput)Owner;
 
+        private ILanguageManager? _languages;
+        private string? _lastHelp;
+        private string? _lastStatus;
+
         public OtpAutomationPeer(AbstractOtpInput input) : base(input)
         {
-            input.PropertyChanged += OnInputChanged;
+            input.PropertyChanged += HandleInputChanged;
+            input.AttachedToVisualTree += HandleAttached;
+            input.DetachedFromVisualTree += HandleDetached;
+            if (input.IsAttachedToVisualTree())
+            {
+                ObserveLanguage();
+            }
+        }
+
+        private void HandleAttached(object? sender, VisualTreeAttachmentEventArgs e) => ObserveLanguage();
+
+        private void ObserveLanguage()
+        {
+            if (_languages is null && Application.Current?.GetLanguageManager() is { } manager)
+            {
+                _languages = manager;
+                manager.LanguageChanged += HandleLanguageChanged;
+            }
+            _lastHelp = GetHelpTextCore();
+            _lastStatus = GetItemStatusCore();
+        }
+
+        private void HandleDetached(object? sender, VisualTreeAttachmentEventArgs e)
+        {
+            if (_languages is not null)
+            {
+                _languages.LanguageChanged -= HandleLanguageChanged;
+                _languages = null;
+            }
+        }
+
+        private void HandleLanguageChanged(object? sender, LanguageChangedEventArgs e) => RefreshDescription();
+
+        protected override string? GetHelpTextCore()
+        {
+            var position = Application.Current?.GetLocalizer()?.Format(CommonLangResourceKind.OtpPosition,
+                Input.ActiveIndex + 1, Input.Length) ?? $"Position {Input.ActiveIndex + 1} of {Input.Length}";
+            var help = base.GetHelpTextCore();
+            return string.IsNullOrWhiteSpace(help) ? position : $"{help} {position}";
+        }
+
+        protected override string? GetItemStatusCore()
+        {
+            var status = base.GetItemStatusCore();
+            if (Input.EffectiveStatus != InputControlStatus.Error)
+            {
+                return status;
+            }
+            var invalid = Application.Current?.GetLocalizer()?.Get(CommonLangResourceKind.OtpInvalid) ?? "Invalid code";
+            return string.IsNullOrWhiteSpace(status) ? invalid : $"{invalid} {status}";
+        }
+
+        private void RefreshDescription()
+        {
+            var help = GetHelpTextCore();
+            var status = GetItemStatusCore();
+            if (_lastHelp != help)
+            {
+                var previous = _lastHelp;
+                _lastHelp = help;
+                RaisePropertyChangedEvent(AutomationElementIdentifiers.HelpTextProperty, previous, help);
+            }
+            if (_lastStatus != status)
+            {
+                var previous = _lastStatus;
+                _lastStatus = status;
+                RaisePropertyChangedEvent(AutomationElementIdentifiers.ItemStatusProperty, previous, status);
+            }
         }
 
         public bool IsReadOnly => !Input.CanEdit();
@@ -789,8 +862,14 @@ public abstract class AbstractOtpInput : TemplatedControl, IInputControlStatusAw
         private string? Display(string? value) =>
             Input.IsMasked ? new string(Input.MaskChar, ElementCount(value)) : value;
 
-        private void OnInputChanged(object? sender, AvaloniaPropertyChangedEventArgs change)
+        private void HandleInputChanged(object? sender, AvaloniaPropertyChangedEventArgs change)
         {
+            if (change.Property == LengthProperty || change.Property == ActiveIndexProperty ||
+                change.Property == EffectiveStatusProperty || change.Property == AutomationProperties.HelpTextProperty ||
+                change.Property == AutomationProperties.ItemStatusProperty)
+            {
+                RefreshDescription();
+            }
             if (change.Property == TextProperty)
             {
                 RaisePropertyChangedEvent(ValuePatternIdentifiers.ValueProperty, Display(change.GetOldValue<string?>()), Value);

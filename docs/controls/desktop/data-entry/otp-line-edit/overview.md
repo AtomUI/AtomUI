@@ -254,3 +254,7 @@ OtpLineEdit 的 native validation error 挂在控件根节点。内部 cell 通�
 | Token | `OtpLineEditToken`、Token 类型、生成数据和主题引用一致。 |
 | Gallery | 走查基础验证码、数字模式、粘贴填充、分隔符、掩码、Form 验证和 v6.0.8 示例标记。 |
 | 文档 | `overview.md`、`implementation.md`、`token.md`、`changelog.md` 链接有效，Data Entry 分类入口包含 OtpLineEdit。 |
+
+## 键盘与辅助技术
+
+验证码保留单个编辑焦点。自动化帮助文本保留调用方说明并附上当前位序和总数，错误状态通过 ItemStatus 报告。掩码开启后值模式只含掩码字符。有内容且允许清除时，Tab 到清除按钮，空格清空并返回编辑器。

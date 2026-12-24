@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Controls.Templates;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -100,44 +101,68 @@ public partial class DataGrid
     {
         bool? state = false;
         if (RowDetailsVisibilityMode == DataGridRowDetailsVisibilityMode.Collapsed &&
-            _rangePresentationIndex?.Snapshot is { WindowDataCount: > 0 } snapshot)
+            _rangePresentationIndex?.Snapshot is { WindowDataCount: > 0 } snapshot &&
+            RowDetailsTemplate is { } template &&
+            (_pageDetailsDefault.HasValue || _rangeDetailsVisibility.Count > 0))
         {
-            if (RowDetailsTemplate is { } template &&
-                (_pageDetailsDefault.HasValue || _rangeDetailsVisibility.Count > 0))
-            {
-                // Each committed window index occurs once. Keep the page default for rows not
-                // fetched yet, but exclude known non-matches from both sides of the summary.
-                var eligible = snapshot.WindowDataCount;
-                var changes = _pageDetailsExceptions.Count;
-                foreach (var block in snapshot.Blocks)
-                {
-                    foreach (var entry in block.Entries)
-                    {
-                        if (entry.Kind != DataGridSourceEntryKind.Data)
-                        {
-                            continue;
-                        }
-                        if (!template.Match(entry.Item))
-                        {
-                            eligible--;
-                            if (_pageDetailsExceptions.Contains(entry.RowKey))
-                            {
-                                changes--;
-                            }
-                        }
-                        else if (!_pageDetailsDefault.HasValue && _rangeDetailsVisibility.GetValueOrDefault(entry.RowKey))
-                        {
-                            changes++;
-                        }
-                    }
-                }
-                var open = _pageDetailsDefault == true ? eligible - changes : changes;
-                state = open <= 0 ? false : open == eligible ? true : null;
-            }
+            state = ComputePageDetailsState(snapshot, template);
         }
         if (SetAndRaise(IsPageDetailsExpandedProperty, ref _isPageDetailsExpanded, state))
         {
             PageDetailsChanged?.Invoke(this, EventArgs.Empty);
         }
+    }
+
+    private bool? ComputePageDetailsState(DataGridPresentationSnapshot snapshot, IDataTemplate template)
+    {
+        var expanded = _pageDetailsDefault == true;
+        var changes = _pageDetailsExceptions.Count;
+        if (_pageDetailsDefault == false && changes == 0)
+        {
+            return false;
+        }
+
+        // Uncached rows keep the page default. Known template misses count on neither side.
+        var eligible = snapshot.WindowDataCount;
+        bool? firstVisible = null;
+        foreach (var block in snapshot.Blocks)
+        {
+            foreach (var entry in block.Entries)
+            {
+                if (entry.Kind != DataGridSourceEntryKind.Data)
+                {
+                    continue;
+                }
+                var exception = _pageDetailsExceptions.Contains(entry.RowKey);
+                if (!template.Match(entry.Item))
+                {
+                    eligible--;
+                    if (exception)
+                    {
+                        changes--;
+                    }
+                    continue;
+                }
+
+                if (expanded && changes == 0)
+                {
+                    return true;
+                }
+                if (!_pageDetailsDefault.HasValue && _rangeDetailsVisibility.GetValueOrDefault(entry.RowKey))
+                {
+                    exception = true;
+                    changes++;
+                }
+
+                var visible = expanded != exception;
+                if (firstVisible.HasValue && firstVisible.Value != visible)
+                {
+                    return null;
+                }
+                firstVisible = visible;
+            }
+        }
+        var open = expanded ? eligible - changes : changes;
+        return open <= 0 ? false : open == eligible ? true : null;
     }
 }

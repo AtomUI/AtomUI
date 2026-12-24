@@ -81,3 +81,9 @@ Ant Design、PrimeNG 和 Shadcn 使用相同的分页规则。页码选中态、
 - [变更记录](changelog.md) 列出迁移要点。
 - Gallery 位于 `controlgallery/AtomUIGallery/ShowCases/Navigation/Pagination`。验证双向绑定、总数、自定义模板和导航时，
   同时核对页面实际显示、事件参数与宿主数据。主题验证覆盖三种内置语言的风格、明暗和两种密度，以及局部覆盖的清除。
+
+## 改变每页条数时保留阅读位置
+
+默认保留原页码并在必要时收敛到末页。`CurrentPageChanged` 的 `RecommendedPage` 指向包含原页首项的新页，普通翻页、无记录和停用或恢复分页时为 `null`。例如第 4 页每页 10 条时首项为第 31 条，改成每页 20 条后推荐第 2 页。
+
+在实际操作的分页器上设置 `IsPagePositionPreserved="True"` 可直接采用建议，只发出最终页码。ListView 可在 `TopPagination` 和 `BottomPagination` 分别开启。DataGrid 可用作用域内的 `Pagination` 样式设置两处分页器。宿主直接替换数据源或发起指定范围查询时仍以宿主为准。

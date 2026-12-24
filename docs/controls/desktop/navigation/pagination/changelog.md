@@ -2,6 +2,10 @@
 
 本文档记录 Pagination 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-23
+
+- 添加 `IsPagePositionPreserved` 和 `PageChangedEventArgs.RecommendedPage`，支持调整页长时保留原页首项。
+
 ## 2026-12-22
 
 - Fixed

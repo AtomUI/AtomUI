@@ -25,8 +25,7 @@ public class PageChangedEventArgs
     }
     
     /// <summary>
-    /// The number of items per page. It is the page size of the pagination, or the default of 10 when that size is
-    /// not positive.
+    /// The number of items per page. Zero disables paging.
     /// </summary>
     public int PageSize { get; }
     /// <summary>
@@ -37,4 +36,10 @@ public class PageChangedEventArgs
     /// The current page, counted from 1. The pagination has already clamped it to the page count.
     /// </summary>
     public int PageIndex { get; }
+
+    /// <summary>
+    /// The one-based page containing the previous page's first item after a page size change.
+    /// Null for ordinary navigation, empty results and transitions to or from disabled paging.
+    /// </summary>
+    public int? RecommendedPage { get; internal init; }
 }

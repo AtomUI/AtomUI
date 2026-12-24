@@ -64,6 +64,12 @@ public abstract class AbstractPagination : TemplatedControl, ICustomizableSizeTy
             validate: v => v >= 0);
     
     /// <summary>
+    /// Identifies the <see cref="IsPagePositionPreserved" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsPagePositionPreservedProperty =
+        AvaloniaProperty.Register<AbstractPagination, bool>(nameof(IsPagePositionPreserved));
+
+    /// <summary>
     /// Identifies the <see cref="Total" /> property.
     /// </summary>
     public static readonly StyledProperty<int> TotalProperty =
@@ -156,6 +162,15 @@ public abstract class AbstractPagination : TemplatedControl, ICustomizableSizeTy
         set => SetValue(PageSizeProperty, value);
     }
     
+    /// <summary>
+    /// Whether changing the page size keeps the first item of the previous page in view. Defaults to false.
+    /// </summary>
+    public bool IsPagePositionPreserved
+    {
+        get => GetValue(IsPagePositionPreservedProperty);
+        set => SetValue(IsPagePositionPreservedProperty, value);
+    }
+
     /// <summary>
     /// Number of items the pager splits into pages. The pager content stays hidden while this is 0;
     /// negative values are rejected.
@@ -353,7 +368,7 @@ public abstract class AbstractPagination : TemplatedControl, ICustomizableSizeTy
         if (change.Property == TotalProperty || change.Property == PageSizeProperty ||
             change.Property == CurrentPageProperty)
         {
-            UpdatePageState();
+            UpdatePageState(change.Property == PageSizeProperty);
         }
         else if (change.Property == IsHideOnSinglePageProperty)
         {
@@ -369,11 +384,27 @@ public abstract class AbstractPagination : TemplatedControl, ICustomizableSizeTy
     {
     }
 
-    private void UpdatePageState()
+    private int? GetRecommendedPage(int size, int count)
+    {
+        if (count == 0 || size == _lastNavigation.Size || _lastNavigation.Size == 0)
+        {
+            return null;
+        }
+
+        var firstIndex = (long)(_lastNavigation.Page - 1) * _lastNavigation.Size;
+        return (int)Math.Min(count, firstIndex / size + 1);
+    }
+
+    private void UpdatePageState(bool sizeChanged = false)
     {
         var size = PageSize;
         var count = size == 0 || Total == 0 ? 0 : 1 + (Total - 1) / size;
         var page = Math.Min(CurrentPage, Math.Max(1, count));
+        if (sizeChanged && IsInitialized && IsPagePositionPreserved)
+        {
+            page = GetRecommendedPage(size, count) ?? page;
+        }
+
         if (page != CurrentPage && IsInitialized)
         {
             // The current-page write re-enters with the final values and preserves a two-way binding.
@@ -395,8 +426,12 @@ public abstract class AbstractPagination : TemplatedControl, ICustomizableSizeTy
         var navigation = (Page: CurrentPage, Size: PageSize);
         if (_lastNavigation != navigation)
         {
+            var recommendedPage = GetRecommendedPage(navigation.Size, PageCount);
             _lastNavigation = navigation;
-            CurrentPageChanged?.Invoke(this, new PageChangedEventArgs(navigation.Page, PageCount, navigation.Size));
+            CurrentPageChanged?.Invoke(this, new PageChangedEventArgs(navigation.Page, PageCount, navigation.Size)
+            {
+                RecommendedPage = recommendedPage
+            });
         }
     }
 

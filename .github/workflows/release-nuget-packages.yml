@@ -257,6 +257,9 @@ jobs:
       if: ${{ inputs.PublishToNuget && needs.VerifyReleaseGates.result == 'success' }}
       runs-on: windows-latest
       environment: production
+      env:
+         BUILD_ARTIFACT_ID: ${{ needs.BuildAtomUINuget.outputs.artifact_id }}
+         EXPECTED_MANIFEST_SHA256: ${{ needs.BuildAtomUINuget.outputs.manifest_sha256 }}
       permissions:
          id-token: write
       concurrency:
@@ -272,11 +275,16 @@ jobs:
             with:
                artifact-ids: ${{ needs.BuildAtomUINuget.outputs.artifact_id }}
                path: ${{ env.BASE_OUTPUT_DIR }}
+         -  name: Restore successful pushes for this build
+            if: ${{ github.run_attempt != '1' }}
+            uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+            with:
+               pattern: NuGetPush-${{ env.BUILD_ARTIFACT_ID }}-${{ env.EXPECTED_MANIFEST_SHA256 }}-*
+               path: ${{ runner.temp }}/nuget-receipts
+               merge-multiple: true
          -  name: Verify package completeness and check existing versions
             id: verify
             shell: pwsh
-            env:
-               EXPECTED_MANIFEST_SHA256: ${{ needs.BuildAtomUINuget.outputs.manifest_sha256 }}
             run: |
                $manifestPath = Join-Path $env:BASE_OUTPUT_DIR "release-manifest.json"
                if ((Get-FileHash -LiteralPath $manifestPath -Algorithm SHA256).Hash -cne $env:EXPECTED_MANIFEST_SHA256) {
@@ -307,7 +315,24 @@ jobs:
                   }
                }
 
-               $retry = [int]$env:GITHUB_RUN_ATTEMPT -gt $manifest.buildAttempt
+               $pushed = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+               $receipts = Join-Path $env:RUNNER_TEMP "nuget-receipts"
+               if (Test-Path -LiteralPath $receipts) {
+                  foreach ($file in Get-ChildItem -LiteralPath $receipts -File) {
+                     if ($file.Name -cnotmatch '^pushed-([0-9]+)\.txt$' -or
+                         [int]$Matches[1] -lt $manifest.buildAttempt -or [int]$Matches[1] -ge [int]$env:GITHUB_RUN_ATTEMPT) {
+                        throw "Invalid NuGet push attempt: $($file.Name)"
+                     }
+                     foreach ($record in Get-Content -LiteralPath $file.FullName) {
+                        $artifact, $hash, $name = $record -split '/', 3
+                        if ($artifact -cne $env:BUILD_ARTIFACT_ID -or $hash -cne $env:EXPECTED_MANIFEST_SHA256 -or
+                            $name -cnotin $expectedNames) {
+                           throw "Invalid NuGet push record in $($file.Name)."
+                        }
+                        [void]$pushed.Add($name)
+                     }
+                  }
+               }
                $version = $manifest.version.ToLowerInvariant()
                $pending = @(
                   foreach ($package in $manifest.packages) {
@@ -321,8 +346,8 @@ jobs:
                      if ($status -ne 200) {
                         throw "NuGet version check for $($package.fileName) returned HTTP $status."
                      }
-                     if (-not $retry) {
-                        throw "$($package.fileName) already exists on NuGet.org. Use a new version for a new build, or retry the original publish job."
+                     if (-not $pushed.Contains($package.fileName)) {
+                        throw "$($package.fileName) already exists on NuGet.org without a successful push record for this build."
                      }
 
                      Write-Host "Already available on NuGet.org, skipping this retry: $($package.fileName)"
@@ -345,6 +370,7 @@ jobs:
             with:
                user: chinware
          -  name: Publish to nuget.org
+            id: push
             if: ${{ steps.verify.outputs.has_packages_to_push == 'true' }}
             shell: pwsh
             env:
@@ -354,13 +380,22 @@ jobs:
                   throw "NuGet trusted publishing did not provide a temporary API key."
                }
                $pending = Get-Content -LiteralPath (Join-Path $env:RUNNER_TEMP "pending-nuget-packages.txt")
+               $receipt = Join-Path $env:RUNNER_TEMP "pushed-$env:GITHUB_RUN_ATTEMPT.txt"
                foreach ($name in $pending) {
                   $path = Join-Path $env:BASE_OUTPUT_DIR $name
                   dotnet nuget push $path --api-key $env:NUGET_API_KEY --source $env:NUGET_SOURCE
                   if ($LASTEXITCODE -ne 0) {
                      throw "Failed to publish $name to nuget.org."
                   }
+                  "$env:BUILD_ARTIFACT_ID/$env:EXPECTED_MANIFEST_SHA256/$name" | Add-Content -LiteralPath $receipt -Encoding utf8
                }
+         -  name: Save successful pushes even after partial failure
+            if: ${{ always() && (steps.push.outcome == 'success' || steps.push.outcome == 'failure') }}
+            uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+            with:
+               name: NuGetPush-${{ env.BUILD_ARTIFACT_ID }}-${{ env.EXPECTED_MANIFEST_SHA256 }}-${{ github.run_attempt }}
+               path: ${{ runner.temp }}/pushed-${{ github.run_attempt }}.txt
+               if-no-files-found: ignore
          -  name: Confirm availability of every release package
             shell: pwsh
             timeout-minutes: 20

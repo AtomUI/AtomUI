@@ -6,6 +6,43 @@ AtomUI 的重要变更记录在此文件中。
 
 英文版本见 [CHANGELOG.md](CHANGELOG.md)。
 
+## 6.4.0
+
+`2026-12-24`
+
+本版包含 6.4.0-preview.1 和 6.4.0-preview.2 列出的变更。以下条目说明从 6.3.5 升级的影响，以及 preview.2 之后的变化。
+
+- Breaking Changes
+  - 从 6.3.5 升级时，迁移预览期间变更的 API、包和主题资源，重新编译 AXAML。[从 6.3.5 升级](docs/releases/6.4.0-api-changes.zh-CN.md#stable)
+  - 从 6.3.5 或 preview.1 升级时，复核页签关闭权限、生成 API 的可空标注和紧凑布局。[preview.1 之后的变化](docs/releases/6.4.0-api-changes.zh-CN.md#previews)
+  - Windows 或 macOS 要求减少动态效果时，AtomUI 动画会停止播放。要继续播放，请将 `Motion.Preference` 设为 `MotionPreference.Full`。[减少动态效果](docs/releases/6.4.0-api-changes.zh-CN.md#motion)
+  - 表单不再覆盖输入控件自身设置的尺寸，空白标签不再占位。清空按钮加入 Tab 顺序。[表单与键盘输入](docs/releases/6.4.0-api-changes.zh-CN.md#desktop-behavior)
+  - 树路径先匹配同级节点的键，再匹配值。取消已选 Cascader 分支中的一个子项时，保留其他已勾选的同级项。[选择路径](docs/releases/6.4.0-api-changes.zh-CN.md#selection-paths)
+  - 目录上传显示相对路径，名称无效时以 `UploadRejectionReason.InvalidRelativePath` 拒绝。[目录上传](docs/releases/6.4.0-api-changes.zh-CN.md#upload-paths)
+- DataGrid 与 ListView
+  - 通过 `SetPageDetailsExpanded` 展开或收起整页明细，也可用 `IsPageToggleVisible` 启用表头开关。
+  - 滚动到指定行时可选择顶部、居中或底部对齐。按键定位会校验目标列，取消后停止滚动。
+  - 通过 `IsGroupHeaderSticky` 保持组标题可见，用 `ScrollToGroup` 跳转到指定分组。
+- Pagination
+  - 通过 `IsPagePositionPreserved` 在调整页长时保留首个可见项，也可读取 `PageChangedEventArgs.RecommendedPage`。
+- 日期与选择输入
+  - DatePicker 通过 `IsMultipleEnabled` 和 `SelectedDates` 选择多个日期，可用指针或键盘从标签中移除日期。
+  - 日期和时间选择器可用 `IsClearButtonEnabled` 隐藏清空按钮，用 `Cleared` 响应清空操作。
+  - Select 通过 `TokenSeparators` 或 `TokenParser` 将输入或粘贴的文本拆分为选项，`TokensRejected` 报告没有匹配的内容。
+  - Cascader 通过 `IsCheckStrictly` 独立勾选各级选项。TreeView 通过 `FindItemByPath` 和 `ScrollToPathAsync` 查找并显示节点。
+  - 对齐紧凑输入框中的单行文字和标签。向辅助技术提供 OTP 输入位置、字段标签、校验信息和选项位置。
+- 布局
+  - Drawer 通过 `IsResizable`、`MinDialogSize` 和 `MaxDialogSize` 支持指针和键盘调整大小。
+  - Steps 可用 `MaxCount` 折叠较长的步骤，Space 子项可沿行或列拉伸，Splitter 可用 `Splitter.IsContentReleasedOnCollapse` 释放折叠面板的内容。
+  - 通过 `DeferredContentControl` 按需创建内容。滚动视图中的 AdaptiveLayout 面板会随后加载的内容增高。
+- QRCode
+  - 通过 `QuietZone` 在二维码四周保留空白模块。
+- Window
+  - 窗口可以窄于标题栏的自然宽度，拖动左边缘时不再把窗口推向右侧。
+  - 在 Wayland 上还原窗口时保持窗口大小。
+- Gallery 源码
+  - 新增专注阅读示例的视图、响应式示例页和随主题变化的目录插图。本次仅发布 NuGet 包。
+
 ## 6.4.0-preview.2
 
 `2026-12-22`

@@ -3,7 +3,7 @@
 <div align="center">
 
 [![AntDesign](https://img.shields.io/badge/AntDesign%20-6.0-1677ff?style=flat-square&logo=antdesign)](https://ant-design.antgroup.com/components/overview)
-[![AtomUI](https://img.shields.io/badge/AtomUI-6.4.0--preview.2-1677ff?style=flat-square)](https://www.nuget.org/packages/AtomUI.Desktop.Controls)
+[![AtomUI](https://img.shields.io/badge/AtomUI-6.4.0-1677ff?style=flat-square)](https://www.nuget.org/packages/AtomUI.Desktop.Controls)
 [![][github-contributors-shield]][github-contributors-link]
 [![][github-stars-shield]][github-stars-link]
 [![NuGet Download](https://img.shields.io/nuget/dt/AtomUI.Desktop.Controls?style=flat-square&logo=nuget&label=downloads)](https://www.nuget.org/packages/AtomUI.Desktop.Controls)
@@ -89,13 +89,9 @@ and consumed outputs.
 
 #### Latest Release Notes
 
-AtomUI 6.4.0-preview.2 adds optional tab menus, bulk tab closing and a minimum popup width for collapsed SideNav. It also fixes compact control layouts and macOS window resizing.
-Review tab close permissions and generated API annotations before upgrading. Rebuild trimmed and NativeAOT applications.
-[Migration guide](docs/releases/6.4.0-preview.2-api-changes.md) · [Changelog](./CHANGELOG.md#640-preview2)
-
-#### Preparing for 6.4.0
-
-Upgrading from 6.3.5 includes breaking API and package changes. The [6.4.0 migration guide](docs/releases/6.4.0-api-changes.md) lists the checks for each starting version, including both previews. Installation examples below still use preview.2.
+AtomUI 6.4.0 adds multiple dates in DatePicker, sticky ListView groups, page-wide DataGrid details, resizable drawers and optional tab menus. AtomUI animations now follow the Windows and macOS reduced motion settings.
+Upgrading from 6.3.5 includes breaking API, package and behavior changes. The guide lists the checks for 6.3.5 and for both previews.
+[Migration guide](docs/releases/6.4.0-api-changes.md) · [Changelog](./CHANGELOG.md#640)
 
 #### Incubator
 
@@ -149,7 +145,7 @@ The following packages are available on NuGet.
 | AtomUI.Generator                    | Source generators for custom controls, tokens and localization             |
 
 ```bash
-dotnet add package AtomUI.Desktop.Controls.Themes.AntDesign --version 6.4.0-preview.2
+dotnet add package AtomUI.Desktop.Controls.Themes.AntDesign --version 6.4.0
 ```
 
 You can also install the packages from your IDE's NuGet package manager. In Rider, open:
@@ -177,7 +173,7 @@ Search for "AtomUI" and install the packages your project needs.
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="AtomUI.Desktop.Controls.Themes.AntDesign" Version="6.4.0-preview.2"/>
+        <PackageReference Include="AtomUI.Desktop.Controls.Themes.AntDesign" Version="6.4.0"/>
         <PackageReference Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.1"/>
         <PackageReference Include="AtomUI.Fonts.AlibabaSans" Version="6.3.2"/>
     </ItemGroup>

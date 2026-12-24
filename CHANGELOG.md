@@ -4,6 +4,43 @@ All notable changes to AtomUI are documented in this file.
 
 `AtomUI` follows Semantic Versioning 2.0.0.
 
+## 6.4.0
+
+`2026-12-24`
+
+This release includes the changes listed under 6.4.0-preview.1 and 6.4.0-preview.2. The items below cover the upgrade from 6.3.5 and the changes made since preview.2.
+
+- Breaking Changes
+  - From 6.3.5, migrate the APIs, packages and theme resources changed during the previews and rebuild compiled AXAML. [Upgrading from 6.3.5](docs/releases/6.4.0-api-changes.md#stable)
+  - From 6.3.5 or preview.1, review tab close permissions, generated API annotations and compact layouts. [Changes since preview.1](docs/releases/6.4.0-api-changes.md#previews)
+  - AtomUI animations now stop when Windows or macOS requests reduced motion. Set `Motion.Preference` to `MotionPreference.Full` to keep them. [Reduced motion](docs/releases/6.4.0-api-changes.md#motion)
+  - Forms no longer override a size set on an input, and blank labels no longer reserve space. Clear buttons join the Tab order. [Forms and keyboard input](docs/releases/6.4.0-api-changes.md#desktop-behavior)
+  - Tree paths match sibling keys before values. Clearing one child of a selected Cascader branch keeps its checked siblings. [Selection paths](docs/releases/6.4.0-api-changes.md#selection-paths)
+  - Directory uploads show relative paths and reject invalid names with `UploadRejectionReason.InvalidRelativePath`. [Directory uploads](docs/releases/6.4.0-api-changes.md#upload-paths)
+- DataGrid and ListView
+  - Expand or collapse the details of every row on a page with `SetPageDetailsExpanded` or a header toggle enabled through `IsPageToggleVisible`.
+  - Align a row at the top, center or bottom when scrolling to it. Key lookups validate the target column and stop when canceled.
+  - Keep group headings visible with `IsGroupHeaderSticky` and jump to a group with `ScrollToGroup`.
+- Pagination
+  - Keep the first visible item when the page size changes with `IsPagePositionPreserved`, or read `PageChangedEventArgs.RecommendedPage`.
+- Date and selection inputs
+  - Select several days in DatePicker with `IsMultipleEnabled` and `SelectedDates`. Remove a day from its tag with the pointer or keyboard.
+  - Hide the clear button of date and time pickers with `IsClearButtonEnabled`, and respond to it through `Cleared`.
+  - Split typed or pasted text into Select options with `TokenSeparators` or `TokenParser`. `TokensRejected` reports entries without a match.
+  - Check Cascader levels independently with `IsCheckStrictly`. Find and reveal tree nodes with `FindItemByPath` and `ScrollToPathAsync`.
+  - Align single-line text and tags in compact inputs. Announce OTP position, field labels, validation messages and option positions to assistive technology.
+- Layout
+  - Resize a Drawer with the pointer or keyboard through `IsResizable`, `MinDialogSize` and `MaxDialogSize`.
+  - Collapse long Steps with `MaxCount`, stretch Space items across their line and release collapsed Splitter content with `Splitter.IsContentReleasedOnCollapse`.
+  - Build content on demand with `DeferredContentControl`. AdaptiveLayout panes grow with content loaded later inside a scroll viewer.
+- QRCode
+  - Reserve blank modules around the code with `QuietZone`.
+- Window
+  - Allow windows narrower than the natural width of the title bar. Dragging the left edge no longer pushes the window to the right.
+  - Preserve the window size when restoring on Wayland.
+- Gallery source
+  - Add a focused example reader, responsive showcases and theme-aware catalog illustrations. This release ships NuGet packages only.
+
 ## 6.4.0-preview.2
 
 `2026-12-22`

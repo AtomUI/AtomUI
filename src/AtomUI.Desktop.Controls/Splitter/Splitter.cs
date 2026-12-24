@@ -252,6 +252,12 @@ public partial class Splitter : TemplatedControl
     public static readonly AttachedProperty<bool> IsCollapsedProperty =
         AvaloniaProperty.RegisterAttached<Splitter, Control, bool>("IsCollapsed", defaultBindingMode: BindingMode.TwoWay);
 
+    /// <summary>
+    /// Identifies the attached property that releases the generated view of a content panel when collapsed.
+    /// </summary>
+    public static readonly AttachedProperty<bool> IsContentReleasedOnCollapseProperty =
+        AvaloniaProperty.RegisterAttached<Splitter, ContentControl, bool>("IsContentReleasedOnCollapse");
+
     #endregion
 
     #region 公共事件定义
@@ -405,7 +411,24 @@ public partial class Splitter : TemplatedControl
     {
         control.SetValue(IsCollapsedProperty, value);
     }
-    
+
+    /// <summary>
+    /// Gets whether collapsing the panel releases the view created by its data template.
+    /// </summary>
+    public static bool GetIsContentReleasedOnCollapse(ContentControl control)
+    {
+        return control.GetValue(IsContentReleasedOnCollapseProperty);
+    }
+
+    /// <summary>
+    /// Sets whether a collapsed ContentControl panel releases its generated view. The content and
+    /// template stay on the panel. A control supplied directly as content remains owned by the caller.
+    /// </summary>
+    public static void SetIsContentReleasedOnCollapse(ContentControl control, bool value)
+    {
+        control.SetValue(IsContentReleasedOnCollapseProperty, value);
+    }
+
     /// <summary>
     /// Called when <see cref="Children" /> reports a change. Repeats the change on the panels of the inner splitter
     /// panel. A <c>Reset</c> notification is not supported and throws <see cref="NotSupportedException" />. An

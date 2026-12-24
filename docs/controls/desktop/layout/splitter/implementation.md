@@ -334,3 +334,7 @@ AOT 边界：
 - Gallery 示例或源码片段变更临时验收对应页面。
 - 主题变更检查 `SplitterTheme.axaml`、`SplitterHandleTheme.axaml`、`SplitterDragBarTheme.axaml` 中 TemplateBinding、TokenResource、selector 和 semantic marker 是否一致。
 - AOT、生成器或动态数据路径变更按 Gallery NativeAOT 发布流程验证。
+
+## 模板内容生命周期
+
+默认主题用 `:is(ContentControl)` 匹配 `SplitterPanel` 的直属内容面板和派生类型，通过两个附加属性命中其 `PART_ContentPresenter`。折叠只替换呈现器的数据模板，保留面板、Content、模板和尺寸记录。自定义主题应提供同名呈现器。控件生命周期专项在宿主保持挂载时验证旧模板视图的弱引用和重建次数。

@@ -21,7 +21,20 @@
                                         Orientation="{TemplateBinding Orientation}"
                                         IsLazy="{TemplateBinding IsLazy}"
                                         CollapsePreviousIcon="{TemplateBinding CollapsePreviousIcon}"
-                                        CollapseNextIcon="{TemplateBinding CollapseNextIcon}"/>
+                                        CollapseNextIcon="{TemplateBinding CollapseNextIcon}">
+                        <atom:SplitterPanel.Styles>
+                            <Style Selector="atom|SplitterPanel > :is(ContentControl)[(atom|Splitter.IsContentReleasedOnCollapse)=True]">
+                                <Style Selector="^[(atom|Splitter.IsCollapsed)=True] /template/ ContentPresenter#PART_ContentPresenter">
+                                    <!-- One template swap avoids constructing an intermediate view as content changes. -->
+                                    <Setter Property="ContentTemplate">
+                                        <DataTemplate>
+                                            <Panel />
+                                        </DataTemplate>
+                                    </Setter>
+                                </Style>
+                            </Style>
+                        </atom:SplitterPanel.Styles>
+                    </atom:SplitterPanel>
                 </atom:PixelAlignedBorder>
             </ControlTemplate>
         </Setter>

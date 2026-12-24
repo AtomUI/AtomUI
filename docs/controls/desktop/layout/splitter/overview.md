@@ -248,3 +248,7 @@ Splitter 通过 owner-scoped Semantic Selector 公开三个稳定语义区域：
 | AXAML/Theme | 检查 `PART_SplitterPanel`、internal handle part、伪类、资源 key 和 Light/Dark 主题。 |
 | Token | 检查 TokenKey、AXAML token resource、Token 类型、生成数据和 token.md和文档同步。 |
 | Gallery | 走查对应 ShowCase 示例和源码片段入口，包括 `splitter-double-click-reset`。 |
+
+## 折叠时释放视图
+
+将 `ContentControl` 作为 Splitter 的直接子面板，`Content` 绑定数据，`ContentTemplate` 构造界面。设置 `atom:Splitter.IsContentReleasedOnCollapse="True"` 后，折叠用空面板替换模板视图，再展开时用原数据重建。默认保留。需要持久化的编辑状态放在数据模型中。直接传给 Content 的控件仍由调用方持有。

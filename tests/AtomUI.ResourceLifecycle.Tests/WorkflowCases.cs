@@ -220,9 +220,44 @@ internal static partial class Cases
         splitter.Orientation = Orientation.Vertical;
         D.Splitter.SetIsCollapsed(left, false);
         await Program.Frame(host);
+        var builds = 0;
+        var model = new object();
+        var pane = new ContentControl
+        {
+            Content = model,
+            ContentTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<object>((_, _) =>
+            {
+                builds++;
+                return new TextBlock { Text = "Template view" };
+            })
+        };
+        D.Splitter.SetIsContentReleasedOnCollapse(pane, true);
+        splitter.Children[0] = pane;
+        await Program.Frame(host);
+        var retired = new Observation(typeof(D.Splitter).FullName!, "collapsed-view", 0);
+        TrackPaneView(pane, retired);
+        D.Splitter.SetIsCollapsed(pane, true);
+        await Program.Frame(host);
+        row.Check(builds == 1 && pane.Presenter?.Child is Panel && ReferenceEquals(model, pane.Content),
+            "collapse must detach the view and retain its data");
+        if (!Program.Natural)
+        {
+            await Observation.Collect(host, [retired]);
+            row.Check(retired.Survivors() == 0, "collapsed view survived on the live splitter");
+        }
+        D.Splitter.SetIsCollapsed(pane, false);
+        await Program.Frame(host);
+        row.Check(builds == 2 && pane.Presenter?.Child is TextBlock, "expansion must build a fresh view");
+        row.Track(pane);
         splitter.Children[0] = new D.TextArea { Text = "Replacement" };
         await Program.Frame(host);
         row.Check(!left.IsLoaded && right.Bounds.Height > 0, "pane replacement");
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static void TrackPaneView(ContentControl pane, Observation row)
+    {
+        row.Track(pane.GetVisualDescendants().OfType<TextBlock>().Single());
     }
 
     private static async Task BackTop(DemoWindow host, Observation row, bool sameTurn)

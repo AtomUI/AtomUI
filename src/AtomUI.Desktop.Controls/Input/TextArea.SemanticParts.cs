@@ -25,6 +25,9 @@ namespace AtomUI.Desktop.Controls;
 [SemanticPart(
     "count",
     SelectorClass = "semantic-count",
+    SelectorRoute = "/template/ .semantic-count",
+    Cardinality = SemanticPartCardinality.Optional,
+    RuntimeCreated = true,
     ContractType = typeof(TextBlock),
     Since = "6.2.0")]
 public partial class TextArea

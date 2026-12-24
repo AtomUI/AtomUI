@@ -208,7 +208,7 @@ route、`ContractType` 与 LineEdit 同名 Part 一致（`TextArea*` Style 前�
 | 相关 API | `Text`、`PreferredLines`、`MinLines`、`MaxLines`、`IsAutoSize`、`IsResizable` |
 | 稳定性 | stable since 6.2.0 |
 
-`TextArea` 的 `count` 位于 owner 模板底部（DockPanel 下缘），route 为默认 `/template/ .semantic-count`；`clear`
+`TextArea` 的 `count` 位于模板底部。仅在 `IsShowCount` 开启时由计数模板创建，因此声明为 `Optional` 和 `RuntimeCreated`，路径保持 `/template/ .semantic-count`；`clear`
 位于右侧 addon 区，route 与 LineEdit 同形。`TextArea` 不提供 `prefix` / `suffix` Part；resize handle 与
 `Placeholder` 文本不属于 Semantic Part。
 

@@ -196,6 +196,7 @@ internal sealed class MotionPlayback
             {
                 // Static callbacks retain no target or retired request. Resolve
                 // the current owner only when the resource policy changes.
+                Motion.AddPolicyListener(this, HandleMotionPreferenceChanged);
                 _state.Target.ResourcesChanged += PolicyResourcesChanged;
                 _state.Target.ActualThemeVariantChanged += PolicyThemeChanged;
                 if (!Motion.IsAnimationEnabled(_state.Target))
@@ -283,6 +284,7 @@ internal sealed class MotionPlayback
             _frames = null;
             if (shouldAnimate)
             {
+                Motion.RemovePolicyListener(this);
                 _state.Target.ResourcesChanged -= PolicyResourcesChanged;
                 _state.Target.ActualThemeVariantChanged -= PolicyThemeChanged;
             }
@@ -342,6 +344,14 @@ internal sealed class MotionPlayback
         _stopReason = outcome;
         _phase = Phase.Settling;
         _frames?.Stop();
+    }
+
+    private void HandleMotionPreferenceChanged()
+    {
+        if (Motion.IsMotionReduced)
+        {
+            Complete();
+        }
     }
 
     private static void HandleAnimationPolicyChanged(object? sender, ResourcesChangedEventArgs e)

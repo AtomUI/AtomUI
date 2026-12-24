@@ -246,3 +246,7 @@ FloatButton 的交互事件应从输入源收敛到控件级语义事件：
 ## 配色与对比度
 
 徽标计数按 `SolidLabel` 求值：`BadgeColor` 的底色与数字颜色由控件路径一起求出，直接写入当前计数徽标的填充和文字属性。点状徽标不承载文字，使用 `BadgeEffectiveDotColor`，按原色绘制。没有 `BadgeColor`（或无法解析）时，计数徽标保留其自身主题的 `IndicatorColor` 与 `TextColor` 配对，FloatButton 不替换该底色；点状徽标取主题的 `ColorError`；均不跟踪主题。计数徽标的文字 Token 从徽标部位读取，部位创建后重新求值。`TooltipColor` 经 ToolTip 的 `SolidLabel` 规则求值。[实例配色与对比度](../../../../architecture/systems/theming/instance-surface-contrast.md)
+
+## 程序滚动
+
+启动与帧回调检查有效动画策略。减弱时停止帧驱动并设置纵向偏移为零，保留横向偏移和绑定。

@@ -254,6 +254,8 @@ internal static class WindowUtilsInterop
         sel_registerName("addObserver:forKeyPath:options:context:");
     public static readonly IntPtr RemoveObserverForKeyPathSelector =
         sel_registerName("removeObserver:forKeyPath:");
+    public static readonly IntPtr AccessibilityDisplayOptionsChanged =
+        GetAppKitGlobalObject("NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification");
     public static readonly IntPtr NSViewFrameDidChangeNotificationName =
         GetAppKitGlobalObject("NSViewFrameDidChangeNotification");
     public static readonly IntPtr NSWindowWillStartLiveResizeNotificationName =

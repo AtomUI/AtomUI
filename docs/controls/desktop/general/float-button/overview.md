@@ -212,3 +212,7 @@ FloatButton 家族的业务命令只属于真实交互按钮。普通 `FloatButt
 | AXAML/Theme | 检查 template part、伪类、资源 key、Light/Dark 主题和 Browser 主题。 |
 | Token | 检查 TokenKey、AXAML token resource、Token 类型、生成数据和 token.md和文档同步。 |
 | Gallery | 走查对应 ShowCase 示例和源码片段入口。 |
+
+## 返回顶部与减弱动画
+
+`BackTopFloatButton` 遵循 `Motion.Preference`、`IsMotionEnabled` 与目标动画开关。请求减弱动画时直接回到顶部。滚动过程中切换为减弱模式，在下一帧结束。不拦截之后的手动滚动。

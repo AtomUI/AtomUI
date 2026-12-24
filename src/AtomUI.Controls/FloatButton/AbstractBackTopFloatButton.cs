@@ -262,7 +262,7 @@ public abstract class AbstractBackTopFloatButton : AbstractFloatButton
         if (IsEffectivelyEnabled && Target is { } target)
         {
             CancelScrollAnimation();
-            if (ToTopDuration <= TimeSpan.Zero)
+            if (ToTopDuration <= TimeSpan.Zero || !IsMotionEnabled || !Motion.IsAnimationEnabled(this))
             {
                 target.SetCurrentValue(AvaScrollViewer.OffsetProperty, target.Offset.WithY(0));
             }
@@ -291,6 +291,12 @@ public abstract class AbstractBackTopFloatButton : AbstractFloatButton
             if (!target.IsAttachedToVisualTree())
             {
                 CancelScrollAnimation();
+                return;
+            }
+            if (!IsMotionEnabled || !Motion.IsAnimationEnabled(this))
+            {
+                CancelScrollAnimation();
+                target.SetCurrentValue(AvaScrollViewer.OffsetProperty, target.Offset.WithY(0));
                 return;
             }
             var progress = elapsed.Ticks / (double)duration.Ticks;

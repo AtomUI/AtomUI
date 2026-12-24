@@ -9,7 +9,7 @@ namespace AtomUI.Animations;
 /// <summary>
 /// Provides attached motion configuration and target-level operations.
 /// </summary>
-public sealed class Motion
+public sealed partial class Motion
 {
     /// <summary>
     /// The motion played when the element becomes visible through <see cref="IsVisibleProperty" />.
@@ -206,7 +206,7 @@ public sealed class Motion
     }
 
     internal static bool IsAnimationEnabled(Control target) =>
-        GetIsEnabled(target) &&
+        !IsMotionReduced && GetIsEnabled(target) &&
         (!target.TryFindResource(EnableMotionResourceKey, target.ActualThemeVariant, out var enabled) || enabled is not false);
 
     // Resource dictionaries use object keys. Reuse the boxed enum for repeated

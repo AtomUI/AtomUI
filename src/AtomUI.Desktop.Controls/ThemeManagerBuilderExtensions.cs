@@ -1,3 +1,4 @@
+using AtomUI.Animations;
 using AtomUI.Controls;
 using AtomUI.Generated.AtomUIDesktopControls;
 using AtomUI.Native;
@@ -57,6 +58,11 @@ public static class ThemeManagerBuilderExtensions
         if (!RuntimePlatform.Features.SupportsNativeWindow)
         {
             return;
+        }
+
+        if (OperatingSystem.IsWindows() || OperatingSystem.IsMacOS())
+        {
+            context.Own(NativeMotionSettings.Subscribe(Motion.SetSystemReducedMotion));
         }
 
         if (OperatingSystem.IsWindows())

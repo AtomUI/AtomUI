@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using AtomUI.Animations;
 using AtomUI.Theme.Schema;
 using Avalonia;
 using Avalonia.Animation.Easings;
@@ -104,6 +105,7 @@ internal sealed class TransitionDurationBinding : IPropertyAccessor, ITokenOwner
 
         _target                          =  target;
         TokenOwnerListeners.Add(target, this);
+        Motion.AddPolicyListener(this, Refresh);
         target.ResourcesChanged          += OnResourcesChanged;
         target.ActualThemeVariantChanged += OnActualThemeVariantChanged;
         SetOwner(target.GetValue(ThemeScope.TokenOwnerProperty));
@@ -117,6 +119,7 @@ internal sealed class TransitionDurationBinding : IPropertyAccessor, ITokenOwner
     {
         if (_target is { } target)
         {
+            Motion.RemovePolicyListener(this);
             TokenOwnerListeners.Remove(target, this);
             target.ResourcesChanged          -= OnResourcesChanged;
             target.ActualThemeVariantChanged -= OnActualThemeVariantChanged;
@@ -242,7 +245,7 @@ internal sealed class TransitionDurationBinding : IPropertyAccessor, ITokenOwner
             }
             else if (!input.IsEasing && value is TimeSpan duration)
             {
-                values[index] = new(duration, null);
+                values[index] = new(Motion.IsMotionReduced ? TimeSpan.Zero : duration, null);
             }
             else
             {

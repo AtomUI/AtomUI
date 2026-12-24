@@ -38,19 +38,45 @@ internal static class AnimationExtensions
         // A selector-less instance style matches its own host only. The native
         // infinite timeline keeps elapsed phase and owns all frame subscriptions.
         var style = new Style { Animations = { animation } };
-        var subscription = Disposable.Create(() =>
+        var installed = false;
+        void RemoveStyle()
         {
-            Dispatcher.UIThread.VerifyAccess();
+            if (!installed)
+            {
+                return;
+            }
+            installed = false;
             // Release the native style's binding inside a separate owned cover,
             // then leave its styling batch before restoring the latest base value.
             using var cover = property is StyledProperty<T> styledProperty
                 ? target.SetValue(styledProperty, target.GetValue(styledProperty), BindingPriority.Animation)
                 : null;
             target.Styles.Remove(style);
+        }
+
+        void Refresh()
+        {
+            if (Motion.IsMotionReduced)
+            {
+                RemoveStyle();
+            }
+            else if (!installed)
+            {
+                installed = true;
+                target.Styles.Add(style);
+            }
+        }
+
+        var subscription = Disposable.Create(() =>
+        {
+            Dispatcher.UIThread.VerifyAccess();
+            Motion.RemovePolicyListener(style);
+            RemoveStyle();
         });
         try
         {
-            target.Styles.Add(style);
+            Motion.AddPolicyListener(style, Refresh);
+            Refresh();
             return subscription;
         }
         catch (Exception startFailure)

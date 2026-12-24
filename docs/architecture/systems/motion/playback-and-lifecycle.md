@@ -115,3 +115,9 @@ detach、容器回收、owner 销毁均取消旧请求；重新接入根据最�
 资源事件与取消注册的显式释放；配置对象、活动运行和终态记录分别计数。
 弹层配置的实际 AXAML、共享定义、模板替换及 Gallery 对象回收门禁见
 [弹层内存验收](popup-motion.md#81-内存验收阻断条件)，源码符合程度见[验证状态](verification.md)。
+
+## 系统减弱动画
+
+UI 线程上设置 `Motion.Preference`。默认 `MotionPreference.System` 在桌面包启动和窗口重新激活时读取 macOS [accessibilityDisplayShouldReduceMotion](https://developer.apple.com/documentation/appkit/nsworkspace/accessibilitydisplayshouldreducemotion) 或 Windows [SPI_GETCLIENTAREAANIMATION](https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfow)。前台收到 macOS 工作区辅助显示选项通知或 Windows 活动窗口的 `WM_SETTINGCHANGE` 消息后，在 UI 线程重新读取该值。其他平台缺少信号时沿用主题与局部设置。应用可指定 `Reduced` 或 `Full`。Full 保留目标和主题的禁用条件。可用 `Motion.IsMotionReduced` 查看全局结果。
+
+策略变化通知正在播放的 Motion、TokenTransitions 时长绑定和 PlayLoop 循环。监听者以弱键登记，订阅结束及时注销。减弱时有限播放收束至终态，Token 过渡时长归零，循环卸下实例样式。恢复后重建仍由宿主持有的循环，已释放的订阅不会重启。返回顶部在请求和逐帧阶段检查策略。滚动条直接输入、指针拖动及应用自行启动的普通 Avalonia 动画由原所有者处理。

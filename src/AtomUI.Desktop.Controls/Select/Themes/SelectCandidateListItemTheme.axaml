@@ -13,6 +13,10 @@
         <Setter Property="BorderThickness" Value="0" />
         <!-- Popup candidate list: keyboard focus stays in the host input, which forwards keys to the list. -->
         <Setter Property="Focusable" Value="False" />
+        <Setter Property="AutomationProperties.ControlTypeOverride" Value="ListItem" />
+        <Setter Property="AutomationProperties.Name" Value="{CompiledBinding Header, DataType=atom:ISelectOption}" />
+        <Setter Property="AutomationProperties.PositionInSet" Value="{CompiledBinding $self.OptionPosition}" />
+        <Setter Property="AutomationProperties.SizeOfSet" Value="{CompiledBinding $self.OptionCount}" />
         <Setter Property="Template">
             <ControlTemplate TargetType="atom:SelectCandidateListItem">
                 <Panel Background="Transparent">

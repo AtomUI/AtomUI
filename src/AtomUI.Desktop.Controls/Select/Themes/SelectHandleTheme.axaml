@@ -52,7 +52,7 @@
         </Style>
 
         <Style Selector="^[IsClearButtonEnabled=True][IsSelectionEmpty=False]">
-            <Style Selector="^[IsInputHover=True], ^[IsInputPressed=True]">
+            <Style Selector="^[IsInputHover=True], ^[IsInputPressed=True], ^[IsInputFocused=True]">
                 <Style Selector="^ /template/ atom|IconPresenter#OpenIndicator">
                     <Setter Property="IsVisible" Value="False" />
                 </Style>

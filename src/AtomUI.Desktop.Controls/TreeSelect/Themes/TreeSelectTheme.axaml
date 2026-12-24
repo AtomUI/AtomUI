@@ -108,6 +108,7 @@
                                     ContentTemplate="{CompiledBinding $parent[atom:TreeSelect].InnerRightContentTemplate}" />
                                 <atom:SelectHandle
                                     Name="PART_SelectHandle"
+                                    IsInputFocused="{CompiledBinding $parent[atom:TreeSelect].IsKeyboardFocusWithin}"
                                     IsInputHover="{CompiledBinding $parent[atom:HierarchicalSelectDecoratedBox].IsInnerBoxHover}"
                                     IsInputPressed="{CompiledBinding $parent[atom:HierarchicalSelectDecoratedBox].IsInnerBoxPressed}"
                                     Classes.semantic-scope-handle="True"
@@ -192,7 +193,7 @@
                 Value="{atom:TreeSelectTokenResource FilterHighlightColor}" />
         <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="VerticalAlignment" Value="Top" />
-        <Setter Property="KeyboardNavigation.TabNavigation" Value="None" />
+        <Setter Property="KeyboardNavigation.TabNavigation" Value="Continue" />
         <Setter Property="IsMotionEnabled" Value="{atom:TreeSelectTokenResource EnableMotion}" />
         <Setter Property="PopupLayoutTokenResourceKeys" Value="{x:Static atom:SelectPopupLayoutResources.TreeSelect}" />
         <!-- The popup frame's MinWidth is template-bound to EffectivePopupWidth, which TreeSelect bounds below by this. -->

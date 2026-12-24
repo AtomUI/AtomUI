@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Specialized;
 using AtomUI.Controls;
 using AtomUI.Controls.Data;
 using AtomUI.Desktop.Controls.Primitives;
@@ -132,6 +133,7 @@ internal class SelectCandidateList : ListView, ICandidateList
     #endregion
 
     private ScrollViewer? _scrollViewer;
+    private List<int>? _excludedOptionIndexes;
 
     private event EventHandler<SelectionChangedEventArgs>? CandidateSelectionChanged;
 
@@ -139,6 +141,11 @@ internal class SelectCandidateList : ListView, ICandidateList
     {
         SelectedItemProperty.Changed.AddClassHandler<SelectCandidateList>((list, args) => list.HandleSelectItemChanged(args));
         SelectionChangedEvent.AddClassHandler<SelectCandidateList>((list, args) => list.HandleSelectionChanged(args));
+    }
+
+    public SelectCandidateList()
+    {
+        Items.CollectionChanged += HandleOptionRowsChanged;
     }
 
     protected override void NotifyFilterContextChanged()
@@ -165,6 +172,10 @@ internal class SelectCandidateList : ListView, ICandidateList
 
     protected override void OnItemPrepared(ListViewItem container, object? item, int viewIndex)
     {
+        if (container is SelectCandidateListItem row)
+        {
+            UpdateOptionPosition(row, viewIndex);
+        }
         container.SetCurrentValue(SelectCandidateListItem.IsHideSelectedOptionsProperty, IsHideSelectedOptions);
         container.SetCurrentValue(SelectCandidateListItem.IsActiveCandidateProperty, IsCandidateForViewIndex(viewIndex, item));
         if (item is ISelectOption option && IsAtLimit && TryGetSourceIndex(container, out var sourceIndex))
@@ -302,6 +313,11 @@ internal class SelectCandidateList : ListView, ICandidateList
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == IsGroupEnabledProperty || change.Property == IsHideSelectedOptionsProperty ||
+            (change.Property == SelectedIndexesProperty && IsHideSelectedOptions))
+        {
+            RefreshOptionPositions();
+        }
         if (change.Property == ItemsSourceProperty)
         {
             ClearActiveCandidate();
@@ -434,10 +450,71 @@ internal class SelectCandidateList : ListView, ICandidateList
 
     #region 虚拟化上下文管理
 
+    private void HandleOptionRowsChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        RefreshOptionPositions();
+    }
+
+    private void RefreshOptionPositions()
+    {
+        _excludedOptionIndexes = null;
+        foreach (var container in GetRealizedContainers())
+        {
+            if (container is SelectCandidateListItem row)
+            {
+                UpdateOptionPosition(row, IndexFromContainer(row));
+            }
+        }
+    }
+
+    private List<int> GetExcludedOptionIndexes()
+    {
+        // Headings and hidden selections occupy view indexes, but are not options in the accessible set.
+        var indexes = IsGroupEnabled ? new List<int>(GetHeadingIndexes()) : [];
+        if (IsHideSelectedOptions && SelectedIndexes.Count > 0)
+        {
+            foreach (var sourceIndex in SelectedIndexes)
+            {
+                if (TryGetViewIndex(sourceIndex, out var viewIndex))
+                {
+                    indexes.Add(viewIndex);
+                }
+            }
+            indexes.Sort();
+        }
+        return indexes;
+    }
+
+    private void UpdateOptionPosition(SelectCandidateListItem row, int viewIndex)
+    {
+        var count = Items.Count;
+        var position = viewIndex + 1;
+        if (IsGroupEnabled || IsHideSelectedOptions)
+        {
+            var excluded = _excludedOptionIndexes ??= GetExcludedOptionIndexes();
+            var slot = excluded.BinarySearch(viewIndex);
+            position = slot >= 0 ? -1 : position - ~slot;
+            count -= excluded.Count;
+        }
+        row.OptionPosition = position > 0 && position <= count ? position : -1;
+        row.OptionCount = row.OptionPosition > 0 ? count : -1;
+    }
+
+    protected override void ContainerIndexChangedOverride(Control container, int oldIndex, int newIndex)
+    {
+        base.ContainerIndexChangedOverride(container, oldIndex, newIndex);
+        if (container is SelectCandidateListItem row)
+        {
+            UpdateOptionPosition(row, newIndex);
+        }
+    }
+
     protected override void OnItemClearing(ListViewItem container)
     {
         if (container is SelectCandidateListItem listItem)
         {
+            listItem.OptionPosition = -1;
+            listItem.OptionCount = -1;
             listItem.ClearValue(SelectCandidateListItem.IsActiveCandidateProperty);
             listItem.IsHideSelectedOptions = false;
         }

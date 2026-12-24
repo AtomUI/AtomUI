@@ -823,6 +823,10 @@ public partial class Select : AbstractSelect
         else if (IsDropDownOpen && _candidateList is not null)
         {
             _candidateList.ProcessKeyDown(e);
+            if (e.Handled && e.Key == Key.Escape && !IsDropDownOpen && !IsKeyboardFocusWithin)
+            {
+                Focus(NavigationMethod.Tab);
+            }
         }
         else if (!IsDropDownOpen && (e.Key == Key.Down || e.Key == Key.Up))
         {

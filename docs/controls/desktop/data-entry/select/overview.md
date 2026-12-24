@@ -376,3 +376,7 @@ Tags 在本次查询成功且没有匹配项时提供新标签。打开时 `IsAu
 `Mode="Multiple"` 配合 `IsSearchEnabled="True"`，或使用 `Mode="Tags"`。`TokenSeparators` 取分隔字符组成的字符串，默认关闭。在 C# 中可设为 `",;\t\r\n"`。命中分隔符时整段输入一次提交，去除首尾空白、空项和重复项。`TokenParser` 优先于分隔符，接收未裁剪的原文，返回分项集合或 `null` 以继续普通筛选。带引号的 CSV 应由解析器处理。
 
 默认按筛选字段精确匹配，设置 `DefaultValueCompareFn` 后按自定义规则匹配。Multiple 只选当前可用项，Tags 为缺失项创建标签。禁用、无匹配或超出 `MaxCount` 的文本通过 `TokensRejected` 一次返回。实际选择有变动时只发出一次 `SelectionChanged`。
+
+## 键盘和选项语义
+
+启用清除且已有选择时，键盘聚焦后可用 Tab 进入清除按钮。用空格清除并返回宿主。Select、TreeSelect 与 Cascader 共享此行为。Select 的选项向自动化层报告名称、从 1 开始的位置和当前视图总数。Esc 关闭下拉后焦点保留在选择器中。

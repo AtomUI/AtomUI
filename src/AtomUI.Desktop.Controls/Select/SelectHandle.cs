@@ -4,12 +4,19 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
 internal class SelectHandle : TemplatedControl
 {
     #region 公共属性定义
+
+    /// <summary>
+    /// Identifies the <see cref="IsInputFocused" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsInputFocusedProperty =
+        AvaloniaProperty.Register<SelectHandle, bool>(nameof(IsInputFocused));
 
     public static readonly StyledProperty<bool> IsInputHoverProperty =
         AvaloniaProperty.Register<SelectHandle, bool>(nameof(IsInputHover));
@@ -51,6 +58,15 @@ internal class SelectHandle : TemplatedControl
         AvaloniaProperty.RegisterDirect<SelectHandle, bool>(
             nameof(IsFormFeedbackVisible),
             o => o.IsFormFeedbackVisible);
+
+    /// <summary>
+    /// Gets or sets whether keyboard focus is within the owning input.
+    /// </summary>
+    public bool IsInputFocused
+    {
+        get => GetValue(IsInputFocusedProperty);
+        set => SetValue(IsInputFocusedProperty, value);
+    }
 
     public bool IsInputHover
     {
@@ -283,6 +299,12 @@ internal class SelectHandle : TemplatedControl
 
     private void HandleClearButtonClicked(object? sender, RoutedEventArgs e)
     {
+        var returnMethod = (sender as InputClearIconButton)?.GetFocusReturnMethod();
+        var owner = this.FindAncestorOfType<AbstractSelect>();
         RaiseEvent(new RoutedEventArgs(ClearRequestedEvent, this));
+        if (returnMethod is { } method && owner is { IsEffectivelyEnabled: true })
+        {
+            owner.Focus(method);
+        }
     }
 }

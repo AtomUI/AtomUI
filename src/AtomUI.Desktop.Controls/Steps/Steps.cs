@@ -394,6 +394,11 @@ public partial class Steps : AbstractSteps,
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == MaxCountProperty || change.Property == ItemCountProperty ||
+            change.Property == CurrentProperty || change.Property == InitialProperty)
+        {
+            UpdateDisplayedSteps();
+        }
         if (change.Property == TypeProperty)
         {
             OnOrientationChanged();
@@ -436,6 +441,7 @@ public partial class Steps : AbstractSteps,
     private protected override void OnStepStateChanged(AbstractStepsItem item, int index)
     {
         var connectorStatus = index < ItemCount - 1 ? GetEffectiveStepStatus(index + 1) : StepsStatus.Wait;
+        ApplyStepVisibility((StepsItem)item, index);
         ((StepsItem)item).ApplyDesktopConnectorStatus(connectorStatus);
     }
 

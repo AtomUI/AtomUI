@@ -447,3 +447,7 @@ Semantic Part：
 - Gallery 语义预览、样式示例与四语言本地化文案。
 
 收尾临时验收 Steps 语义部件、root frame 和受影响控件行为。按改动范围运行 Gallery 定向测试和 `git diff --check`。
+
+## 折叠投影
+
+在数量、起始编号、当前步或上限变化时更新可见索引集合。每段省略区使用首个隐藏容器，`:ellipsis` 主题隐藏说明、替换指示器并禁用交互，`:omitted` 隐藏其他容器。无需重写 ItemsSource。脱离时恢复原状态。

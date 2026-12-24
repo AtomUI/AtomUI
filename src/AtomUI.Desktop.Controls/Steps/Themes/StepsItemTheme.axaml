@@ -536,5 +536,23 @@
         <Style Selector="^:item-rail-background-override /template/ atom|PixelAlignedBorder#Connector">
             <Setter Property="Background" Value="{TemplateBinding ItemRailBackground}" />
         </Style>
+        <Style Selector="^:omitted">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^:ellipsis">
+            <Setter Property="IsEnabled" Value="False" />
+            <Setter Property="AutomationProperties.Name" Value="…" />
+            <Style Selector="^ /template/ atom|StepsItemSectionPanel#Section">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="^ /template/ atom|StepsItemIndicator#PART_Indicator">
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <TextBlock Text="…" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Foreground="{atom:StepsTokenResource ColorTextSecondary}" />
+                    </ControlTemplate>
+                </Setter>
+            </Style>
+        </Style>
     </ControlTheme>
 </ResourceDictionary>

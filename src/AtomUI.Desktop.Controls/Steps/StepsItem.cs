@@ -23,6 +23,8 @@ namespace AtomUI.Desktop.Controls;
 // inherited owner. Controls[Steps] therefore reaches the item titles, tails, icons and motion.
 [TokenOwnerTransparent]
 [PseudoClasses(
+    StepsItemPseudoClass.Omitted,
+    StepsItemPseudoClass.Ellipsis,
     StepsItemPseudoClass.ItemHeaderForegroundOverride,
     StepsItemPseudoClass.ItemSubHeaderForegroundOverride,
     StepsItemPseudoClass.ItemRailBackgroundOverride)]
@@ -189,6 +191,16 @@ public class StepsItem : AbstractStepsItem
 
     #region 内部协作 API
 
+    private bool _isCollapsed;
+
+    internal void ApplyCollapsedState(bool collapsed, bool ellipsis)
+    {
+        _isCollapsed = collapsed;
+        PseudoClasses.Set(StepsItemPseudoClass.Omitted, collapsed && !ellipsis);
+        PseudoClasses.Set(StepsItemPseudoClass.Ellipsis, ellipsis);
+        UpdateCanInvoke();
+    }
+
     internal void ApplyDesktopConnectorStatus(StepsStatus status)
     {
         ConnectorStatus = status;
@@ -218,6 +230,7 @@ public class StepsItem : AbstractStepsItem
     /// </summary>
     private protected override void OnOwnerDetached()
     {
+        ApplyCollapsedState(false, false);
         ConnectorStatus = StepsStatus.Wait;
         CanInvoke = false;
         IsProgressVisible = false;
@@ -352,7 +365,7 @@ public class StepsItem : AbstractStepsItem
 
     private void UpdateCanInvoke()
     {
-        CanInvoke = Owner is Steps && IsItemClickable && IsEffectivelyEnabled;
+        CanInvoke = !_isCollapsed && Owner is Steps && IsItemClickable && IsEffectivelyEnabled;
     }
 
     private void InvokeFromPointer(PointerReleasedEventArgs args)

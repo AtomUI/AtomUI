@@ -400,3 +400,7 @@ Percent.HasValue
 | 生命周期 | 容器 owner 释放、语义样式投影建立与释放、直接/生成/回收容器、模板重套、detach/reattach、交互反馈和资源订阅释放。 |
 | Semantic Part | descriptor、路由、marker 同步、生成的 Style 应用与 Gallery 预览。 |
 | 文档 | `git diff --check`、相对链接。 |
+
+## 折叠长流程
+
+`MaxCount` 为可空整数，默认 `null` 展示全部，指定时至少为 3。首尾和当前步优先保留，其余位置依次从当前步两侧和两端补齐。每段隐藏区间显示一个不可操作的省略号。省略号不占真实步骤名额。`Initial`、`Current` 和 `CurrentChangeRequested` 仍按照原始编号工作。窄容器中可设置 `TitlePlacement="Vertical"`，将标题放到编号下面，减少长标题折行。

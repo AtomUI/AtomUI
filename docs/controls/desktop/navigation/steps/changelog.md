@@ -3,6 +3,10 @@
 本文档记录 Steps 控件级设计、API、主题契约、Token 和实现结构的变化。
 它不替代仓库根目录 CHANGELOG.md，也不作为正式版本发布说明。
 
+## 2026-12-23
+
+- 增加 `MaxCount` 和禁用的区间省略标记，保留真实步骤编号。
+
 ## 2026-12-13
 
 - **API 声明归属变更**。根控件的 `Current`、`Initial`、`Status`、`Orientation` 由 `AbstractSteps` 提供。步骤的 `SubHeader`、`SubHeaderTemplate`、`Icon`、`Status` 由 `AbstractStepsItem` 提供。属性名和常规 AXAML 用法保持不变。按声明类型查找属性或注册字段的调用方应改查基类或包含继承成员。派生控件通过 `CreateStepsItem` 提供桌面容器。

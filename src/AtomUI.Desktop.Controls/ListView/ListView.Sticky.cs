@@ -36,11 +36,12 @@ public partial class ListView
     public bool ScrollToGroup(object key)
     {
         ArgumentNullException.ThrowIfNull(key);
-        return ScrollToGroupCore(key, null);
+        return ScrollToGroupCore(key, null, out _);
     }
 
-    private bool ScrollToGroupCore(object key, ListGroupPath? path)
+    private bool ScrollToGroupCore(object key, ListGroupPath? path, out GroupHeaderItem? header)
     {
+        header = null;
         if (!IsGroupEnabled || _groupScroll is not { } scroll || !this.IsAttachedToVisualTree())
         {
             return false;
@@ -53,7 +54,8 @@ public partial class ListView
             {
                 ScrollIntoView(index);
                 scroll.UpdateLayout();
-                if (ContainerFromIndex(index)?.TranslatePoint(default, scroll) is not { } position)
+                header = ContainerFromIndex(index) as GroupHeaderItem;
+                if (header?.TranslatePoint(default, scroll) is not { } position)
                 {
                     return false;
                 }

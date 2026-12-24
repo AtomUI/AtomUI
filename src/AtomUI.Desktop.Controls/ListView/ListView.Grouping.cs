@@ -22,15 +22,23 @@ public partial class ListView
             return;
         }
 
+        GroupHeaderItem? rowHeader = null;
         if (ReferenceEquals(_stickyHost?.Child, header))
         {
-            ScrollToGroupCore(key.Key, key);
+            ScrollToGroupCore(key.Key, key, out rowHeader);
         }
         if (!collapsed.Add(key))
         {
             collapsed.Remove(key);
         }
-        header.IsGroupExpanded = !collapsed.Contains(key);
+        var expanded = !collapsed.Contains(key);
+        header.IsGroupExpanded = expanded;
+        // A sticky toggle reveals the original header before its children change.
+        // The row survives the indexed update, so container preparation will not refresh its arrow.
+        if (rowHeader is not null)
+        {
+            rowHeader.IsGroupExpanded = expanded;
+        }
         if (!presentation.ApplyGroup(view, key, collapsed))
         {
             presentation.Rebuild(view, collapsed);

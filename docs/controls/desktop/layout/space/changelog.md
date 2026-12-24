@@ -2,6 +2,10 @@
 
 本文档记录 Space 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-23
+
+- `SpaceItemsAlignment` 追加 `Stretch`，支持按行拉伸。
+
 ## 2026-12-22
 
 - Fixed

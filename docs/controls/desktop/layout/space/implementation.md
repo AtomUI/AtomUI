@@ -88,3 +88,7 @@ GridLength 解析、语义样式和 Gallery 尺寸示例使用强类型入口，
 使用 [Space 专项](../../../../../tools/performances/AtomUI.Performance/Suites/Space/SpaceStateVerification.cs)检查间距优先级、
 紧凑位置、指针与焦点、填充项约束和移除行为。按改动补充临时验收，覆盖换行临界值、固定尺寸分隔符、
 可见性、模板工厂异常、批量移动、弱引用回收和各设计语言的渲染。Gallery 需实际加载延迟内容并操作尺寸档与滑块。
+
+## 交叉轴分配
+
+`FinishLine` 在 Stretch 下使用当前行的最大交叉轴长度分配排列槽，主轴间隙、测量、换行和分隔符可见性不变。直接由 Avalonia 在槽内应用子项尺寸与对齐，避免写回子项属性。

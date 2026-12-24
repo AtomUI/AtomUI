@@ -22,6 +22,11 @@ public enum SpaceItemsAlignment
     /// or at the right of a column.
     /// </summary>
     End,
+
+    /// <summary>
+    /// Gives each item the full height of its row or width of its column. Explicit sizes and alignment still apply.
+    /// </summary>
+    Stretch,
 }
 
 /// <summary>

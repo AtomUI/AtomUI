@@ -104,7 +104,7 @@ public abstract class AbstractSpace : Control,
 
     /// <summary>
     /// Placement of the items across their line when they differ in cross-axis size: at the start of the line,
-    /// centered in it, or at its end. The default is <see cref="SpaceItemsAlignment.Start" />.
+    /// centered in it, at its end, or stretched to fill it. The default is <see cref="SpaceItemsAlignment.Start" />.
     /// </summary>
     public SpaceItemsAlignment ItemsAlignment
     {
@@ -515,14 +515,15 @@ public abstract class AbstractSpace : Control,
                 var slot = GetSlot(child);
                 var v = offsetV + (alignment switch
                 {
-                    SpaceItemsAlignment.Start => 0,
+                    SpaceItemsAlignment.Start or SpaceItemsAlignment.Stretch => 0,
                     SpaceItemsAlignment.Center => (lineV - slot.V) / 2,
                     SpaceItemsAlignment.End => lineV - slot.V,
                     _ => throw new ArgumentOutOfRangeException(nameof(ItemsAlignment))
                 });
+                var extent = alignment == SpaceItemsAlignment.Stretch ? lineV : slot.V;
                 child.Arrange(horizontal
-                    ? new Rect(inset.Left + u, inset.Top + v, slot.U, slot.V)
-                    : new Rect(inset.Left + v, inset.Top + u, slot.V, slot.U));
+                    ? new Rect(inset.Left + u, inset.Top + v, slot.U, extent)
+                    : new Rect(inset.Left + v, inset.Top + u, extent, slot.U));
                 u += slot.U + gap + extraGap;
             }
         }

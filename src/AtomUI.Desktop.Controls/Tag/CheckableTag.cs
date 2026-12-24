@@ -1,4 +1,5 @@
 using AtomUI.Controls.Commons;
+using AtomUI.Generated.AtomUIDesktopControls;
 using Avalonia;
 using Avalonia.Media;
 
@@ -34,4 +35,12 @@ public class CheckableTag : AbstractCheckableTag
     }
 
     #endregion
+
+    internal static CheckableTag CreateGroupItem()
+    {
+        var tag = new CheckableTag();
+        tag.PseudoClasses.Add(":group-item");
+        tag.Classes.Add(CheckableTagGroupSemanticParts.ItemClass);
+        return tag;
+    }
 }

@@ -60,7 +60,7 @@
     <Setter Property="MinHeight" Value="{atom:CheckableTagTokenResource TagLineHeight}" />
     <Setter Property="Padding" Value="{atom:CheckableTagTokenResource TagPadding}" />
 
-    <Style Selector="^.semantic-item">
+    <Style Selector="^:group-item">
         <Setter Property="IsMotionEnabled"
                 Value="{CompiledBinding $parent[atom:CheckableTagGroup].IsMotionEnabled}" />
     </Style>

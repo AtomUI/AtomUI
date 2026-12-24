@@ -1,6 +1,5 @@
 using System.Collections.Specialized;
 using AtomUI.Controls.Commons;
-using AtomUI.Generated.AtomUIDesktopControls;
 using Avalonia;
 using Avalonia.Collections;
 using Avalonia.Controls;
@@ -71,8 +70,9 @@ public partial class CheckableTagGroup : AbstractCheckableTagGroup
 
         private CheckableTag CreateTag(CheckableTagOptionItem option)
         {
-            var tag = new CheckableTag { DataContext = option.Source, IsChecked = option.IsChecked };
-            tag.Classes.Add(CheckableTagGroupSemanticParts.ItemClass);
+            var tag = CheckableTag.CreateGroupItem();
+            tag.DataContext = option.Source;
+            tag.IsChecked = option.IsChecked;
             ConfigureContent(tag, option);
             tag.IsCheckedChanged += HandleTagCheckedChanged;
             return tag;

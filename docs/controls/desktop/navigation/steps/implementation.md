@@ -295,11 +295,11 @@ Steps (public)
 
 整组自然宽度遵循实际排列几何：普通水平标题布局为「最大非末项宽度 × 非末项数量 + 末项宽度」；Navigation、Panel 和垂直标题布局为「最大 item 宽度 × 单元数量」；Inline 的单元数量额外包含非负 `Offset`。除 Panel 外，单元宽度保留 `MinItemWidth` 下限。隐藏 item 不参与自然宽度，空集合返回零尺寸。
 
-`DesiredSize` 只包含所需单元和 Inline 前导单元，不包含父容器提供的额外伸展空间。Arrange 仍以实际 `finalSize.Width` 使用共享份额算法；面板按可见项数量复用自然宽度与分配宽度数组。最终宽度变化时重新分配，按累积边界进行像素取整，相邻步骤共享同一条边。这样自然尺寸宿主不会被 Steps 撑满，固定宽度宿主仍能伸展；受限布局继续保留压缩与换行（份额模型见 overview.md 8.7）。
+`DesiredSize` 只包含所需单元和 Inline 前导单元，不包含父容器提供的额外伸展空间。Arrange 仍以实际 `finalSize.Width` 使用共享份额算法；面板按可见项数量复用自然宽度、内容宽度和分配宽度数组。最终宽度变化时重新分配，按累积边界进行像素取整，相邻步骤共享同一条边。这样自然尺寸宿主不会被 Steps 撑满，固定宽度宿主仍能伸展；受限布局继续保留压缩与换行（份额模型见 overview.md 8.7）。
 
 水平份额规则：
 
-- Horizontal Default + horizontal title：末项先保留内容宽度，其他项中超过平均份额的标题按自然宽度占位，再给剩余项均分余量。容器不足时所有 item 按自然宽度比例连续收缩（flex-shrink 语义），收缩下限为 `MinItemWidth`，触底的 item 冻结并退出分配，其余 item 继续分摊剩余缺口。容器比 item 数量 × 下限还窄时，item 停在下限并溢出容器。
+- Horizontal Default + horizontal title：末项先保留内容宽度，其他项中超过平均份额的标题按自然宽度占位，再给剩余项均分余量。测量时分别记录每项的自然宽度和扣除连接线后的内容宽度。容器不足时，先按相同比例压缩各条连接线及其两端间距。若仍不足，所有 item 按内容宽度比例连续收缩，收缩下限为 `MinItemWidth`，触底的 item 冻结并退出分配，其余 item 继续分摊剩余缺口。容器比 item 数量 × 下限还窄时，item 停在下限并溢出容器。
 - Horizontal Dot / OutlineDot / vertical title / Inline：item 等宽，indicator 居中，rail 从当前 indicator 指向下一项；Inline 的 dot 上方 rail 连通，content 不参与显示，`Offset` 在可见 item 前方保留同等数量的空 item 单元。
 - Horizontal Navigation：item 等宽。
 - Panel：强制水平 item 等宽；Indicator 和 Connector 隐藏，PanelArrow 在非末项外侧绘制可拉伸楔形。

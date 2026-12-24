@@ -72,6 +72,7 @@ internal class StepsPanel : Panel
     public static readonly IValueConverter PanelOrderConverter = new FuncValueConverter<int, int>(number => ~number);
 
     private double[] _itemBases        = [];
+    private double[] _contentBases     = [];
     private double[] _computedWidths   = [];
     private double   _computedForWidth = double.NaN;
 
@@ -149,6 +150,7 @@ internal class StepsPanel : Panel
         if (_itemBases.Length != count)
         {
             _itemBases = new double[count];
+            _contentBases = new double[count];
             _computedWidths = new double[count];
         }
 
@@ -163,7 +165,10 @@ internal class StepsPanel : Panel
             }
 
             child.Measure(natural);
-            _itemBases[index++] = child.DesiredSize.Width;
+            var basis = child.DesiredSize.Width;
+            var connector = child is StepsItem item ? item.MeasuredConnectorWidth : 0;
+            _itemBases[index] = basis;
+            _contentBases[index++] = Math.Max(0, basis - connector);
         }
         if (count == 0)
         {
@@ -222,14 +227,27 @@ internal class StepsPanel : Panel
         }
 
         var total = 0d;
+        var content = 0d;
         for (var i = 0; i < count; i++)
         {
             total += Math.Max(minimum, _itemBases[i]);
+            content += Math.Max(minimum, _contentBases[i]);
         }
 
         if (total <= availableWidth)
         {
             StretchItems(availableWidth, minimum);
+        }
+        else if (content <= availableWidth)
+        {
+            // Only the preceding items have rails. Shrinking their whole widths proportionally can
+            // erase the last heading while those rails still have space to give up.
+            var fraction = (availableWidth - content) / (total - content);
+            for (var i = 0; i < count; i++)
+            {
+                var body = Math.Max(minimum, _contentBases[i]);
+                _computedWidths[i] = body + (Math.Max(minimum, _itemBases[i]) - body) * fraction;
+            }
         }
         else
         {
@@ -282,7 +300,7 @@ internal class StepsPanel : Panel
         {
             var active = 0d;
             var remaining = availableWidth;
-            foreach (var basis in _itemBases)
+            foreach (var basis in _contentBases)
             {
                 if (basis * scale <= minimum)
                 {
@@ -306,9 +324,9 @@ internal class StepsPanel : Panel
             scale = remaining / active;
         }
 
-        for (var i = 0; i < _itemBases.Length; i++)
+        for (var i = 0; i < _contentBases.Length; i++)
         {
-            _computedWidths[i] = Math.Max(minimum, _itemBases[i] * scale);
+            _computedWidths[i] = Math.Max(minimum, _contentBases[i] * scale);
         }
     }
 

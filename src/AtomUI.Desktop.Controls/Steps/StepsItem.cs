@@ -155,6 +155,9 @@ public class StepsItem : AbstractStepsItem
         set => SetValue(ItemRailBackgroundProperty, value);
     }
 
+    internal double MeasuredConnectorWidth =>
+        VisualChildren is [StepsItemLayoutPanel layout] ? layout.MeasuredConnectorWidth : 0;
+
     private StepsStatus _connectorStatus = StepsStatus.Wait;
 
     internal StepsStatus ConnectorStatus

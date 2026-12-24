@@ -123,6 +123,8 @@ internal class StepsItemLayoutPanel : Panel
 
     #region 内部属性定义
 
+    internal double MeasuredConnectorWidth { get; private set; }
+
     internal static readonly StyledProperty<bool> UseStepLayoutTokenResourcesProperty =
         AvaloniaProperty.Register<StepsItemLayoutPanel, bool>(nameof(UseStepLayoutTokenResources));
 
@@ -274,6 +276,9 @@ internal class StepsItemLayoutPanel : Panel
                     Math.Max(0, PreferredHorizontalConnectorLength)),
                 connector.Height);
         }
+        MeasuredConnectorWidth = Orientation == Orientation.Horizontal &&
+                                 EffectiveTitlePlacement == Orientation.Horizontal &&
+                                 connectorControl is { IsVisible: true } ? connector.Width : 0;
         if (EffectiveTitlePlacement == Orientation.Horizontal)
         {
             var bodyHeightWithHeading = bodyHeight + Math.Max(0, indicator.Height - sectionHeadingHeight);

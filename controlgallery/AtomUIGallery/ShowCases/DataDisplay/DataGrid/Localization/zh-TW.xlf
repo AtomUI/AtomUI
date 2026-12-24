@@ -129,8 +129,8 @@
     </unit>
     <unit id="ExpandableRowDescription">
       <segment>
-        <source>When there's too much information to show and the table can't display all at once.</source>
-        <target state="translated">當需要展示的信息過多，表格無法一次性完整展示時使用。</target>
+        <source>Expand one row to see the mixed state. Use the header to expand or collapse all details on this page.</source>
+        <target state="translated">展開一列觀察表頭的混合狀態，再用表頭展開或收合本頁的全部明細。</target>
       </segment>
     </unit>
     <unit id="ExpandableRowTitle">

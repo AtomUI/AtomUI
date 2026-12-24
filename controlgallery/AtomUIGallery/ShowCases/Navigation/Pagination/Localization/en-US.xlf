@@ -68,7 +68,7 @@
     </unit>
     <unit id="MoreDescription">
       <segment>
-        <source>Hover or focus an ellipsis to reveal a five-page jump action.</source>
+        <source>Hover or focus an ellipsis to jump five pages. Change the page size to keep the previous first item in view.</source>
       </segment>
     </unit>
     <unit id="MoreTitle">

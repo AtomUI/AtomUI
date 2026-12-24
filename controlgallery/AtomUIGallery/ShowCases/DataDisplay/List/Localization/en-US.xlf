@@ -48,7 +48,7 @@
     </unit>
     <unit id="GroupDescription">
       <segment>
-        <source>Group data by a key. Select a group header to expand or collapse its rows.</source>
+        <source>Scroll to pin the current group header. Select it to collapse or expand the group.</source>
       </segment>
     </unit>
     <unit id="GroupTitle">

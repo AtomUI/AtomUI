@@ -561,7 +561,7 @@
                        x:DataType="vm:ExpandableRowDataType"
                            AttachedToVisualTree="HandleExampleDataGridAttached">
             <atom:DataGrid.Columns>
-                <atom:DataGridDetailExpanderColumn />
+                <atom:DataGridDetailExpanderColumn IsPageToggleVisible="True" />
                 <atom:DataGridTemplateColumn Header="{product:DataGridShowCaseLangResource P2HeaderName}">
                     <atom:DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:DataGridBaseInfo">

@@ -201,11 +201,21 @@
                                         atom:Splitter.DefaultSize="33%">
                                     <TextBlock Classes="splitter-label" Text="{product:SplitterShowCaseLangResource P2TextFirst}" />
                                 </Border>
-                                <Border Classes="splitter-panel alt" x:Name="ShowCollapsiblePanelSecond"
-                                        atom:Splitter.Collapsible="Always"
-                                        atom:Splitter.DefaultSize="34%">
-                                    <TextBlock Classes="splitter-label" Text="{product:SplitterShowCaseLangResource P2TextSecond}" />
-                                </Border>
+                                <ContentControl x:Name="ShowCollapsiblePanelSecond"
+                                                atom:Splitter.Collapsible="Always"
+                                                atom:Splitter.DefaultSize="34%"
+                                                atom:Splitter.IsContentReleasedOnCollapse="True"
+                                                HorizontalContentAlignment="Stretch"
+                                                VerticalContentAlignment="Stretch"
+                                                Content="{product:SplitterShowCaseLangResource P2TextSecond}">
+                                    <ContentControl.ContentTemplate>
+                                        <DataTemplate x:DataType="x:String">
+                                            <Border Classes="splitter-panel alt">
+                                                <TextBlock Classes="splitter-label" Text="{Binding}" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </ContentControl.ContentTemplate>
+                                </ContentControl>
                                 <Border Classes="splitter-panel"
                                         atom:Splitter.Collapsible="Always"
                                         x:Name="ShowCollapsiblePanelThird">

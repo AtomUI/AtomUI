@@ -408,14 +408,28 @@
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TreeViewViewModel">
-        <atom:TreeView ItemsSource="{Binding AsyncLoadTreeNodes}"
-                       DataLoader="{Binding AsyncLoadTreeNodeLoader}">
-            <atom:TreeView.ItemTemplate>
-                <TreeDataTemplate ItemsSource="{Binding Children}" DataType="atom:ITreeItemNode">
-                    <atom:TextBlock Text="{Binding Header}" />
-                </TreeDataTemplate>
-            </atom:TreeView.ItemTemplate>
-        </atom:TreeView>
+        <StackPanel Spacing="8">
+            <WrapPanel>
+                <atom:LineEdit Width="164" Margin="0,0,8,4"
+                               AutomationProperties.Name="{product:TreeViewShowCaseLangResource NodePath}"
+                               Text="{Binding NavigationPath, Mode=TwoWay}" />
+                <atom:Button Margin="0,0,8,4" Content="{product:TreeViewShowCaseLangResource FindPath}"
+                             IsEnabled="{Binding !IsNavigating}" CommandParameter="{Binding #PathTree}"
+                             Click="HandleFindPath" />
+                <atom:Button Content="{product:TreeViewShowCaseLangResource CancelPath}"
+                             IsEnabled="{Binding IsNavigating}" Click="HandleCancelPath" />
+            </WrapPanel>
+            <TextBlock Text="{product:TreeViewShowCaseLangResource PathMissing}" TextWrapping="Wrap"
+                       IsVisible="{Binding IsPathMissing}" />
+            <atom:TreeView x:Name="PathTree" ItemsSource="{Binding AsyncLoadTreeNodes}"
+                           DataLoader="{Binding AsyncLoadTreeNodeLoader}">
+                <atom:TreeView.ItemTemplate>
+                    <TreeDataTemplate ItemsSource="{Binding Children}" DataType="atom:ITreeItemNode">
+                        <atom:TextBlock Text="{Binding Header}" />
+                    </TreeDataTemplate>
+                </atom:TreeView.ItemTemplate>
+            </atom:TreeView>
+        </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>

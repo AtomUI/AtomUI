@@ -81,8 +81,8 @@
     </unit>
     <unit id="MoreDescription">
       <segment>
-        <source>Hover or focus an ellipsis to reveal a five-page jump action.</source>
-        <target state="translated">懸停或聚焦省略號可顯示跨 5 頁跳轉操作。</target>
+        <source>Hover or focus an ellipsis to jump five pages. Change the page size to keep the previous first item in view.</source>
+        <target state="translated">停留或聚焦於省略號可跳轉五頁。切換每頁筆數後，原頁首筆仍在目前頁面。</target>
       </segment>
     </unit>
     <unit id="MoreTitle">

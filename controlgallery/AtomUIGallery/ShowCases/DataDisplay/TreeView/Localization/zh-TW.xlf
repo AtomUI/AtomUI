@@ -3,8 +3,8 @@
   <file id="AtomUIGallery.Localization.TreeViewShowCaseLangResourceKind">
     <unit id="AsyncLoadDataDescription">
       <segment>
-        <source>To load data asynchronously when click to expand a treeNode.</source>
-        <target state="translated">點擊展開 treeNode 時異步加載數據。</target>
+        <source>Find 0/0-1/0-1-0 to load its ancestors. Cancel while loading, or try 0/missing and then retry the original path.</source>
+        <target state="translated">定位 0/0-1/0-1-0 會逐層載入節點。載入時可取消，也可輸入 0/missing 測試找不到節點，再用原路徑重試。</target>
       </segment>
     </unit>
     <unit id="AsyncLoadDataTitle">
@@ -635,6 +635,30 @@
       <segment>
         <source>Tree with line</source>
         <target state="translated">帶連接線的樹</target>
+      </segment>
+    </unit>
+    <unit id="FindPath">
+      <segment>
+        <source>Find node</source>
+        <target state="translated">定位節點</target>
+      </segment>
+    </unit>
+    <unit id="CancelPath">
+      <segment>
+        <source>Cancel</source>
+        <target state="translated">取消</target>
+      </segment>
+    </unit>
+    <unit id="PathMissing">
+      <segment>
+        <source>Node not found. Check the path and try again.</source>
+        <target state="translated">找不到節點，請檢查路徑後重試。</target>
+      </segment>
+    </unit>
+    <unit id="NodePath">
+      <segment>
+        <source>Node path</source>
+        <target state="translated">節點路徑</target>
       </segment>
     </unit>
   </file>

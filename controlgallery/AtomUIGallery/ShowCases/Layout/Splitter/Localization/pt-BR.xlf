@@ -273,8 +273,8 @@
     </unit>
     <unit id="ShowCollapsibleIconDescription">
       <segment>
-        <source>Three panels with hover and always-visible collapsible icons.</source>
-        <target state="translated">Três painéis com sobreposição e always-visível collapsible ícones.</target>
+        <source>Choose when to show the collapse icons. Collapse the middle panel to release its view, then expand it to recreate the view from the same data.</source>
+        <target state="translated">Escolha quando mostrar os ícones. Recolha o painel central para liberar a visualização e expanda-o para recriá-la com os mesmos dados.</target>
       </segment>
     </unit>
     <unit id="ShowCollapsibleIconTitle">

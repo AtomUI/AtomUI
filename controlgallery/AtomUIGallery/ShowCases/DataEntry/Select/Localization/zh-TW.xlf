@@ -621,8 +621,8 @@
     </unit>
     <unit id="TagsDescription">
       <segment>
-        <source>Allow user to select tags from list or input custom tag.</source>
-        <target state="translated">允許用戶從列表中選擇標籤或輸入自定義標籤。</target>
+        <source>Choose an option or paste red,blue,red to create two tags. Commas and semicolons separate values.</source>
+        <target state="translated">可選現有項目，或貼上 red,blue,red 建立兩個標籤。以逗號或分號分隔。</target>
       </segment>
     </unit>
     <unit id="TagsTitle">

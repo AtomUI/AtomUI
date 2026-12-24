@@ -108,7 +108,7 @@
     </unit>
     <unit id="ExpandableRowDescription">
       <segment>
-        <source>When there's too much information to show and the table can't display all at once.</source>
+        <source>Expand one row to see the mixed state. Use the header to expand or collapse all details on this page.</source>
       </segment>
     </unit>
     <unit id="ExpandableRowTitle">

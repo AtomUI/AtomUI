@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:sys="using:System"
              xmlns:v="using:AtomUIGallery.Workspace.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="AtomUIGallery.ShowCases.DatePicker.DatePickerShowCase"
@@ -115,6 +116,14 @@
                              PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextSelectQuarter}" />
             <atom:DatePicker PickerMode="Year"
                              PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextSelectYear}" />
+            <atom:DatePicker IsMultipleEnabled="True" MaxWidth="340"
+                             PlaceholderText="{product:DatePickerShowCaseLangResource P2PlaceholderTextSelectDate}">
+                <atom:DatePicker.DateTagTemplate>
+                    <DataTemplate x:DataType="sys:DateTime">
+                        <TextBlock Text="{Binding StringFormat='{}{0:MMM d}'}" />
+                    </DataTemplate>
+                </atom:DatePicker.DateTagTemplate>
+            </atom:DatePicker>
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>

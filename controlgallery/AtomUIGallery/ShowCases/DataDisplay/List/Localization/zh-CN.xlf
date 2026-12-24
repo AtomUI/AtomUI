@@ -57,8 +57,8 @@
     </unit>
     <unit id="GroupDescription">
       <segment>
-        <source>Group data by a key. Select a group header to expand or collapse its rows.</source>
-        <target state="translated">按键值对数据分组。操作组标题即可展开或收起该组。</target>
+        <source>Scroll to pin the current group header. Select it to collapse or expand the group.</source>
+        <target state="translated">滚动时当前组标题吸顶。点击标题可折叠或展开该组。</target>
       </segment>
     </unit>
     <unit id="GroupTitle">

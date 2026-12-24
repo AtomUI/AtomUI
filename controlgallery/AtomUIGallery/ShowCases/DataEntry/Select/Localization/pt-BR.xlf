@@ -621,8 +621,8 @@
     </unit>
     <unit id="TagsDescription">
       <segment>
-        <source>Allow user to select tags from list or input custom tag.</source>
-        <target state="translated">Permitir usuário para selecionar tags de lista ou entrada personalizado tag.</target>
+        <source>Choose an option or paste red,blue,red to create two tags. Commas and semicolons separate values.</source>
+        <target state="translated">Escolha uma opção ou cole red,blue,red para criar duas etiquetas. Separe os valores por vírgulas ou ponto e vírgula.</target>
       </segment>
     </unit>
     <unit id="TagsTitle">

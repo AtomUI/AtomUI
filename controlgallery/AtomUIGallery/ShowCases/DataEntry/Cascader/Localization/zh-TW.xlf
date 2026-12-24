@@ -3,8 +3,8 @@
   <file id="AtomUIGallery.Localization.CascaderShowCaseLangResourceKind">
     <unit id="BasicCascaderViewDescription">
       <segment>
-        <source>The most basic usage.</source>
-        <target state="translated">最基礎的用法。</target>
+        <source>In the second panel, check a parent and then a child. Each keeps its own selection.</source>
+        <target state="translated">在第二個面板分別勾選父項和子項，兩者獨立保留勾選狀態。</target>
       </segment>
     </unit>
     <unit id="BasicCascaderViewTitle">

@@ -187,7 +187,7 @@
                             <atom:FlyoutHost TriggerType="Hover">
                                 <atom:FlyoutHost.Flyout>
                                     <atom:Flyout>
-                                        <atom:QRCode Value="https://atomui.net" IsBordered="False" />
+                                        <atom:QRCode Value="https://atomui.net" IsBordered="False" QuietZone="4" />
                                     </atom:Flyout>
                                 </atom:FlyoutHost.Flyout>
                                 <atom:Button ButtonType="Primary" Content="{product:QRCodeShowCaseLangResource P2ContentHoverMe}" />

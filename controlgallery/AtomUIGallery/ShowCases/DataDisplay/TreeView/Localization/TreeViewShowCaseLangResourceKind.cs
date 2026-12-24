@@ -108,5 +108,21 @@ public enum TreeViewShowCaseLangResourceKind
     P2HeaderChildNode,
     P2HeaderNodeFallback,
     P2HeaderNewNodeFormat,
-    P2HeaderRenamedFormat
+    P2HeaderRenamedFormat,
+    /// <summary>
+    /// Label of the button that reveals the node at the entered path.
+    /// </summary>
+    FindPath,
+    /// <summary>
+    /// Label of the button that cancels navigation while children load.
+    /// </summary>
+    CancelPath,
+    /// <summary>
+    /// Message shown when the tree cannot resolve the entered path.
+    /// </summary>
+    PathMissing,
+    /// <summary>
+    /// Accessible name of the path input.
+    /// </summary>
+    NodePath
 }

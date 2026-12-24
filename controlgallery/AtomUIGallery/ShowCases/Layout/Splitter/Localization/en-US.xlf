@@ -228,7 +228,7 @@
     </unit>
     <unit id="ShowCollapsibleIconDescription">
       <segment>
-        <source>Three panels with hover and always-visible collapsible icons.</source>
+        <source>Choose when to show the collapse icons. Collapse the middle panel to release its view, then expand it to recreate the view from the same data.</source>
       </segment>
     </unit>
     <unit id="ShowCollapsibleIconTitle">

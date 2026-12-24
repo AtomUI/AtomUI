@@ -57,8 +57,8 @@
     </unit>
     <unit id="GroupDescription">
       <segment>
-        <source>Group data by a key. Select a group header to expand or collapse its rows.</source>
-        <target state="translated">Agrupe os dados por uma chave. Selecione o cabeçalho para expandir ou recolher o grupo.</target>
+        <source>Scroll to pin the current group header. Select it to collapse or expand the group.</source>
+        <target state="translated">Role para fixar o cabeçalho do grupo atual no topo. Selecione-o para recolher ou expandir o grupo.</target>
       </segment>
     </unit>
     <unit id="GroupTitle">

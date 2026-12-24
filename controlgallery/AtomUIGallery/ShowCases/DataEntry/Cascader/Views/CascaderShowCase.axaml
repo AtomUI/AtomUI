@@ -696,7 +696,7 @@
             <atom:CascaderView OptionsSource="{Binding BasicCascaderViewNodes}" />
 
             <atom:CascaderView OptionsSource="{Binding BasicCheckableCascaderViewNodes}"
-                               IsCheckable="True" />
+                               IsCheckable="True" IsCheckStrictly="True" />
 
             <atom:CascaderView />
         </StackPanel>

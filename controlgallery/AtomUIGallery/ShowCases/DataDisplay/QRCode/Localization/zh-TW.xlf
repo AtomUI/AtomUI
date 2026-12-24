@@ -3,8 +3,8 @@
   <file id="AtomUIGallery.Localization.QRCodeShowCaseLangResourceKind">
     <unit id="AdvancedUsageDescription">
       <segment>
-        <source>Example with a popover card.</source>
-        <target state="translated">帶氣泡卡片的例子。</target>
+        <source>Hover to open the code. A four-module quiet zone separates it from the edge.</source>
+        <target state="translated">停留以查看 QR Code。圖碼四周各保留四個模組的空白。</target>
       </segment>
     </unit>
     <unit id="AdvancedUsageTitle">

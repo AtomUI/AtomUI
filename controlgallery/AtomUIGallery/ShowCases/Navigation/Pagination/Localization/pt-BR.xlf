@@ -81,8 +81,8 @@
     </unit>
     <unit id="MoreDescription">
       <segment>
-        <source>Hover or focus an ellipsis to reveal a five-page jump action.</source>
-        <target state="translated">Passe o mouse ou foque nas reticências para revelar uma ação de salto de cinco páginas.</target>
+        <source>Hover or focus an ellipsis to jump five pages. Change the page size to keep the previous first item in view.</source>
+        <target state="translated">Passe o cursor ou foque as reticências para saltar cinco páginas. Ao mudar o tamanho da página, o primeiro item anterior continua visível.</target>
       </segment>
     </unit>
     <unit id="MoreTitle">

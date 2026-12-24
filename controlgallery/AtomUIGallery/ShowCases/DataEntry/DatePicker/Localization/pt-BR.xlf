@@ -3,8 +3,8 @@
   <file id="AtomUIGallery.Localization.DatePickerShowCaseLangResourceKind">
     <unit id="BasicDescription">
       <segment>
-        <source>Click DatePicker, and then we could select or input a date in panel.</source>
-        <target state="translated">Clique DatePicker, e then nós could selecionar ou entrada a dados em painel.</target>
+        <source>Pick a day, week, month, quarter or year. In the last field select several dates, confirm, then use Tab and Enter to remove one date.</source>
+        <target state="translated">Escolha um dia, semana, mês, trimestre ou ano. No último campo, confirme várias datas e use Tab e Enter para remover uma delas.</target>
       </segment>
     </unit>
     <unit id="BasicTitle">

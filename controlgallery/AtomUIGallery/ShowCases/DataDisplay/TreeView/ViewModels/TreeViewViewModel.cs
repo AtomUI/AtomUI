@@ -16,6 +16,36 @@ public class TreeViewViewModel : ReactiveObject, IRoutableViewModel
 
     public string? UrlPathSegment => ID.ToString();
 
+    private string? _navigationPath = "0/0-1/0-1-0";
+    /// <summary>
+    /// Slash-separated node keys to pass to the tree navigation example.
+    /// </summary>
+    public string? NavigationPath
+    {
+        get => _navigationPath;
+        set => this.RaiseAndSetIfChanged(ref _navigationPath, value);
+    }
+
+    private bool _isPathMissing;
+    /// <summary>
+    /// Whether the last completed lookup failed to find a node.
+    /// </summary>
+    public bool IsPathMissing
+    {
+        get => _isPathMissing;
+        set => this.RaiseAndSetIfChanged(ref _isPathMissing, value);
+    }
+
+    private bool _isNavigating;
+    /// <summary>
+    /// Whether a path lookup is in progress and can be canceled.
+    /// </summary>
+    public bool IsNavigating
+    {
+        get => _isNavigating;
+        set => this.RaiseAndSetIfChanged(ref _isNavigating, value);
+    }
+
     private IList<TreeNodePath>? _basicTreeViewDefaultExpandedPaths;
     public IList<TreeNodePath>? BasicTreeViewDefaultExpandedPaths
     {

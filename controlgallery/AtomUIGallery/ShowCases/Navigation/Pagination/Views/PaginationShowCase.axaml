@@ -154,7 +154,8 @@
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:PaginationViewModel">
                             <atom:ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-                                <atom:Pagination Total="500" CurrentPage="6" IsShowSizeChanger="True" />
+                                <atom:Pagination Total="500" CurrentPage="6" IsShowSizeChanger="True"
+                                                 IsPagePositionPreserved="True" />
                             </atom:ScrollViewer>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>

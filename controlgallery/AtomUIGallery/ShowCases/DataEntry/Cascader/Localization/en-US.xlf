@@ -3,7 +3,7 @@
   <file id="AtomUIGallery.Localization.CascaderShowCaseLangResourceKind">
     <unit id="BasicCascaderViewDescription">
       <segment>
-        <source>The most basic usage.</source>
+        <source>In the second panel, check a parent and then a child. Each keeps its own selection.</source>
       </segment>
     </unit>
     <unit id="BasicCascaderViewTitle">

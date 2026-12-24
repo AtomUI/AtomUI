@@ -76,6 +76,7 @@
                             <DataTemplate x:DataType="vm:ListViewModel">
                                 <atom:ListView ItemsSource="{Binding GroupListItems}"
                                                IsGroupEnabled="True"
+                                               IsGroupHeaderSticky="True"
                                                IsGroupExpansionEnabled="True"
                                                Height="300" />
                             </DataTemplate>

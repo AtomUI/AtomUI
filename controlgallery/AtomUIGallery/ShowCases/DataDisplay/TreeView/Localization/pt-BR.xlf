@@ -3,8 +3,8 @@
   <file id="AtomUIGallery.Localization.TreeViewShowCaseLangResourceKind">
     <unit id="AsyncLoadDataDescription">
       <segment>
-        <source>To load data asynchronously when click to expand a treeNode.</source>
-        <target state="translated">Para load dados asynchronously quando clique para expand a treeNode.</target>
+        <source>Find 0/0-1/0-1-0 to load its ancestors. Cancel while loading, or try 0/missing and then retry the original path.</source>
+        <target state="translated">Localize 0/0-1/0-1-0 para carregar seus ancestrais. Cancele durante a carga ou teste 0/missing e tente novamente com o caminho inicial.</target>
       </segment>
     </unit>
     <unit id="AsyncLoadDataTitle">
@@ -635,6 +635,30 @@
       <segment>
         <source>Tree with line</source>
         <target state="translated">Árvore com linha</target>
+      </segment>
+    </unit>
+    <unit id="FindPath">
+      <segment>
+        <source>Find node</source>
+        <target state="translated">Localizar nó</target>
+      </segment>
+    </unit>
+    <unit id="CancelPath">
+      <segment>
+        <source>Cancel</source>
+        <target state="translated">Cancelar</target>
+      </segment>
+    </unit>
+    <unit id="PathMissing">
+      <segment>
+        <source>Node not found. Check the path and try again.</source>
+        <target state="translated">Nó não encontrado. Verifique o caminho e tente novamente.</target>
+      </segment>
+    </unit>
+    <unit id="NodePath">
+      <segment>
+        <source>Node path</source>
+        <target state="translated">Caminho do nó</target>
       </segment>
     </unit>
   </file>

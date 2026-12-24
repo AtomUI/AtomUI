@@ -3,8 +3,8 @@
   <file id="AtomUIGallery.Localization.DatePickerShowCaseLangResourceKind">
     <unit id="BasicDescription">
       <segment>
-        <source>Click DatePicker, and then we could select or input a date in panel.</source>
-        <target state="translated">點擊 DatePicker 後，可以在面板中選擇或輸入日期。</target>
+        <source>Pick a day, week, month, quarter or year. In the last field select several dates, confirm, then use Tab and Enter to remove one date.</source>
+        <target state="translated">可選日、週、月、季或年。在最後一個輸入框選取多個日期並確認，按 Tab 定位標籤後按 Enter 刪除該日。</target>
       </segment>
     </unit>
     <unit id="BasicTitle">

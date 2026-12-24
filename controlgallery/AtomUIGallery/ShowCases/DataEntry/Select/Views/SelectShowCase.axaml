@@ -281,6 +281,7 @@
         <StackPanel Orientation="Vertical" Spacing="10">
             <atom:Select Name="TagsModeSelect"
                          Mode="Tags"
+                         TokenSeparators=",;，；"
                          PlaceholderText="{product:SelectShowCaseLangResource P2PlaceholderTextTagsMode}"
                          HorizontalAlignment="Stretch"
                          IsSearchEnabled="True"

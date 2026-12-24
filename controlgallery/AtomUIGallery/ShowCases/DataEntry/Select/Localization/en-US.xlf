@@ -518,7 +518,7 @@
     </unit>
     <unit id="TagsDescription">
       <segment>
-        <source>Allow user to select tags from list or input custom tag.</source>
+        <source>Choose an option or paste red,blue,red to create two tags. Commas and semicolons separate values.</source>
       </segment>
     </unit>
     <unit id="TagsTitle">

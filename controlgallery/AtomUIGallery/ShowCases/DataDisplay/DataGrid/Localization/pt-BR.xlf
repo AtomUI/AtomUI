@@ -129,8 +129,8 @@
     </unit>
     <unit id="ExpandableRowDescription">
       <segment>
-        <source>When there's too much information to show and the table can't display all at once.</source>
-        <target state="translated">Quando há's too much informação para mostrar e o tabela pode't exibir all at once.</target>
+        <source>Expand one row to see the mixed state. Use the header to expand or collapse all details on this page.</source>
+        <target state="translated">Expanda uma linha para ver o estado misto. Use o cabeçalho para expandir ou recolher todos os detalhes desta página.</target>
       </segment>
     </unit>
     <unit id="ExpandableRowTitle">

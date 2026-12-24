@@ -16,6 +16,7 @@ public partial class TreeViewShowCase : GalleryReactiveUserControl<TreeViewViewM
     public const string LanguageId = nameof(TreeViewShowCase);
 
     private AtomUI.Desktop.Controls.TreeViewItem? _contextMenuTargetItem;
+    private CancellationTokenSource? _navigation;
 
     public TreeViewShowCase()
     {
@@ -44,6 +45,7 @@ public partial class TreeViewShowCase : GalleryReactiveUserControl<TreeViewViewM
 
                 Disposable.Create(() =>
                 {
+                    _navigation?.Cancel();
                     viewModel.BasicTreeViewDefaultExpandedPaths = null;
                     viewModel.BasicTreeViewDefaultSelectedPaths = null;
                     viewModel.BasicTreeViewDefaultCheckedPaths  = null;
@@ -382,6 +384,41 @@ public partial class TreeViewShowCase : GalleryReactiveUserControl<TreeViewViewM
             new TreeNodePath("0-0/0-0-0")
         ];
     }
+
+    private async void HandleFindPath(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Avalonia.Controls.Button
+            {
+                CommandParameter: AtomUI.Desktop.Controls.TreeView tree,
+                DataContext: TreeViewViewModel model
+            } || model.IsNavigating)
+        {
+            return;
+        }
+
+        using var request = new CancellationTokenSource();
+        _navigation = request;
+        model.IsPathMissing = false;
+        model.IsNavigating = true;
+        try
+        {
+            var path = new TreeNodePath(model.NavigationPath?.Trim() ?? string.Empty);
+            var found = await tree.ScrollToPathAsync(path, select: true, focus: true,
+                cancellationToken: request.Token);
+            model.IsPathMissing = !found && !request.IsCancellationRequested;
+        }
+        catch (OperationCanceledException) when (request.IsCancellationRequested)
+        {
+            model.IsPathMissing = false;
+        }
+        finally
+        {
+            _navigation = null;
+            model.IsNavigating = false;
+        }
+    }
+
+    private void HandleCancelPath(object? sender, RoutedEventArgs e) => _navigation?.Cancel();
 
     private void InitAsyncLoadTreeNodes(TreeViewViewModel viewModel)
     {

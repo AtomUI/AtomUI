@@ -3,7 +3,7 @@
   <file id="AtomUIGallery.Localization.QRCodeShowCaseLangResourceKind">
     <unit id="AdvancedUsageDescription">
       <segment>
-        <source>Example with a popover card.</source>
+        <source>Hover to open the code. A four-module quiet zone separates it from the edge.</source>
       </segment>
     </unit>
     <unit id="AdvancedUsageTitle">

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFrameworks>$(CheckFrameworks)</TargetFrameworks>
+        <OutputType>Exe</OutputType>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="AtomUI.Desktop.Controls" Version="[$(AtomUIVersion)]" />
+        <PackageReference Include="AtomUI.Desktop.Controls.Themes.AntDesign" Version="[$(AtomUIVersion)]" />
+        <PackageReference Include="AtomUI.I18n.PtBR" Version="[$(AtomUIVersion)]" />
+        <PackageReference Include="AtomUI.Generator" Version="[$(AtomUIVersion)]" PrivateAssets="all" />
+        <PackageReference Include="Avalonia.Headless" Version="[$(AvaloniaVersion)]" />
+    </ItemGroup>
+</Project>

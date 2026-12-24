@@ -5,7 +5,7 @@
 # Flow: preflight leftover processes -> count tests per project -> run with progress/ETA/stall warnings -> summary
 #
 # Usage:
-#   scripts/run-full-regression.sh [--projects p1,p2] [--with-integration] [--filter FX] [--stall seconds] [--prune]
+#   scripts/run-full-regression.sh [--projects p1,p2] [--with-integration] [--filter FX] [--stall seconds] [--prune] [--require-all]
 #
 # End-to-end integration tests are skipped by default (a real pack + a temporary NuGet feed + a consumer
 # build, 6-8 minutes per project);
@@ -24,14 +24,15 @@ STALL=120       # seconds without progress before a stall warning
 FILTER=""
 PRUNE=0
 WITH_INTEGRATION=0
+REQUIRE_ALL=0     # releases: every counted test must pass, a skipped or missing one fails the run
 EXPLICIT_PROJECTS=0
 
 # Default project set: ordered by expected duration, longest suites first so that problems show early
 PROJECTS=(
-    AtomUIGallery.Tests
     AtomUI.Generator.Tests
     AtomUI.TypeMap.Linker.Tests
     AtomUI.Core.Tests
+    AtomUI.OfficialPackages.Tests
     AtomUI.DesignLanguages.Shadcn.Tests
     AtomUI.DesignLanguages.PrimeNG.Tests
     AtomUI.DesignLanguages.Parity.Tests
@@ -61,6 +62,7 @@ while [ $# -gt 0 ]; do
         --filter)   FILTER="$2"; shift 2 ;;
         --stall)    STALL="$2"; shift 2 ;;
         --prune)    PRUNE=1; shift ;;
+        --require-all) REQUIRE_ALL=1; shift ;;
         -h|--help)  usage 0 ;;
         *)          echo "[ERROR] 未知参数: $1"; usage 2 ;;
     esac
@@ -182,6 +184,10 @@ run_one() { # $1=project name $2=expected count $3=tests completed so far
     skipped=$(grep -cE '^  Skipped ' "$log" || true)
     grep -E '^  Failed ' "$log" | sed 's/^  Failed //' | awk -v p="$p" '{ print p ": " $0 }' >> "$FAILURES"
     local dur=$(( $(date +%s) - t0 ))
+    if [ "$REQUIRE_ALL" -eq 1 ] && [ "$rc" -eq 0 ] && { [ "$expected" -eq 0 ] || [ "$passed" -ne "$expected" ]; }; then
+        echo "$p: 应执行 $expected 个测试, 实际通过 $passed 个, 跳过 $skipped 个" >> "$FAILURES"
+        rc=1
+    fi
     local mark="✔"
     [ "$rc" -ne 0 ] && mark="✘"
     echo "[RUN] $p DONE $mark passed=$passed failed=$failed skipped=$skipped rc=$rc ($(fmt_clock $dur))"

@@ -562,7 +562,8 @@ python3 scripts/verification/test.py self-test
 python3 scripts/verification/test.py metrics
 ```
 
-`.github/workflows/verify-affected.yml` 在 PR 上按基线选择测试，保存短期紧凑报告；手动 workflow 的 full test phase
+`.github/workflows/verify-affected.yml` 只验证库，传入 `--without-gallery` 排除依赖 Gallery 的项目。
+Gallery 由 `.github/workflows/verify-gallery.yml` 单独验证。前者在 PR 上按基线选择测试，保存短期紧凑报告；手动 workflow 的 full test phase
 是 CI 例外，仍使用 `test.py --tests-only` 生成机器可读证据。agent 本地最终全量只使用带进度、ETA、继续收集失败的脚本。
 全量脚本失败时通过 `[DIAGNOSTICS]` 输出系统临时目录中的项目日志路径，保留完整异常、断言与清理阶段的栈；
 不得只根据测试名推断失败原因。成功项目日志自动清理，失败日志在完成排障后清理，不写入仓库测试产物目录。

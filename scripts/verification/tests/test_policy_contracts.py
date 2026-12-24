@@ -623,7 +623,7 @@ class RealPolicyContracts(unittest.TestCase):
         cases = [
             ("tests/fixtures/LanguagePackEndToEnd/Module/Localization/Welcome/en-US.xlf", "LanguagePackEndToEndTests"),
             ("tests/AtomUI.Core.Tests/Localization/Generated/en-US.xlf", "ApplicationLocalizationStartupTests"),
-            ("build/Versions.props", "GalleryVersionInfoTests"),
+            ("controlgallery/Versions.props", "GalleryVersionInfoTests"),
             (".github/workflows/release-nuget-packages.yml", "NuGetPackagingTests"),
             ("controlgallery/AtomUIGallery.Desktop/Program.cs", "AtomUIGalleryModuleTests"),
         ]
@@ -632,6 +632,17 @@ class RealPolicyContracts(unittest.TestCase):
                 plan = self.planner.plan([changed])
                 names = {c.rsplit(".", 1)[-1] for job in plan["tests"] for c in job["classes"]}
                 self.assertIn(expected, names)
+
+    def test_library_verification_leaves_out_every_project_that_depends_on_the_gallery(self):
+        full = self.planner.plan([], scope="full")
+        catalog = self.planner.plan(["src/AtomUI.Controls/Localization/Common/en-US.xlf"])
+        self.assertIn("tests/AtomUIGallery.Tests/AtomUIGallery.Tests.csproj", {job["project"] for job in full["tests"]})
+        for plan in (full, catalog):
+            library = self.planner.without_gallery(plan)
+            projects = {job["project"] for job in library["tests"]} | set(library["builds"])
+            self.assertIn("tests/AtomUI.OfficialPackages.Tests/AtomUI.OfficialPackages.Tests.csproj", projects)
+            for project in projects:
+                self.assertFalse([d for d in self.planner.dependencies[project] if "allery" in d], project)
 
     def test_localization_integration_acceptance_is_selected_by_contract_boundary(self):
         cases = [

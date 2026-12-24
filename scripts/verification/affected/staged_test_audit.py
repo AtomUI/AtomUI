@@ -33,7 +33,7 @@ _CORE_CONTRACT_PATHS = (
     "tests/AtomUI.Controls.Tests/Motion/MotionGateTests.cs",
     "tests/AtomUI.Controls.Tests/FixedAvaloniaMemberRetentionTests.cs",
     "tests/AtomUIGallery.Tests/Localization/",
-    "tests/AtomUIGallery.Tests/Theme/GeneratedStartupQueryTests.cs",
+    "tests/AtomUIGallery.Tests/Theme/GalleryThemeAssetTests.cs",
     "tests/AtomUIGallery.Tests/Workspace/AtomUIGalleryModuleTests.cs",
     "tests/AtomUIGallery.Tests/Workspace/GalleryDeveloperToolsConventionsTests.cs",
     "tests/AtomUIGallery.Tests/Workspace/GalleryInstallerAssetTests.cs",

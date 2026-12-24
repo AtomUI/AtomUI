@@ -48,8 +48,9 @@ Gallery 产品入口不自动创建或读取 MultiCoreJit 配置文件。可复�
 dotnet run --project tools/validation/AtomUI.ThemeAssetsValidation/AtomUI.ThemeAssetsValidation.csproj -c Release
 ```
 
-此工具创建启用官方控件包和 Gallery 的真实 Headless 应用，沿当前 owner/资源桥物化选中资产、已知资源键和
+此工具创建启用全部官方控件包和设计语言的真实 Headless 应用，沿当前 owner/资源桥物化选中资产、已知资源键和
 延迟导出的主题，并在释放应用 scope 后打印 `[SUMMARY]`。异常或零资产会使进程失败。
+工具只引用库项目。Gallery 和 GalleryKit 的资产由 `AtomUIGallery.Tests` 检查。
 `verify-affected.yml` 在测试选择之外单独执行该命令并保存 `theme-assets.log`；不以静态文本或 mock 代替工厂执行。
 本门禁不替代原生窗口画面、ControlTemplate 布局或用户交互验证。
 

@@ -143,13 +143,18 @@
     {
       "id": "gallery",
       "roots": [
-        "controlgallery/AtomUIGallery",
-        "tools/validation/AtomUI.ThemeAssetsValidation"
+        "controlgallery/AtomUIGallery"
       ],
       "depth": 3,
       "tests": [
         "tests/AtomUIGallery.Tests/**/*.cs"
       ]
+    },
+    {
+      "id": "theme-assets-validation",
+      "roots": ["tools/validation/AtomUI.ThemeAssetsValidation"],
+      "depth": 0,
+      "tests": []
     },
     {
       "id": "gallery-desktop",
@@ -335,13 +340,35 @@
     },
     {
       "id": "catalog-inventory",
-      "changes": [
-        "src/**/*.xlf",
-        "controlgallery/**/*.xlf"
-      ],
+      "changes": ["src/**/*.xlf"],
+      "tests": ["tests/AtomUI.OfficialPackages.Tests/Localization/OfficialCatalogCoverageTests.cs"]
+    },
+    {
+      "id": "gallery-catalog-inventory",
+      "changes": ["controlgallery/**/*.xlf"],
+      "tests": ["tests/AtomUIGallery.Tests/Localization/GalleryCatalogCoverageTests.cs"]
+    },
+    {
+      "id": "catalog-contract",
+      "changes": ["tests/Shared/CatalogContract.cs"],
       "tests": [
+        "tests/AtomUI.OfficialPackages.Tests/Localization/OfficialCatalogCoverageTests.cs",
         "tests/AtomUIGallery.Tests/Localization/GalleryCatalogCoverageTests.cs"
       ]
+    },
+    {
+      "id": "generated-startup-query",
+      "changes": [
+        "src/AtomUI.Core/Registration/**/*.cs",
+        "src/AtomUI.Core/Theme/Schema/**/*.cs",
+        "src/AtomUI.Core/Theme/Resources/**/*.cs"
+      ],
+      "tests": ["tests/AtomUI.OfficialPackages.Tests/Theme/GeneratedStartupQueryTests.cs"]
+    },
+    {
+      "id": "gallery-version",
+      "changes": ["controlgallery/Versions.props", "controlgallery/Directory.*"],
+      "tests": ["tests/AtomUIGallery.Tests/Workspace/GalleryVersionInfoTests.cs"]
     },
     {
       "id": "official-language-pack-source-catalogs",
@@ -494,6 +521,7 @@
       "id": "gallery-release",
       "changes": [
         ".github/workflows/release-gallery.yml",
+        ".github/workflows/verify-gallery.yml",
         "controlgallery/AtomUIGallery.Desktop/scripts/**",
         "controlgallery/AtomUIGallery.Desktop/Assets/**"
       ],
@@ -598,6 +626,8 @@
     "scripts/verification/browser-gallery/**",
     "scripts/verification/test.py",
     "scripts/verification/lifecycle.py",
+    "scripts/verification/release_gates.py",
+    "scripts/verification/github_release.py",
     "scripts/verification/test-policy.json",
     ".github/workflows/verify-affected.yml"
   ],

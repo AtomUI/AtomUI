@@ -173,6 +173,38 @@ def audit(review, facts, folder, rows=None):
     require(not changed, f"Review required: {sorted(changed)}. See {folder}/facts.jsonl and receipt.json")
 
 
+def source_receipt(review, facts):
+    """Digest the source facts of each decision. Git alone is enough, so this can run before anything is built."""
+    groups = defaultdict(list)
+    for key, fact in assign(review["rules"], review.get("routes", {}), sorted(facts)):
+        require(key is not None, f"No decision covers the source changes in {fact[0]}")
+        groups[key].append(fact)
+    return {key: digest(encode(group)) for key, group in sorted(groups.items())}
+
+
+def check_sources(review, path):
+    """Fail when a product source changed after its review, naming the files edited since."""
+    # The review is committed together with the sources it covers, so only later edits need attention.
+    edited = set(git("diff", "--no-renames", "--name-only", git("log", "-1", "--format=%H", "--", path),
+                     "--", "src", "build").splitlines())
+    current = projects((ROOT / "scripts/NuGetPackageProjects.ps1").read_text(encoding="utf-8"))
+    failures = []
+    for base, data in review.items():
+        tag = git("rev-parse", "--verify", f"refs/tags/v{base}^{{commit}}")
+        require(tag == data["commit"], f"Unexpected baseline commit for {base}")
+        previous = projects(git("show", f"{tag}:scripts/NuGetPackageProjects.ps1"))
+        facts = list(source_changes(tag, previous | current))
+        actual, reviewed = source_receipt(data, facts), data.get("sources", {})
+        changed = sorted(key for key in actual.keys() | reviewed.keys() if actual.get(key) != reviewed.get(key))
+        print(f"{base}: {len(facts)} source facts, {len(changed)} decisions to review", flush=True)
+        if changed:
+            names = sorted(fact[2] for key, fact in assign(data["rules"], data.get("routes", {}), facts)
+                           if key in changed and fact[2] in edited)
+            failures.append(f"{base}: review {changed}, then record these digests in 'sources': "
+                            f"{json.dumps({key: actual.get(key) for key in changed})}\n  Edited since: " + ("\n    ".join(names) or "nothing, the review itself is incomplete"))
+    require(not failures, "Sources changed after the review.\n" + "\n".join(failures))
+
+
 def check_guides(target, keys):
     if not keys:
         return
@@ -185,17 +217,21 @@ def check_guides(target, keys):
 def run(args):
     target = ET.parse(ROOT / "build/Versions.props").findtext(".//AtomUIVersion")
     version(target)
-    review = read(HERE / "reviews" / f"{target}.json")
+    source = HERE / "reviews" / f"{target}.json"
+    review = read(source)
     document = {"schema": 1, "target": target, "baselines": {v: data["rules"] for v, data in review.items()}}
     validate(document, target)
     check_guides(target, {key for rules in document["baselines"].values() for key in rules})
+    check_sources(review, source)
+    if args.sources_only:
+        return
     current = projects((ROOT / "scripts/NuGetPackageProjects.ps1").read_text(encoding="utf-8"))
     new = {key: args.packages / f"{key}.{target}.nupkg" for key in current}
     require(set(args.packages.glob("*.nupkg")) == set(new.values()), "Incorrect candidate package set")
     _, assets = inventory(new, target, git("rev-parse", "HEAD"))
     subprocess.run(["dotnet", "build", HERE / "Symbols.csproj", "-c", "Release", "--disable-build-servers",
                     "-v:q"], cwd=ROOT, check=True)
-    failures = []
+    failures, baselines, inventories = [], {}, {}
     for base, data in review.items():
         logs = Path(tempfile.mkdtemp(prefix=f"{base}-", dir=args.evidence))
         print(f"Evidence: {logs}", flush=True)
@@ -204,9 +240,15 @@ def run(args):
             require(tag == data["commit"], f"Unexpected baseline commit for {base}")
             previous = projects(git("show", f"{tag}:scripts/NuGetPackageProjects.ps1"))
             old = baseline_files(previous, base, args.baseline_dir, logs / "baseline")
-            frameworks, old_assets = inventory(old, base, tag)
-            rows = compare(current, old, new, base, logs)
-            print(f"{len(rows)} CP, {len(set(row[:3] for row in rows))} grouped", flush=True)
+            inventories[base] = tag, previous, *inventory(old, base, tag)
+            baselines[base] = old, logs
+        except (ValueError, OSError, subprocess.CalledProcessError) as error:
+            failures.append(f"{base}: {error}")
+    for base, (rows, errors) in compare(current, baselines, new).items():
+        data, (old, logs), (tag, previous, frameworks, old_assets) = review[base], baselines[base], inventories[base]
+        try:
+            require(not errors, "\n".join(errors))
+            print(f"{base}: {len(rows)} CP, {len(set(row[:3] for row in rows))} grouped", flush=True)
             subprocess.run(["pwsh", "-NoProfile", "-File", HERE.parent / "verify-package-layout.ps1",
                             "-PackageDirectory", args.packages, "-BaselineDirectory", logs / "baseline",
                             "-BaselineVersion", base], cwd=ROOT, check=True)
@@ -243,14 +285,18 @@ def run(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--packages", required=True, type=Path)
+    parser.add_argument("--packages", type=Path)
     parser.add_argument("--baseline-dir", type=Path)
     parser.add_argument("--evidence", type=Path, default=ROOT / ".artifacts/api-breaks")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--generate", action="store_true")
     mode.add_argument("--stage", action="store_true")
+    mode.add_argument("--sources-only", action="store_true", help="Compare the reviewed sources without any package")
     args = parser.parse_args()
-    args.packages = args.packages.resolve()
+    if not args.sources_only:
+        if args.packages is None:
+            parser.error("--packages is required")
+        args.packages = args.packages.resolve()
     args.evidence = args.evidence.resolve()
     args.evidence.mkdir(parents=True, exist_ok=True)
     try:

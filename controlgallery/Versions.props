@@ -1,0 +1,9 @@
+<Project>
+    <PropertyGroup>
+        <GalleryVersion>6.4.0</GalleryVersion>
+        <!-- Published AtomUI packages used by release builds. Development builds reference the repository sources. -->
+        <GalleryAtomUIVersion>6.4.0</GalleryAtomUIVersion>
+        <GalleryKitVersion>6.4.0</GalleryKitVersion>
+        <AtomUIGalleryRuntimeVersion>10.0.14</AtomUIGalleryRuntimeVersion>
+    </PropertyGroup>
+</Project>

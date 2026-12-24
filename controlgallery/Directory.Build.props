@@ -1,0 +1,12 @@
+<Project>
+    <Import Project="$(MSBuildThisFileDirectory)Versions.props" />
+    <Import Project="$(MSBuildThisFileDirectory)../Directory.Build.props"
+            Condition="'$(GalleryUsePublishedPackages)' != 'true'" />
+    <!-- Published packages bring their own generator and build tools, so the repository toolchain stays out. -->
+    <Import Project="$(MSBuildThisFileDirectory)../build/Versions.props"
+            Condition="'$(GalleryUsePublishedPackages)' == 'true'" />
+    <Import Project="$(MSBuildThisFileDirectory)../build/ProjectDefaults.props"
+            Condition="'$(GalleryUsePublishedPackages)' == 'true'" />
+    <Import Project="$(MSBuildThisFileDirectory)../build/OutputPaths.props"
+            Condition="'$(GalleryUsePublishedPackages)' == 'true'" />
+</Project>

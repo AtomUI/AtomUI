@@ -5,10 +5,21 @@ Desktop 与 Browser 共用 [AtomUIGallery](../../controlgallery/AtomUIGallery/At
 
 ## 接入 GalleryKit
 
-在 [Versions.props](../../build/Versions.props) 维护 `GalleryKitVersion`。
-[中央包管理](../../Directory.Packages.props) 将 `AtomUI.GalleryKit.Desktop` 与
+Gallery 独立于 AtomUI 库发布。[Gallery 版本文件](../../controlgallery/Versions.props) 维护以下版本，库发布不修改它。
+
+| 属性 | 用途 |
+| --- | --- |
+| `GalleryVersion` | Gallery 应用、安装包和 `gallery-v<版本>` 标签的版本 |
+| `GalleryAtomUIVersion` | 正式安装包使用的 AtomUI 包版本，必须已发布到 nuget.org |
+| `GalleryKitVersion` | 两个 GalleryKit 包的版本 |
+| `AtomUIGalleryRuntimeVersion` | 自包含发布使用的 .NET 运行时版本 |
+
+开发时引用仓库内的库源码。传入 `-p:GalleryUsePublishedPackages=true` 后，
+[构建入口](../../controlgallery/Directory.Build.targets) 将库项目引用替换为同名的已发布包。
+
+[Gallery 中央包管理](../../controlgallery/Directory.Packages.props) 将 `AtomUI.GalleryKit.Desktop` 与
 `AtomUI.GalleryKit.Desktop.Generator` 锁定到同一版本。专用生成器以 `PrivateAssets="all"` 参与编译。
-产品控件、设计语言与通用 `AtomUI.Generator` 使用本仓项目引用，控件包不依赖 GalleryKit。
+控件包不依赖 GalleryKit。
 
 本地联调时，先将当前控件和依赖项按独立预览版本打到本地 NuGet 源，再由 GalleryKit 用该版本构建并验证两个包。
 开发机和 CI 都需要能还原所选的预览包。修改控件的二进制接口后需重新构建 GalleryKit 并更新版本，

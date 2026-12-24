@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- Packages.props lists every runtime package of the release, written by verify_package_checks.py. -->
+    <Import Project="Packages.props" />
+    <PropertyGroup>
+        <TargetFrameworks>$(CheckFrameworks)</TargetFrameworks>
+    </PropertyGroup>
+    <Target Name="WriteReferences" DependsOnTargets="ResolveReferences">
+        <WriteLinesToFile File="$(MSBuildProjectDirectory)/$(TargetFramework).txt"
+                          Lines="@(ReferencePath->'%(NuGetPackageId)|%(Identity)')"
+                          Overwrite="true" />
+    </Target>
+</Project>

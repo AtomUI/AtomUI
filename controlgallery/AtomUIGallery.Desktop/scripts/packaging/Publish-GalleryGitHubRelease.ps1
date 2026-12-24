@@ -1,7 +1,7 @@
 # Publishes the six verified Gallery artifacts from a single Actions run.
 param(
     [Parameter(Mandatory = $true)][ValidatePattern('^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$')][string]$Repository,
-    [Parameter(Mandatory = $true)][ValidatePattern('^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$')][string]$Tag,
+    [Parameter(Mandatory = $true)][ValidatePattern('^gallery-v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$')][string]$Tag,
     [Parameter(Mandatory = $true)][ValidatePattern('^[0-9a-f]{40}$')][string]$Commit,
     [Parameter(Mandatory = $true)][string]$BuildStamp,
     [Parameter(Mandatory = $true)][string]$ArtifactDirectory
@@ -24,7 +24,7 @@ function Get-ReleaseAssets([long]$ReleaseId) {
         ForEach-Object { ConvertFrom-Json -InputObject $_ }
 }
 
-$version = $Tag.Substring(1)
+$version = $Tag.Substring('gallery-v'.Length)
 $stamp = Get-GalleryBuildStamp -BuildStamp $BuildStamp
 $matrix = @(
     @{ Artifact = 'windows-zip-x86_64'; Kind = 'zip'; Runtime = 'win-x64'; Platform = 'Windows x64' }
@@ -74,7 +74,7 @@ $rows = @(
 )
 @(
     $marker
-    "## Gallery $Tag"
+    "## AtomUI Gallery $version"
     ''
     'Choose the NativeAOT Gallery build for your system and architecture. 请按操作系统和处理器架构下载。'
     ''
@@ -96,8 +96,8 @@ foreach ($file in $localFiles) {
 }
 
 if (-not $release) {
-    $createArguments = @('release', 'create', $Tag, '--repo', $Repository, '--verify-tag', '--draft',
-        '--title', "AtomUI $Tag", '--notes-file', $readme)
+    $createArguments = @('release', 'create', $Tag, '--repo', $Repository, '--verify-tag', '--draft', '--latest=false',
+        '--title', "AtomUI Gallery $version", '--notes-file', $readme)
     if ($version.Contains('-')) {
         $createArguments += '--prerelease'
     }
@@ -135,7 +135,7 @@ foreach ($file in $localFiles) {
 }
 
 if ($release.draft) {
-    Invoke-GitHub -Arguments @('release', 'edit', $Tag, '--repo', $Repository, '--verify-tag', '--draft=false') | Write-Host
+    Invoke-GitHub -Arguments @('release', 'edit', $Tag, '--repo', $Repository, '--verify-tag', '--draft=false', '--latest=false') | Write-Host
     $published = (Invoke-GitHub -Arguments @('api', "repos/$Repository/releases/$($release.id)")) | ConvertFrom-Json
     if ($published.draft -or $published.tag_name -cne $Tag) {
         throw "Release $Tag is not public after the publish step."

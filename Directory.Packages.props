@@ -19,8 +19,6 @@
         <PackageVersion Include="AtomUI.Fonts.AlibabaSans" Version="$(AtomUIFontsVersion)"/>
         <PackageVersion Include="AtomUI.Fonts.AlibabaPuHuiTi" Version="$(AtomUIFontsVersion)"/>
         <PackageVersion Include="NWayland" Version="0.11.0"/>
-        <PackageVersion Include="AtomUI.GalleryKit.Desktop" Version="[$(GalleryKitVersion)]"/>
-        <PackageVersion Include="AtomUI.GalleryKit.Desktop.Generator" Version="[$(GalleryKitVersion)]"/>
         <PackageVersion Include="ReactiveUI.Avalonia" Version="12.0.3"/>
         <PackageVersion Include="Svg.Controls.Avalonia" Version="12.0.0.15"/>
         <PackageVersion Include="Svg.Model" Version="5.2.1"/>

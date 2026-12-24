@@ -6,9 +6,8 @@
 本文规定应检范围、证据和放行条件。[版本发布准备规范](release-preparation.md)负责兼容性判定、发布授权、推送与重试。
 日常开发遵循[按改动影响选择验证](affected-verification.md)。本地单次打包、模块验证和 Gallery 发布各自按原流程执行。
 
-> **实施状态**　Release 工作流已接入生成签名、包消费和部署矩阵专项，并等待发起人登记[六项状态回执](#receipts)。
-> 本机执行的项目仍须独立取证，参见[接入验收](#adoption)。
-> 未覆盖的必检项按“未完成”报告。构建任务成功不能作为整体验收通过的依据。
+> **实施状态**　Release 工作流执行库回归、包对比、包检查和部署矩阵，并[自动汇总](#receipts)六道门禁。
+> 汇总通过后，由发布批准人在 `production` 环境批准推送。涉及其他平台或专项的改动仍须独立取证，参见[接入验收](#adoption)。
 
 <a id="gates"></a>
 
@@ -109,7 +108,7 @@ CI 按计划执行并独立汇总。发布执行者须核对汇总与待推送�
 
 ## 6. 部署矩阵（G6）
 
-每次发布至少选用一个能实际触发控件注册、主题资源和动画时钟的独立宿主，在 macOS arm64 上对 `osx-arm64`
+每次发布至少选用一个能实际触发控件注册、主题资源和动画时钟的独立宿主，在 Ubuntu x64 上对 `linux-x64`
 执行下列全部组合。可由多个 G5 夹具共同覆盖，每格都须能证明核心路径已执行。
 
 | TFM | 普通 Release 构建并运行 | 完整裁剪发布并运行 | NativeAOT 发布并运行 |
@@ -126,6 +125,7 @@ CI 按计划执行并独立汇总。发布执行者须核对汇总与待推送�
 - 按[.NET 8 后端支持范围](../../architecture/foundations/aot-net8-conditional-backends.md)选择宿主。
   以上九格为最低覆盖。新增产品 TFM 时同步扩展。涉及其他平台、浏览器、混合框架或特定后端的变更，
   按[受影响专项](affected-verification.md#conditional-registration-backends)追加实测，单列未验证范围。
+  发布不在 macOS 和 Windows 上重复本矩阵，发布说明只声明实际验证过的平台。
   不得据此推断其他 RID 已验证，亦不得以 Gallery 的某一框架成功替代本矩阵。
 
 <a id="decision"></a>
@@ -158,7 +158,7 @@ CI 按计划执行并独立汇总。发布执行者须核对汇总与待推送�
 拒绝空集合、缺项、未知项、重复结论、过期回执及身份不符。必检项不能改为不适用。
 重试须保留原失败和新结果，按相同输入下的最后一次完整复验判定。候选包或清单变化后，所有依赖旧输入的结果失效。
 
-例如，G6 收到九份结果，其中两份来自 `net10.0 / osx-arm64 / NativeAOT`，缺少 `net8.0 / osx-arm64 / NativeAOT`。
+例如，G6 收到九份结果，其中两份来自 `net10.0 / linux-x64 / NativeAOT`，缺少 `net8.0 / linux-x64 / NativeAOT`。
 即使九份结果都成功，汇总也必须同时报告重复项和缺失项，阻止推送。
 
 ### 7.3 推送与交付
@@ -176,38 +176,46 @@ CI 按计划执行并独立汇总。发布执行者须核对汇总与待推送�
 
 <a id="receipts"></a>
 
-### 7.4 在 GitHub 登记状态回执
+### 7.4 自动汇总与批准
 
-Release 演练和正式运行都由发起人下载本次构建的 `NuGetPackages-<尝试编号>`，复核源码提交、产物 ID、
-清单摘要和各包哈希。对照应检清单逐项核验本机和 CI 的证据。每道门禁完整通过后，由发起人在对应的源码
-提交上登记一个 GitHub commit status。保留原始证据和每项明细，状态仅记录结论。
+`VerifyReleaseGates` 通过[门禁判定脚本](../../../scripts/verification/release_gates.py)核对本次运行的证据，不需要人工登记。
 
-| 字段 | 值 |
-| --- | --- |
-| 源码提交 | 构建任务输出的 `source_commit` |
-| `context` | `atomui/nuget/<run_id>/<artifact_id>/G1` 至 `G6`，其中产物 ID 来自构建任务 |
-| `description` | `sha256:` 后接 `release-manifest.json` 原始字节的 64 位小写十六进制 SHA-256 |
-| `state` | 验收通过为 `success`，失败为 `failure`。缺项不得登记成功 |
+| 任务 | 提供的证据 | 对应门禁 |
+| --- | --- | --- |
+| `BuildAtomUINuget` | Release 构建、包清单与布局、逐基线 API 对比和审核 | G1、G2、G4 |
+| `VerifyLibrary` | 默认全量回归、主题资产加载 | G1 |
+| `VerifyPackageChecks` | 全部程序集的可空性扫描、类型初始化顺序、本地化和模板 | G3、G5 |
+| `VerifyPackageDiagnostics` | 生成签名、第三方库消费和部署矩阵 | G3、G5、G6 |
 
-构建与 macOS 专项结束后，`VerifyReleaseGates` 通过[只读检查](../../../scripts/verification/release_status.py)
-核对发起人 ID、运行、产物、清单摘要与六个状态。相同 context 只认最新记录。前序任务失败、身份错误、
-未知门禁或非成功状态会直接阻止推送。尚未登记的状态等待最多 45 分钟。对同一产物补齐证据后可重跑失败任务。
-重新构建产生新产物 ID，必须重新验收。该检查无写入状态和申请发布凭据的权限。
+1. 每个任务都必须成功。失败、取消、跳过和缺失均阻止发布。
+2. 回归必须针对打包所用的提交。枚举出的测试须全部通过，跳过或漏跑视为失败。
+3. 部署矩阵按构建任务给出的框架清单核对，每格恰好出现一次。
+4. 包级证据须绑定本次 `release-manifest.json` 的 SHA-256。
+
+汇总结果写入运行摘要。通过后 GitHub 向 `production` 环境的审批人发送请求，批准后推送任务才能申请发布凭据。
+拒绝、取消和未批准都不推送。发起人和审批人可以是同一账号。
 
 <a id="adoption"></a>
 
 ## 8. 接入验收与防漏测试
 
 [包诊断专项](../../../tests/AtomUI.Registration.Fixtures/verify_package_diagnostics.py)直接消费构建任务的候选包。
-`VerifyPackageDiagnostics` 在 macOS arm64 上核对提交、清单摘要和包哈希，检查各包内生成器副本的一致性，
+`VerifyPackageDiagnostics` 在 Ubuntu 上为每个框架运行一个任务，核对提交、清单摘要和包哈希，检查各包内生成器副本的一致性，
 再用[独立夹具](../../../tests/AtomUI.Registration.Fixtures/PackageDiagnostics)编译带公共 API 基线的控件库、
 设计语言库和规则包。宿主对每个框架实测普通构建、完整裁剪和 NativeAOT。推送任务依赖该专项成功。
-本项覆盖 G3 的三个已知生成入口、G5 的部分消费场景和 G6 的最低部署矩阵。全量程序集扫描、
-其他消费场景和六道门禁的逐项证据仍须逐次核对。首次接入或更改门禁放行条件时，另行验证在线演练。
+本项覆盖 G3 的三个已知生成入口、G5 的部分消费场景和 G6 的最低部署矩阵。
+
+[包检查专项](../../../tests/AtomUI.Registration.Fixtures/verify_package_checks.py)使用同一批候选包，检查下列内容。
+
+- 逐框架扫描全部运行时包的公开成员，拒绝未标注可空性或无法解析的类型。
+- 让每个控件类型在独立进程中最先初始化一次，检出静态成员的初始化顺序缺陷。
+- 在各框架上切换语言并核对回退，用模板创建语言包工程并还原。
+
+首次接入或更改门禁放行条件时，另行验证在线演练。
 
 本地对已生成的 Release 包运行专项时，输出目录必须在仓库外且尚不存在。每次保留 `results.json`、
 各格日志和编译输入 `obj/api-inputs.txt`。本地可用 `--framework`、`--mode` 缩小诊断范围。
-发布任务必须提供 `--manifest-sha256`，此模式禁止缩小范围或增加本地依赖源。
+发布任务必须提供 `--manifest-sha256`，此模式禁止缩小部署模式或增加本地依赖源。
 
 ```sh
 python3 tests/AtomUI.Registration.Fixtures/verify_package_diagnostics.py \
@@ -215,7 +223,7 @@ python3 tests/AtomUI.Registration.Fixtures/verify_package_diagnostics.py \
   --output "$(mktemp -d)/package-diagnostics"
 ```
 
-macOS 专项使用 .NET 8 SDK 支持的 `UseLdClassicXCodeLinker=false`，避免请求新版 Xcode 已移除的链接器。
+在 macOS 本机诊断时，专项使用 .NET 8 SDK 支持的 `UseLdClassicXCodeLinker=false`，避免请求新版 Xcode 已移除的链接器。
 .NET 11 的诊断宿主使用 `StripSymbols=false` 保留原生符号，避免在消费机上重建运行时构建机的 Swift 模块调试信息。
 该配置不验证独立 dSYM 的生成与分发。两项仅影响专项宿主，产品包不向下游写入这些设置。
 

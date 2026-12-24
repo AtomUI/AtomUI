@@ -43,7 +43,7 @@ def stage_sources(destination):
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, target)
         copied.append(relative)
-    consumers = [name for name in copied if name.startswith(str(FIXTURES / "PackageConsumers") + "/")]
+    consumers = [name for name in copied if name.startswith((FIXTURES / "PackageConsumers").as_posix() + "/")]
     if len(consumers) != 21:
         raise RuntimeError(f"Expected all 21 deliverable consumer sources/configs, found {len(consumers)}")
     return copied
@@ -99,7 +99,8 @@ def main():
         ["dotnet", "msbuild", "src/AtomUI.Core/AtomUI.Core.csproj", "-getProperty:AtomUIVersion"],
         cwd=source, env=env, text=True).strip()
     if args.packages:
-        frameworks, hashes, _ = diagnostics.inventory(feed, version)
+        contract, hashes, _ = diagnostics.inventory(feed, version)
+        frameworks = contract["tfms"]
         if args.manifest_sha256:
             diagnostics.verify_manifest(feed, args.manifest_sha256, version, hashes)
         results["candidate"] = {"version": version, "frameworks": frameworks, "manifest": args.manifest_sha256}

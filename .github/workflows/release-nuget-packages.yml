@@ -41,6 +41,7 @@ jobs:
          artifact_id: ${{ steps.upload.outputs.artifact-id }}
          manifest_sha256: ${{ steps.manifest.outputs.sha256 }}
          source_commit: ${{ steps.manifest.outputs.commit }}
+         frameworks: ${{ steps.manifest.outputs.frameworks }}
       steps:
          -  name: Validate source and build configuration for publication
             if: ${{ inputs.PublishToNuget }}
@@ -91,6 +92,9 @@ jobs:
                if ([int]($sdkVersion.Split('.')[0]) -lt 11) {
                   throw "NuGet release packaging requires .NET SDK 11 or later."
                }
+         -  name: Check that the API review covers the current sources
+            if: ${{ inputs.BuildType == 'Release' }}
+            run: python scripts/verification/api-breaks/release.py --sources-only
          -  name: Build and pack AtomUI NuGet packages
             shell: pwsh
             env:
@@ -137,6 +141,7 @@ jobs:
                BUILD_TYPE: ${{ inputs.BuildType }}
             run: |
                . ./scripts/NuGetPackageProjects.ps1
+               . ./scripts/verification/PackageFrameworks.ps1
                [xml]$versions = Get-Content -LiteralPath "./build/Versions.props"
                $version = [string]$versions.Project.PropertyGroup.AtomUIVersion
                $commit = git rev-parse HEAD
@@ -174,6 +179,8 @@ jobs:
                $manifestHash = (Get-FileHash -LiteralPath $manifestPath -Algorithm SHA256).Hash
                "sha256=$manifestHash" >> $env:GITHUB_OUTPUT
                "commit=$commit" >> $env:GITHUB_OUTPUT
+               $frameworks = ConvertTo-Json -Compress -InputObject @(Get-AtomUIExpectedProductFrameworks $env:BUILD_TYPE)
+               "frameworks=$frameworks" >> $env:GITHUB_OUTPUT
                Write-Host "Recorded $($packages.Count) packages for $version from commit $commit."
          -  name: Upload NuGet artifacts
             id: upload
@@ -190,7 +197,12 @@ jobs:
       name: Verify generated APIs, trimming and NativeAOT
       needs: BuildAtomUINuget
       if: ${{ inputs.BuildType == 'Release' }}
-      runs-on: macos-latest
+      runs-on: ubuntu-latest
+      timeout-minutes: 45
+      strategy:
+         fail-fast: false
+         matrix:
+            framework: ${{ fromJSON(needs.BuildAtomUINuget.outputs.frameworks) }}
       steps:
          -  name: Checkout the package source
             uses: actions/checkout@v6
@@ -212,49 +224,112 @@ jobs:
          -  name: Check the release package consumers
             env:
                MANIFEST_SHA256: ${{ needs.BuildAtomUINuget.outputs.manifest_sha256 }}
+               FRAMEWORK: ${{ matrix.framework }}
             run: |
-               export LIBRARY_PATH="/opt/homebrew/lib:/opt/homebrew/opt/openssl@3/lib:${LIBRARY_PATH:-}"
                python3 tests/AtomUI.Registration.Fixtures/verify_package_diagnostics.py \
                   --packages "$BASE_OUTPUT_DIR" --manifest-sha256 "$MANIFEST_SHA256" \
-                  --output "$RUNNER_TEMP/package-diagnostics"
+                  --framework "$FRAMEWORK" --output "$RUNNER_TEMP/package-diagnostics"
          -  name: Retain package consumer evidence
             if: ${{ always() }}
             uses: actions/upload-artifact@v7
             with:
-               name: PackageDiagnostics-${{ github.run_attempt }}
+               name: PackageDiagnostics-${{ matrix.framework }}
+               overwrite: true
                path: |
                   ${{ runner.temp }}/package-diagnostics/*.log
                   ${{ runner.temp }}/package-diagnostics/results.json
                   ${{ runner.temp }}/package-diagnostics/*/*/obj/api-inputs.txt
                if-no-files-found: error
 
+   VerifyPackageChecks:
+      name: Verify nullability, initialization, localization and templates
+      needs: BuildAtomUINuget
+      if: ${{ inputs.BuildType == 'Release' }}
+      runs-on: ubuntu-latest
+      timeout-minutes: 30
+      steps:
+         -  uses: actions/checkout@v6
+            with:
+               ref: ${{ needs.BuildAtomUINuget.outputs.source_commit }}
+               persist-credentials: false
+         -  uses: actions/setup-dotnet@v5
+            with:
+               dotnet-version: |
+                  8.0.x
+                  10.0.x
+                  11.0.x
+         -  uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+            with:
+               artifact-ids: ${{ needs.BuildAtomUINuget.outputs.artifact_id }}
+               path: ${{ env.BASE_OUTPUT_DIR }}
+         -  name: Check the release packages
+            env:
+               MANIFEST_SHA256: ${{ needs.BuildAtomUINuget.outputs.manifest_sha256 }}
+            run: |
+               python3 tests/AtomUI.Registration.Fixtures/verify_package_checks.py \
+                  --packages "$BASE_OUTPUT_DIR" --manifest-sha256 "$MANIFEST_SHA256" \
+                  --output "$RUNNER_TEMP/package-checks"
+         -  name: Retain package check evidence
+            if: ${{ always() }}
+            uses: actions/upload-artifact@v7
+            with:
+               name: PackageChecks
+               overwrite: true
+               path: |
+                  ${{ runner.temp }}/package-checks/*.log
+                  ${{ runner.temp }}/package-checks/results.json
+               if-no-files-found: error
+
+   VerifyLibrary:
+      name: Library regression and theme assets
+      if: ${{ inputs.BuildType == 'Release' }}
+      runs-on: ubuntu-latest
+      timeout-minutes: 90
+      outputs:
+         source_commit: ${{ steps.source.outputs.commit }}
+      steps:
+         -  uses: actions/checkout@v6
+            with:
+               ref: ${{ inputs.PublishToNuget && github.sha || inputs.TargetRef }}
+               persist-credentials: false
+         -  name: Record the tested commit
+            id: source
+            run: echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+         -  uses: actions/setup-dotnet@v5
+            with:
+               dotnet-version: |
+                  10.0.x
+                  11.0.x
+         -  name: Load every library theme asset
+            run: dotnet run --project tools/validation/AtomUI.ThemeAssetsValidation/AtomUI.ThemeAssetsValidation.csproj -c Release --no-launch-profile
+         -  name: Run the release regression
+            run: bash scripts/run-full-regression.sh --require-all
+
    VerifyReleaseGates:
       name: Check G1-G6 for the release artifact
-      needs: [BuildAtomUINuget, VerifyPackageDiagnostics]
-      if: ${{ always() && inputs.BuildType == 'Release' }}
+      needs: [BuildAtomUINuget, VerifyPackageDiagnostics, VerifyPackageChecks, VerifyLibrary]
+      if: ${{ !cancelled() && inputs.BuildType == 'Release' }}
       runs-on: ubuntu-latest
-      timeout-minutes: 50
-      permissions:
-         contents: read
-         statuses: read
+      timeout-minutes: 10
       steps:
          -  uses: actions/checkout@v6
             with:
                persist-credentials: false
-         -  name: Verify the release operator's commit statuses
+         -  name: Download the package evidence
+            uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+            with:
+               pattern: Package{Diagnostics-*,Checks}
+               path: ${{ runner.temp }}/evidence
+         -  name: Decide the release gates
             env:
-               GH_TOKEN: ${{ github.token }}
-               BUILD_RESULT: ${{ needs.BuildAtomUINuget.result }}
-               DIAGNOSTICS_RESULT: ${{ needs.VerifyPackageDiagnostics.result }}
-               SOURCE_COMMIT: ${{ needs.BuildAtomUINuget.outputs.source_commit }}
-               ARTIFACT_ID: ${{ needs.BuildAtomUINuget.outputs.artifact_id }}
-               MANIFEST_SHA256: ${{ needs.BuildAtomUINuget.outputs.manifest_sha256 }}
-            run: python3 scripts/verification/release_status.py
+               NEEDS: ${{ toJSON(needs) }}
+               EVIDENCE: ${{ runner.temp }}/evidence
+            run: python3 scripts/verification/release_gates.py
 
    PublishAtomUINuget:
       name: Publish AtomUI NuGet packages
-      needs: [BuildAtomUINuget, VerifyPackageDiagnostics, VerifyReleaseGates]
-      if: ${{ inputs.PublishToNuget && needs.VerifyReleaseGates.result == 'success' }}
+      needs: [BuildAtomUINuget, VerifyReleaseGates]
+      if: ${{ !cancelled() && inputs.PublishToNuget && needs.VerifyReleaseGates.result == 'success' }}
       runs-on: windows-latest
       environment: production
       env:
@@ -429,3 +504,21 @@ jobs:
                   throw "NuGet packages not yet available: $($pending.fileName -join ', ')."
                }
                Write-Host "All $($manifest.packages.Count) release packages are available on NuGet.org."
+
+   CreateGitHubRelease:
+      name: Tag the commit and create the GitHub Release
+      needs: [BuildAtomUINuget, PublishAtomUINuget]
+      runs-on: ubuntu-latest
+      timeout-minutes: 10
+      permissions:
+         contents: write
+      steps:
+         -  uses: actions/checkout@v6
+            with:
+               ref: ${{ needs.BuildAtomUINuget.outputs.source_commit }}
+               persist-credentials: false
+         -  name: Create the release from the changelog
+            env:
+               GH_TOKEN: ${{ github.token }}
+               SOURCE_COMMIT: ${{ needs.BuildAtomUINuget.outputs.source_commit }}
+            run: python3 scripts/verification/github_release.py

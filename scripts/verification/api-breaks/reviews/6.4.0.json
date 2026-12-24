@@ -1674,6 +1674,20 @@
           "directoryUpload"
         ]
       }
+    },
+    "sources": {
+      "color-picker": "3d1997a330c12ba490bb92bf3f40db4099944915d78722f1012d5815e9efec32",
+      "control-extensions": "3cd85f014ca0e8b159d2f4dbaf01eb5252fb8f47d53e2d773bea73914ab2f95a",
+      "core-resources": "9e8969b1d3d99791d8eee06501c3f765b513797bd32fd1e5d69fe5cbffbf16af",
+      "desktop-extensions": "7f0530deeacb1264223f21dd8ad956e7465157b32ae6003272132549caf5d00a",
+      "gallery-base": "d2c03dafdccc40bb044bfd515ca915695b946776f231e95b6c78ddfc7cb828c5",
+      "generated-registration": "2757411f4467e4b8f25da4dd7d1ce52c8d52a42d110c23aee15afbada4d26edf",
+      "grid-extensions": "50f25ca01c69708120f599dc2dab66d7933ab14dc5b281fb1b90b57b1c57007f",
+      "icons": "fe931767b250596a5d8a7a5ef8a01847b39c0cd297daab9ec63875e34c2fb3b1",
+      "language-template": "c056e3f45936ca1980c057576d94304a19395fa5836e2baed431265039e4bcca",
+      "native-browser": "8c32eed0a00f48112f83bdfdb65d788dcca32666b223be4a766500c5e8f9c533",
+      "shadcn-registration": "e34c5b1dfa6111a8d7878476d7489abc676359cf590592727336cb7639683dd4",
+      "shared-extensions": "d3bd938412becfeffc49447012920da6e84e1919143f3f057334eeaa7e988c81"
     }
   },
   "6.4.0-preview.1": {
@@ -1773,6 +1787,15 @@
           "directoryUpload"
         ]
       }
+    },
+    "sources": {
+      "data-lookup": "42b0d8f08c3f460c291b87cb89616727abd847a54cb09bffbfb4ef1b761bcac2",
+      "deployment": "b8d2943f9bea4b385dda7f7f7dc9751ab1c6422d337bcab4e8713da591bc1a91",
+      "desktop-behavior": "85b243d3aef32a643f87ec0d4b7f1b0189622217e6c431910ecb12e39bfc5d56",
+      "generated-api": "995c3c729375c9466ec3e6fb801ffcee51560a27744c459b9845b396d79434c6",
+      "icons": "fe931767b250596a5d8a7a5ef8a01847b39c0cd297daab9ec63875e34c2fb3b1",
+      "tabs": "77b29678039800310b81ed8fdfc761d4f92a7363752a905640197edbd5ea171d",
+      "upload-paths": "c7731acdbe826ea93a62985b1cf1e974e475895b2f014e2b702338980c327035"
     }
   },
   "6.4.0-preview.2": {
@@ -1829,6 +1852,12 @@
           "directoryUpload"
         ]
       }
+    },
+    "sources": {
+      "data-lookup": "f5c961e7fe019a8d8f9bf75d5640c5e9c951ff6a7ce760beb25938d0ef3b8500",
+      "desktop-behavior": "66811e9b9fcd16e721b92c5f92dded6fc7407347a604d3324126af0c2d30847b",
+      "motion": "45042f340fd8a87157be0dba13fad8a1af3ab522e9bc0c560f5e7f8d431b21ff",
+      "upload-paths": "c7731acdbe826ea93a62985b1cf1e974e475895b2f014e2b702338980c327035"
     }
   }
 }

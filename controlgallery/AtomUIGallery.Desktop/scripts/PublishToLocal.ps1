@@ -5,7 +5,9 @@ param (
     [string]$runtime = "osx-arm64",
     [string]$buildTimestamp,
     [object]$publishAot = $true,
-    [object]$publishReadyToRun = $true
+    [object]$publishReadyToRun = $true,
+    # Use the AtomUI packages published on nuget.org instead of the library sources in this repository.
+    [object]$usePublishedPackages = $false
 )
 
 if ([string]::IsNullOrEmpty($buildTimestamp)) {
@@ -24,10 +26,10 @@ function Update-VersionInFile {
     try {
         [xml]$xmlContent = Get-Content -Path $XmlFilePath -ErrorAction Stop
         
-        $version = $xmlContent.Project.PropertyGroup.AtomUIVersion
+        $version = $xmlContent.Project.PropertyGroup.GalleryVersion
 
         if (-not $version) {
-            throw "AtomUIVersion not found in XML file"
+            throw "GalleryVersion not found in XML file"
         }
 
         Write-Host "Extracted version: $version" -ForegroundColor Green
@@ -348,10 +350,11 @@ function Clear-PublishModeIntermediates {
 
 $publishAotEnabled = ConvertTo-Bool -Value $publishAot
 $publishReadyToRunEnabled = ConvertTo-Bool -Value $publishReadyToRun
+$librarySource = "-p:GalleryUsePublishedPackages=$((ConvertTo-Bool -Value $usePublishedPackages).ToString().ToLowerInvariant())"
 $projectPath = Join-Path -Path $PSScriptRoot -ChildPath "../AtomUIGallery.Desktop.csproj"
 $assetsPath = Join-Path -Path $PSScriptRoot -ChildPath "../../../.artifacts/AtomUIGallery.Desktop/obj/project.assets.json"
 $configsPath = Join-Path -Path $PSScriptRoot -ChildPath "../configs"
-$versionPropsPath = Join-Path -Path $PSScriptRoot -ChildPath "../../../build/Versions.props"
+$versionPropsPath = Join-Path -Path $PSScriptRoot -ChildPath "../../Versions.props"
 
 if ($publishAotEnabled -and $buildType -ne "Release") {
     throw "NativeAOT Gallery publishing requires buildType 'Release'. Current buildType is '$buildType'."
@@ -378,6 +381,7 @@ if ($publishAotEnabled) {
         $runtime,
         "-p:Configuration=$buildType",
         "-p:GalleryPublishAot=true",
+        $librarySource,
         "--disable-parallel",
         "-m:1",
         "/nr:false",
@@ -404,6 +408,7 @@ if ($publishAotEnabled) {
         "--no-restore",
         "-p:GalleryPublishTrimmed=true",
         "-p:GalleryPublishAot=true",
+        $librarySource,
         "--disable-build-servers",
         "-m:1",
         "/nr:false",
@@ -427,6 +432,7 @@ if ($publishAotEnabled) {
         $buildType,
         "-p:GalleryPublishTrimmed=true",
         "-p:GalleryPublishAot=false",
+        $librarySource,
         "-p:GalleryPublishReadyToRun=$($publishReadyToRunEnabled.ToString().ToLowerInvariant())",
         "-p:PublishSingleFile=true"
     )

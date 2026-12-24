@@ -1,4 +1,4 @@
-"""Exercise generated public APIs and the global clock from one Release package set on macOS arm64."""
+"""Exercise generated public APIs and the global clock from one Release package set on Linux x64 or macOS arm64."""
 import argparse
 import hashlib
 import json
@@ -14,7 +14,11 @@ from zipfile import ZipFile
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 APP = "AtomUI.Registration.Fixtures"
-RID = "osx-arm64"
+# The release runs on Linux. macOS stays available for local diagnosis.
+RID, EXECUTABLE = {
+    ("Linux", "x86_64"): ("linux-x64", ("ELF 64-bit LSB", "x86-64")),
+    ("Darwin", "arm64"): ("osx-arm64", ("Mach-O 64-bit executable arm64",)),
+}.get((platform.system(), platform.machine()), (None, ()))
 LIBRARIES = ("Controls", "Language", "Values")
 
 
@@ -71,7 +75,7 @@ def inventory(packages, version):
                 if member.endswith("/AtomUI.Generator.dll"):
                     generators[f"{name}/{member}"] = hashlib.sha256(archive.read(member)).hexdigest()
     check(len(set(generators.values())) == 1, f"Missing or inconsistent generator payloads: {generators}")
-    return contract["tfms"], hashes, generators
+    return contract, hashes, generators
 
 
 def verify_package_sources(assets, project, cache, packages, hashes, version):
@@ -99,6 +103,23 @@ def verify_restore(folder, cache, packages, hashes, version, tfm):
               f"Incomplete {project} package closure")
 
 
+def write_config(path, packages, dependencies=None):
+    """Restore AtomUI packages only from the candidate and everything else from nuget.org."""
+    config = ET.fromstring("""<configuration>
+      <packageSources><clear/><add key="candidate"/><add key="public" value="https://api.nuget.org/v3/index.json"/></packageSources>
+      <packageSourceMapping>
+        <packageSource key="candidate"><package pattern="AtomUI.*"/></packageSource>
+        <packageSource key="public"><package pattern="*"/></packageSource>
+      </packageSourceMapping>
+    </configuration>""")
+    config.find("packageSources/add").set("value", str(packages))
+    if dependencies:
+        ET.SubElement(config.find("packageSources"), "add", key="dependencies", value=str(dependencies.resolve()))
+        source = ET.SubElement(config.find("packageSourceMapping"), "packageSource", key="dependencies")
+        ET.SubElement(source, "package", pattern="*")
+    ET.ElementTree(config).write(path, encoding="utf-8")
+
+
 def run_case(output, packages, env, version, avalonia, hashes, generator, tfm, mode):
     case = f"{tfm}-{RID}-{mode}"
     folder = output / case
@@ -110,10 +131,10 @@ def run_case(output, packages, env, version, avalonia, hashes, generator, tfm, m
               f"-p:AtomUIVersion={version}", f"-p:AvaloniaVersion={avalonia}",
               f"-p:SelfContained={trimmed}", f"-p:PublishTrimmed={trimmed}", "-p:TrimMode=full",
               f"-p:PublishAot={native}"]
-    if native and tfm == "net8.0":
+    if native and RID == "osx-arm64" and tfm == "net8.0":
         # The .NET 8 SDK requests -ld_classic by default. Current Xcode has removed that linker.
         common.append("-p:UseLdClassicXCodeLinker=false")
-    if native and tfm == "net11.0":
+    if native and RID == "osx-arm64" and tfm == "net11.0":
         # Keep the symbols in this diagnostic executable. The runtime archive references Swift
         # modules from its build machine that dsymutil cannot reconstruct on a consumer machine.
         common.append("-p:StripSymbols=false")
@@ -149,7 +170,7 @@ def run_case(output, packages, env, version, avalonia, hashes, generator, tfm, m
         loaded = [p for p in paths if p.name == "AtomUI.Generator.dll"]
         check(len(loaded) == 1 and loaded[0].is_relative_to(cache) and digest(loaded[0]) == generator,
               f"{project}: unexpected generator {loaded}")
-    for marker in ("Mach-O 64-bit executable arm64", "GENERATED_API_PASS", "CLOCK_PASS frames=", "THEME_PASS",
+    for marker in (*EXECUTABLE, "GENERATED_API_PASS", "CLOCK_PASS frames=", "THEME_PASS",
                    f"DEPLOYMENT {tfm} trimmed={trimmed} dynamic={not native}"):
         check(marker in text, f"Missing {marker}")
     diagnostics = [line for line in text.splitlines() if re.search(r"\b(?:warning|error)(?:\s+\w+\d+)?\s*:", line, re.I)]
@@ -163,33 +184,22 @@ def main():
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--dependencies", type=Path, help="Optional local feed for third-party dependencies")
     parser.add_argument("--manifest-sha256", help="Bind a complete run to the build job's release manifest")
-    parser.add_argument("--framework", help="Run one TFM for diagnosis")
+    parser.add_argument("--framework", help="Run one TFM. The release runs one job for each expected TFM")
     parser.add_argument("--mode", choices=("build", "trim", "aot"), help="Run one deployment mode for diagnosis")
     args = parser.parse_args()
-    check((platform.system(), platform.machine()) == ("Darwin", "arm64"), f"Requires {RID}")
+    check(RID, "Requires Linux x64 or macOS arm64")
     packages, output = args.packages.resolve(), args.output.resolve()
     check(not output.is_relative_to(ROOT), "Use a fresh directory outside the repository")
     versions = ET.parse(ROOT / "build/Versions.props")
     version = versions.findtext(".//AtomUIVersion")
-    frameworks, hashes, generators = inventory(packages, version)
+    contract, hashes, generators = inventory(packages, version)
+    frameworks = contract["tfms"]
     check(frameworks and (not args.framework or args.framework in frameworks), "Unexpected release framework")
     if args.manifest_sha256 is not None:
-        check(not (args.framework or args.mode or args.dependencies), "Release checks require the complete matrix")
+        check(not (args.mode or args.dependencies), "Release checks require every deployment mode")
         verify_manifest(packages, args.manifest_sha256, version, hashes)
     output.mkdir(parents=True)
-    config = ET.fromstring("""<configuration>
-      <packageSources><clear/><add key="candidate"/><add key="public" value="https://api.nuget.org/v3/index.json"/></packageSources>
-      <packageSourceMapping>
-        <packageSource key="candidate"><package pattern="AtomUI.*"/></packageSource>
-        <packageSource key="public"><package pattern="*"/></packageSource>
-      </packageSourceMapping>
-    </configuration>""")
-    config.find("packageSources/add").set("value", str(packages))
-    if args.dependencies:
-        ET.SubElement(config.find("packageSources"), "add", key="dependencies", value=str(args.dependencies.resolve()))
-        source = ET.SubElement(config.find("packageSourceMapping"), "packageSource", key="dependencies")
-        ET.SubElement(source, "package", pattern="*")
-    ET.ElementTree(config).write(output / "NuGet.Config", encoding="utf-8")
+    write_config(output / "NuGet.Config", packages, args.dependencies)
     env = dict(os.environ, NUGET_PACKAGES=str(output / "packages"), NUGET_HTTP_CACHE_PATH=str(output / "http"),
                DOTNET_CLI_UI_LANGUAGE="en-US", DOTNET_NOLOGO="1")
     cases = [(tfm, mode) for tfm in ([args.framework] if args.framework else frameworks)

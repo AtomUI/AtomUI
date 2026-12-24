@@ -6,7 +6,7 @@ using Avalonia;
 using Shouldly;
 using Xunit;
 
-namespace AtomUIGallery.Tests.Theme;
+namespace AtomUI.OfficialPackages.Tests.Theme;
 
 /// <summary>
 /// Zero-allocation contract for the generated startup registry: the manual-registry contracts in
@@ -15,6 +15,9 @@ namespace AtomUIGallery.Tests.Theme;
 /// </summary>
 public class GeneratedStartupQueryTests
 {
+    /// <summary>
+    /// Verifies that repeated token queries through the generated startup index do not allocate.
+    /// </summary>
     [Theory]
     [InlineData("identity-resource")]
     [InlineData("identity-validation")]

@@ -94,9 +94,12 @@ class ApiBreaksTests(unittest.TestCase):
 
     def test_failed_comparison_does_not_skip_the_next_package(self):
         files = {x: self.folder / x for x in ("A", "B")}
+        for path in files.values():
+            path.touch()
         with patch("compare.subprocess.run") as run:
             run.return_value.stdout = "error MSB1234: missing reference"
-            self.assertRaises(ValueError, compare.compare, files, files, files, "1.0.0", self.folder)
+            rows, failures = compare.compare(files, {"1.0.0": (files, self.folder)}, files)["1.0.0"]
+            self.assertEqual(([], len(files)), (rows, len(failures)))
             self.assertEqual(run.call_count, 2)
 
     def test_diagnostics_bind_the_correct_overload_package_asset_and_side(self):
@@ -171,6 +174,15 @@ class ApiBreaksTests(unittest.TestCase):
         self.assertRaises(ValueError, release.audit, {"rules": {}}, facts, self.folder)
         review["rules"]["retired"]["verify"] = ["extra"]
         self.assertRaises(ValueError, release.audit, review, facts, self.folder)
+
+    def test_source_digests_follow_each_decision_without_packages(self):
+        review = {"rules": {"grid": {"package": "Grid"}}, "routes": {"build": "tooling"}}
+        facts = [("Grid", "source", "src/Grid/A.cs", "1"), ("build", "source", "build/X.props", "2")]
+        before = release.source_receipt(review, facts)
+        after = release.source_receipt(review, [("Grid", "source", "src/Grid/A.cs", "3"), facts[1]])
+        self.assertEqual({"grid", "tooling"}, before.keys())
+        self.assertEqual({"grid"}, {key for key in before if before[key] != after[key]})
+        self.assertRaisesRegex(ValueError, "Core", release.source_receipt, review, [("Core", "source", "src/Core/A.cs", "1")])
 
     def test_guides_require_exactly_one_anchor_in_each_language(self):
         with patch.object(release, "DOCS", self.folder):

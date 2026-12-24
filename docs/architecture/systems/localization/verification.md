@@ -123,6 +123,7 @@ Warning 只用于产物仍然确定可用、但维护质量可能下降的场景
 | `AtomUI.Build.Tasks.Tests` | 共享 XLIFF 文件规则、reader/writer/merge、静态包 final 门禁、manifest、props、包安全和模板导出 |
 | `AtomUI.Localization.IntegrationTests` | 模块/静态语言包真实 pack 布局、临时 NuGet feed、Generator 消费和运行时切换（不在默认全量内，需 `scripts/run-full-regression.sh --with-integration` 或单独 `dotnet test`） |
 | 控件测试项目 | 现有 XAML Extension、控件 C# 查询、三种内置语言完整性 |
+| `AtomUI.OfficialPackages.Tests` | 官方 Catalog 的枚举、XLIFF 与编译后翻译一致，含 pt-BR 语言包 |
 | `AtomUIGallery.Tests` | 应用 Catalog、语言菜单、ViewModel/导航刷新和支持语言配置 |
 
 每个 Generator diagnostic 必须覆盖 ID、severity、最小 Location、message 关键字段、正确写法不报告和边界输入。

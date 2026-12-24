@@ -27,4 +27,8 @@
         <AtomUILanguagePackProjectReference Include="../../src/LanguagePacks/pt-BR/AtomUI.Desktop.Controls.DataGrid.I18n.PtBR/AtomUI.Desktop.Controls.DataGrid.I18n.PtBR.csproj" />
         <AtomUILanguagePackProjectReference Include="../../src/LanguagePacks/pt-BR/AtomUI.Desktop.Controls.ColorPicker.I18n.PtBR/AtomUI.Desktop.Controls.ColorPicker.I18n.PtBR.csproj" />
     </ItemGroup>
+
+    <ItemGroup>
+        <Compile Include="../Shared/CatalogContract.cs" Link="Localization/CatalogContract.cs" />
+    </ItemGroup>
 </Project>

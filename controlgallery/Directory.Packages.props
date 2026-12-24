@@ -1,0 +1,7 @@
+<Project>
+    <Import Project="$(MSBuildThisFileDirectory)../Directory.Packages.props" />
+    <ItemGroup>
+        <PackageVersion Include="AtomUI.GalleryKit.Desktop" Version="[$(GalleryKitVersion)]" />
+        <PackageVersion Include="AtomUI.GalleryKit.Desktop.Generator" Version="[$(GalleryKitVersion)]" />
+    </ItemGroup>
+</Project>

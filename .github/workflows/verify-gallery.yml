@@ -1,0 +1,41 @@
+name: Verify Gallery
+
+on:
+  pull_request:
+    paths:
+      - controlgallery/**
+      - tests/AtomUIGallery.Tests/**
+      - tests/Shared/CatalogContract.cs
+      - .github/workflows/verify-gallery.yml
+      - .github/workflows/release-gallery.yml
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit, branch or tag to verify
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Gallery tests and theme assets
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - name: Test the Gallery
+        run: dotnet test tests/AtomUIGallery.Tests/AtomUIGallery.Tests.csproj --framework net10.0 --configuration Release

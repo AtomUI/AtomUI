@@ -170,6 +170,13 @@ class Planner:
                 errors.append("Test project has no production selection rule: " + project)
         return {"errors": sorted(set(errors)), "projects": len(test_projects), "test_files": len(self.repo.tests), "classes": len({c for t in self.repo.tests.values() for c in t["classes"]}), "source_groups": len(self.groups)}
 
+    def without_gallery(self, plan):
+        """Keep library verification independent of the Gallery and the packages only it restores."""
+        gallery = {project for project, dependencies in self.dependencies.items()
+                   if any(dependency.startswith("controlgallery/") for dependency in dependencies)}
+        return dict(plan, tests=[job for job in plan["tests"] if job["project"] not in gallery],
+                    builds=[project for project in plan["builds"] if project not in gallery])
+
     def plan(self, changes, scope="change", base="HEAD", extra_tests=None):
         if scope not in ("change", "iterate", "full"):
             raise ValueError("Unknown verification scope: " + scope)

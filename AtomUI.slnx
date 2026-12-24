@@ -62,6 +62,7 @@
     <Project Path="src/AtomUI.Toolchain/AtomUI.Toolchain.csproj" />
   </Folder>
   <Folder Name="/Tests/">
+    <Project Path="tests/AtomUI.OfficialPackages.Tests/AtomUI.OfficialPackages.Tests.csproj" />
     <Project Path="tests/AtomUI.Build.Tasks.Tests/AtomUI.Build.Tasks.Tests.csproj" />
     <Project Path="tests/AtomUI.Controls.Tests/AtomUI.Controls.Tests.csproj" />
     <Project Path="tests/AtomUI.Core.Tests/AtomUI.Core.Tests.csproj" />

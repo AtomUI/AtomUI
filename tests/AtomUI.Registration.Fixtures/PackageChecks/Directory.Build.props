@@ -1,0 +1,11 @@
+<Project>
+    <!-- CheckFrameworks lists every runtime framework of the release, written by verify_package_checks.py. -->
+    <Import Project="Frameworks.props" />
+    <!-- Copied outside the repository before use. AtomUIVersion and AvaloniaVersion come from the command line. -->
+    <PropertyGroup>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <NuGetAudit>false</NuGetAudit>
+        <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    </PropertyGroup>
+</Project>

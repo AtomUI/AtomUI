@@ -6,6 +6,15 @@
 
 Gallery 发布管理员手动运行 `.github/workflows/release-gallery.yml` 时，可以选择是否使用 NativeAOT 发布。正式发布默认使用 NativeAOT；取消勾选只用于临时排障或兼容性验证。
 
+## 与库发布的边界
+
+Gallery 使用自己的版本、标签、测试和 GitHub Release。版本由[版本文件](../../../controlgallery/Versions.props)维护，
+说明见 [Gallery 文档](../../gallery/overview.md#接入-gallerykit)。库的回归、门禁和 NuGet 发布不构建、不还原 Gallery。
+
+发布前先将 `GalleryAtomUIVersion` 和 `GalleryKitVersion` 设为已上线的版本。安装包任务依赖
+[Gallery 验证工作流](../../../.github/workflows/verify-gallery.yml)通过。该工作流在涉及 Gallery 的 PR 中也会运行，
+使用仓库内的库源码，不能代替对安装包本身的检查。
+
 ## Workflow 输入
 
 `release-gallery.yml` 的 `workflow_dispatch.inputs` 包含：
@@ -20,21 +29,23 @@ PublishAot:
 所有 Gallery 平台发布任务都把该输入传给 `controlgallery/AtomUIGallery.Desktop/scripts/PublishToLocal.ps1`：
 
 ```powershell
--publishAot '${{ inputs.PublishAot }}'
+-publishAot '${{ inputs.PublishAot }}' -usePublishedPackages '${{ inputs.UsePublishedPackages }}'
 ```
+
+`UsePublishedPackages` 默认开启，安装包使用 nuget.org 上的 AtomUI 包。关闭后使用仓库内的库源码，仅用于试构建。
 
 ## 可选的 GitHub Release
 
 `CreateGitHubRelease` 默认关闭。仅构建时，六个平台产物仍可从 Actions 下载。开启后使用以下输入。
 
-- `TargetBranch` 填已存在的版本标签，例如 `v6.3.0`。标签必须与该提交的 `AtomUIVersion` 一致。
-- `BuildConfiguration` 选 `Release`，`PublishAot` 选 `true`。
+- `TargetBranch` 填已存在的 Gallery 标签，例如 `gallery-v6.4.0`。标签必须与该提交的 `GalleryVersion` 一致。
+- `BuildConfiguration` 选 `Release`，`PublishAot` 和 `UsePublishedPackages` 选 `true`。
 
 准备 Job 解析标签并固定提交，六个平台 Job 都构建该提交。全部成功后，独立发布 Job 下载同一次运行的六个
 artifact，核对版本、架构文件名和构建后缀。只有发布 Job 拥有 `contents: write`。
 
 新建的 Release 先保存为草稿。脚本上传六个安装包和双语 `Gallery-README.md`，逐个比对 GitHub 返回的 SHA-256，
-通过后公开 Release。同标签已有公开 Release 时，可补齐缺少的文件并保留其正文。已有同名文件的哈希不同时会报错。
+通过后公开 Release，不将其标为仓库的 Latest。同标签已有公开 Release 时，可补齐缺少的文件并保留其正文。已有同名文件的哈希不同时会报错。
 本流程创建的草稿可在失败后只重跑发布 Job，复用原产物。手工维护的草稿由其维护者发布。
 
 ## 安装包打包脚本
@@ -100,7 +111,7 @@ macOS 签名沿用既有顺序：`Contents/MacOS` 下文件按序号（Ordinal�
 
 ### 发布运行时版本
 
-`build/Versions.props` 的 `AtomUIGalleryRuntimeVersion` 集中维护 Gallery 的安全 servicing 版本，当前为 `10.0.14`。
+`controlgallery/Versions.props` 的 `AtomUIGalleryRuntimeVersion` 集中维护 Gallery 的安全 servicing 版本，当前为 `10.0.14`。
 Desktop 的 self-contained 发布和 Browser 应用使用 `RuntimeFrameworkVersion` 选择运行时及匹配的 ILCompiler/ILLink 包，
 而不是只覆盖编译器版本。两个宿主拒绝低于该版本的显式覆盖；SDK 基线与普通 Desktop framework-dependent 开发配置保持原有选择方式。
 

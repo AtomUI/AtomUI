@@ -113,6 +113,7 @@
 ## 发版全量范围
 
 发版使用 `scripts/run-full-regression.sh` 的默认项目集，不运行 `AtomUI.Localization.IntegrationTests`。
+Gallery 独立发布，其测试不在默认项目集内，也不作为库的发版条件。流程见 [Gallery 发布](gallery-aot-release-workflow.md)。
 只有用户明确要求该项目或 `--with-integration` 时才加入；发行范围涉及本地化、Generator、语言包或 `build/`
 不构成自动追加理由。汇报时注明默认排除的范围，不将其视为发版缺口，也不因此补跑。
 全量回归属于 G1。每次 NuGet 发布还须执行[独立消费者验证](release-quality-gates.md#consumers)和
@@ -128,7 +129,7 @@
 - [ ] API Breaks 清单已生成，发布候选包重算结果与提交中的清单逐字节一致
 - [ ] 对照上一版本完成包 API 和包布局校验。按「有意破坏的处理」记录 API 破坏与基线策略，以及获准的包布局例外。
 - [ ] 默认项目集的全量回归通过（仅按用户明确要求额外包含端到端集成测试）
-- [ ] 按[放行判定](release-quality-gates.md#decision)核对 G1–G6 汇总，全部必检项通过，回执与待推送的产物清单一致
+- [ ] 按[放行判定](release-quality-gates.md#decision)核对 G1–G6 汇总，全部必检项通过，证据与待推送的产物清单一致
 - [ ] `git diff --check` 干净
 
 ## NuGet 可信发布
@@ -147,7 +148,7 @@ NuGet 包到 nuget.org 的入口。推包使用 GitHub OIDC 换取临时 NuGet �
    [正式包清单](../../../scripts/NuGetPackageProjects.ps1) 打包。包校验和本地 feed 验证通过后，上传本次运行的
    `.nupkg`、API Breaks 文件和产物清单。清单记录源码提交、包 ID、版本、包文件与 API Breaks 文件的 SHA-256。比较日志和审核依据独立保存。正式发布仍须满足本文的发布就绪门禁。
 4. Release 演练和正式推送均须核验同一批候选包的[六道质量门禁](release-quality-gates.md#gates)。
-   推送任务依赖 `VerifyReleaseGates` 成功。发起人按[状态回执](release-quality-gates.md#receipts)核实并登记六项结果。
+   推送任务依赖 `VerifyReleaseGates` [自动汇总](release-quality-gates.md#receipts)成功，并须经审批人在 `production` 环境批准。
    未完成的检查按[接入验收要求](release-quality-gates.md#adoption)列为缺口。
 5. 推送使用独立 Job，绑定 GitHub 的 `production` 环境，且仅此 Job 获得 `id-token: write`。该 Job 按构建 Job 给出的 ID 下载本次运行的
    artifact，并复核提交、包清单、文件哈希及目标版本状态，通过后才申请凭据。
@@ -155,6 +156,8 @@ NuGet 包到 nuget.org 的入口。推包使用 GitHub OIDC 换取临时 NuGet �
    将 `NUGET_API_KEY` 输出作为推包步骤的环境变量传入 `dotnet nuget push`，目标源为
    `https://api.nuget.org/v3/index.json`。凭据仅用于该步骤，换钥失败或任一推包命令失败时结束推送 Job。
    详见 [NuGet Trusted Publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing)。
+7. 全部包上线后，`CreateGitHubRelease` 用[发布说明脚本](../../../scripts/verification/github_release.py)在源码提交上创建 `v<版本>` 标签和 GitHub Release，
+   内容取自中英文 Changelog。标签已指向其他提交时停止，不移动标签。批准推送即授权创建该标签和 Release。
 
 ### 信任策略
 
@@ -168,7 +171,7 @@ NuGet 包到 nuget.org 的入口。推包使用 GitHub OIDC 换取临时 NuGet �
 | Scopes | **Push new packages and package versions** |
 | 包范围 | NuGet 策略使用 `AtomUI.*`。workflow 按正式包清单逐包验证与推送。 |
 
-`production` 的部署分支限定为 `release/6.0`。正式包清单变更时，发布前同步复核 NuGet 策略范围。
+`production` 的部署分支限定为 `release/6.0`，并设置必需审批人，允许发起人自行批准。正式包清单变更时，发布前同步复核 NuGet 策略范围。
 如果策略显示 7 天待激活，在获准的首次发布窗口内激活，推包成功后确认状态为 `Active`。
 详见 [GitHub 部署环境](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)
 与 [NuGet 策略激活](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing#policies-pending-full-activation)。

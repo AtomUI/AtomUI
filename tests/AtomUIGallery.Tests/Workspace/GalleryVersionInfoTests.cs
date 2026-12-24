@@ -1,6 +1,4 @@
-using System.Reflection;
 using System.Xml.Linq;
-using AtomUIGallery.Workspace.Views;
 using Shouldly;
 using Xunit;
 
@@ -8,25 +6,21 @@ namespace AtomUIGallery.Tests.Workspace;
 
 public class GalleryVersionInfoTests
 {
+    /// <summary>
+    /// Verifies that the application and library versions come from their own version files.
+    /// </summary>
     [Fact]
-    public void Gallery_AtomUI_Version_Metadata_Comes_From_Version_Props()
+    public void Application_And_Library_Versions_Come_From_Their_Own_Version_Files()
     {
-        var expectedVersion = ReadAtomUIVersionFromProps();
-        var assembly        = typeof(WorkspaceWindow).Assembly;
-
-        var metadata = assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
-                               .SingleOrDefault(attribute => attribute.Key == "AtomUIVersion");
-
-        metadata.ShouldNotBeNull();
-        metadata.Value.ShouldBe(expectedVersion);
+        GalleryVersionInfo.ApplicationDisplayVersion
+                          .ShouldBe($"v{ReadVersion("controlgallery/Versions.props", "GalleryVersion")}");
+        GalleryVersionInfo.DisplayVersion
+                          .ShouldBe($"v{ReadVersion("build/Versions.props", "AtomUIVersion")}");
     }
 
-    private static string ReadAtomUIVersionFromProps()
+    private static string ReadVersion(string relativePath, string property)
     {
-        var path     = GetRepoFile("build/Versions.props");
-        var document = XDocument.Load(path);
-        var version  = document.Descendants("AtomUIVersion").SingleOrDefault()?.Value;
-
+        var version = XDocument.Load(GetRepoFile(relativePath)).Descendants(property).Single().Value;
         version.ShouldNotBeNullOrWhiteSpace();
         return version;
     }

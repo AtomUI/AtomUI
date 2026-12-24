@@ -15,7 +15,8 @@ class FullRegressionInventoryTests(unittest.TestCase):
             project.parent.name for project in (root / "tests").glob("*/*.csproj")
             if ET.parse(project).findtext(".//IsTestProject", "").strip().lower() != "false"
         }
-        unit_projects = {name for name in projects if name.endswith(".Tests")}
+        # The Gallery is verified and released separately from the library packages.
+        unit_projects = {name for name in projects if name.endswith(".Tests")} - {"AtomUIGallery.Tests"}
         integration_projects = {name for name in projects if name.endswith("IntegrationTests")}
         with tempfile.TemporaryDirectory() as directory:
             bin_dir = Path(directory)

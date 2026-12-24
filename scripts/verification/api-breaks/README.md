@@ -7,8 +7,8 @@
 
 ## 生成与发布
 
-1. 在 `reviews/<目标版本>.json` 中按已核实的基线版本添加 `commit`、`rules`、`comparison`、`reviewed`。
-   `commit` 填基线标签指向的完整 SHA。`rules` 只写客户需要的动作。`comparison` 与 `reviewed` 初始均为 `{}`。
+1. 在 `reviews/<目标版本>.json` 中按已核实的基线版本添加 `commit`、`rules`、`comparison`、`reviewed`、`sources`。
+   `commit` 填基线标签指向的完整 SHA。`rules` 只写客户需要的动作。`comparison`、`reviewed` 与 `sources` 初始均为 `{}`。
    涉及多个升级起点时分别给出比较结果。基线及目标包清单由对应版本的 `NuGetPackageProjects.ps1` 提供。
 2. 确认 [发布审计](../../../docs/engineering/workflows/release-preparation.md)中的运行时、默认值、注册、资源、生成及部署风险。
    给每个规则加上双语指南锚点，例如 `<a id="upload-admission"></a>`。先完成一次不推送的 Release 打包。
@@ -26,6 +26,13 @@ python3 scripts/verification/api-breaks/release.py --packages .artifacts/candida
 2. 每条 CP 诊断必须命中当前框架内唯一的 `rename` 或 `review` 旧声明。声明类型、同名成员和包级规则都不能代替缺少的成员。唯一允许排除的是编译器生成的 AXAML 资源方法，按完整 ID 在 `excluded` 中逐个列出，并写明 `reason`。重复、同时命中规则或没有对应诊断的排除项均失败。
 3. 检查 `coverage.jsonl`。每行依次为包名、诊断码、仅规范化框架路径的消息、各框架的处理结果。框架值依次为规则或排除 ID、旧声明 ID、新增契约成员 ID 或 `null`。归并前逐项比对原始诊断和处理结果，拒绝重复、漏项和额外项。`comparison.json` 保存归并行数和包含每个框架的完整原始集合摘要。审核后更新基线的 `comparison`，即使行数未变也要检查摘要。
 4. 检查 `facts.jsonl` 中的补充事实。只有声明差异、资产、依赖、源码或退出的包等补充事实可经 `routes` 或包规则归类。按具体声明、`包名/事实种类`、包规则或包名路由的顺序核对。补充事实不能被排除。源码摘要只提示重新审核，行为、默认值和资源仍需主动核实。
+
+`sources` 按组记录产品源码的摘要，只用 Git 即可核对。源码在审核后又有改动时，下列命令列出需要重审的分组、文件和新摘要。
+Release 工作流在编译前先运行它。
+
+```sh
+python3 scripts/verification/api-breaks/release.py --sources-only
+```
 
 逐组审查 `receipt.json` 中变化的摘要及对应事实。摘要同时绑定规则内容与事实，排除项绑定理由。
 仅将已确认的组写入 `reviewed`。不允许在 CI 中自动接受新摘要。重新执行 `--generate`，成功后提交审核文件、

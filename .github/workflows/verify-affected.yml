@@ -27,7 +27,7 @@ concurrency:
 jobs:
   verify:
     name: Selected tests and impact report
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
       PYTHONDONTWRITEBYTECODE: '1'
@@ -55,9 +55,9 @@ jobs:
             exit
           fi
           if [[ "$FULL_BASELINE" == "true" ]]; then
-            scope=(--scope full)
+            scope=(--scope full --without-gallery)
           elif [[ -n "$CHANGE_BASE" ]]; then
-            scope=(--base "$CHANGE_BASE")
+            scope=(--base "$CHANGE_BASE" --without-gallery)
           else
             echo 'Provide a base ref or explicitly select the full baseline.' >&2
             exit 2

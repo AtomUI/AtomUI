@@ -145,7 +145,7 @@ public static class AtomUIGalleryModule
         branding.AppName     = "AtomUI Gallery";
         branding.Logo        = "avares://AtomUIGallery/Assets/atomui-oss.svg";
         branding.CompactLogo = "avares://AtomUIGallery/Assets/ATOMUI-LOGO.svg";
-        branding.VersionText = GalleryVersionInfo.DisplayVersion;
+        branding.VersionText = GalleryVersionInfo.ApplicationDisplayVersion;
         branding.Links.Add(new GalleryLink("Website", "https://www.atomui.net", Icon(AntDesignIconKind.GlobalOutlined)));
         branding.Links.Add(new GalleryLink("Gitee", "https://gitee.com/chinware/AtomUI", Icon(AntDesignIconKind.GiteeOutlined)));
         branding.Links.Add(new GalleryLink("GitHub", "https://github.com/AtomUI/AtomUI", Icon(AntDesignIconKind.GithubOutlined)));

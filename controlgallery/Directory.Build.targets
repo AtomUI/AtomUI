@@ -1,0 +1,15 @@
+<Project>
+    <Import Project="$(MSBuildThisFileDirectory)../Directory.Build.targets"
+            Condition="'$(GalleryUsePublishedPackages)' != 'true'" />
+
+    <!-- Every referenced library project has the same name as its published package. -->
+    <ItemGroup Condition="'$(GalleryUsePublishedPackages)' == 'true'">
+        <_GalleryLibrary Include="@(ProjectReference);@(AtomUILanguagePackProjectReference)" />
+        <_GalleryLibrary Remove="@(ProjectReference->WithMetadataValue('Filename', 'AtomUIGallery'))" />
+        <ProjectReference Remove="@(_GalleryLibrary)" />
+        <AtomUILanguagePackProjectReference Remove="@(AtomUILanguagePackProjectReference)" />
+        <_GalleryLibrary Remove="@(_GalleryLibrary->WithMetadataValue('Filename', 'AtomUI.Generator'))" />
+        <PackageVersion Include="@(_GalleryLibrary->'%(Filename)')" Version="[$(GalleryAtomUIVersion)]" />
+        <PackageReference Include="@(_GalleryLibrary->'%(Filename)')" />
+    </ItemGroup>
+</Project>

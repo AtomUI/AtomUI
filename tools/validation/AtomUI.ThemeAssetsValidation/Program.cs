@@ -6,10 +6,8 @@ using AtomUI.DesignLanguages.AntDesign;
 using AtomUI.DesignLanguages.PrimeNG;
 using AtomUI.DesignLanguages.Shadcn;
 using AtomUI.Localization;
-using AtomUIGallery;
 using Avalonia;
 using Avalonia.Headless;
-using ReactiveUI.Avalonia;
 
 namespace AtomUI.ThemeAssetsValidation;
 
@@ -23,7 +21,6 @@ internal static class Program
             using var listener = new MaterializationListener();
             AppBuilder.Configure<ValidationApplication>()
                 .UseHeadless(new AvaloniaHeadlessPlatformOptions())
-                .UseReactiveUI(build => build.ConfigureViewLocator(AtomUIGalleryModule.RegisterViews))
                 .WithFontAlibabaSans()
                 .UseAtomUI(static builder =>
                 {
@@ -32,7 +29,6 @@ internal static class Program
                     builder.UseDesktopDataGrid();
                     builder.UseDesktopColorPicker();
                     builder.UseDesktopExtras();
-                    builder.UseGalleryControls();
                     builder.UseAntDesign(static ant => ant.WithDefaultTheme(AntDesignThemes.DaybreakBlue));
                     builder.UsePrimeNG();
                     builder.UseShadcn();

@@ -54,6 +54,7 @@ def parser():
             "Preview specified paths without running tests (repeatable)" if name == "plan" else
             "Bug-fix module path to verify; repeatable and valid only with --scope iterate"))
         command.add_argument("--configuration", choices=("Debug", "Release"), default="Debug")
+        command.add_argument("--without-gallery", action="store_true", help="Leave out projects that depend on the Gallery (library CI)")
         if name == "run":
             command.add_argument("--fresh", action="store_true", help="Do not reuse a passing receipt")
             command.add_argument("--tests-only", action="store_true", help="Report only the test phase; preserve outstanding specialist obligations (CI test job)")
@@ -159,6 +160,8 @@ def main(argv=None):
     focused = args.command == "run" and bool(args.path)
     base = repository.git("merge-base", "HEAD", args.base).strip() if args.base else "HEAD"
     plan = planner.plan(verification_changes(args, repository), scope=args.scope, base=base, extra_tests=args.include_test)
+    if args.without_gallery:
+        plan = planner.without_gallery(plan)
     plan["obligations"] = [configured_check(rule, args.configuration) for rule in plan["obligations"]]
     plan["preview"] = preview
     plan["focused"] = focused

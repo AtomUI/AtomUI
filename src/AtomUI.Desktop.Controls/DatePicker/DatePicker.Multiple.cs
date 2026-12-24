@@ -146,9 +146,14 @@ public partial class DatePicker
     private void HandleDayTagClick(RoutedEventArgs e)
     {
         if (IsSelectingDays && !IsReadOnly && IsEffectivelyEnabled &&
-            e.Source is Avalonia.Controls.Button { Name: "PART_RemoveDate", DataContext: DayTag tag })
+            e.Source is Avalonia.Controls.Button { Name: "PART_RemoveDate", DataContext: DayTag tag } button)
         {
+            var restoreFocus = button.IsFocused;
             RemoveDay(tag.Day);
+            if (restoreFocus)
+            {
+                InputBox?.Focus(NavigationMethod.Tab);
+            }
             e.Handled = true;
         }
     }

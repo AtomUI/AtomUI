@@ -190,4 +190,4 @@ Presenter 采用组合，不靠旧 Calendar 子类表达布局差异。原生 va
 
 将 `IsMultipleEnabled` 设为 `true`，使用 `PickerMode="Date"` 并关闭 `IsShowTime`。双向绑定 `SelectedDates`，值为 `IReadOnlyList<DateTime>`。按选择顺序保留每天的第一次出现，忽略时间。更新时替换集合。`DateTagTemplate` 的数据为单个 DateTime，默认按 Format 显示。
 
-单击日期切换草稿中的选中状态，方向键定位后按 Enter 切换，再按 Enter 或单击确认保存。Esc 或外部关闭丢弃草稿。标签关闭键删除该日，Backspace 删除末项，关闭弹层时直接生效。清除会清空已确认值和草稿。启用时间或切换其他单位时使用原单值 `SelectedDateTime`。
+单击日期切换草稿中的选中状态，方向键定位后按 Enter 切换，再按 Enter 或单击确认保存。Esc 或外部关闭丢弃草稿。按 Tab 定位到要删除的日期按钮，按 Enter 或空格删除该日并回到输入框。在输入框按 Backspace 删除末项，关闭弹层时直接生效。清除会清空已确认值和草稿。启用时间或切换其他单位时使用原单值 `SelectedDateTime`。

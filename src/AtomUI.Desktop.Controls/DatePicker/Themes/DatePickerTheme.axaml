@@ -45,9 +45,15 @@
                                               ContentTemplate="{CompiledBinding $parent[atom:DatePicker].DateTagTemplate}"
                                               VerticalAlignment="Center" />
                             <Button Name="PART_RemoveDate" Padding="0" Background="Transparent"
-                                    AutomationProperties.Name="{CompiledBinding Label}"
-                                    VerticalAlignment="Center" Focusable="False"
+                                    Tag="{atom:CommonLangResource Delete}"
+                                    VerticalAlignment="Center" Focusable="True"
                                     IsVisible="{CompiledBinding !$parent[atom:DatePicker].IsReadOnly}">
+                                <AutomationProperties.Name>
+                                    <MultiBinding x:CompileBindings="True" StringFormat="{}{0} {1}">
+                                        <Binding Path="$self.Tag" />
+                                        <Binding Path="Label" />
+                                    </MultiBinding>
+                                </AutomationProperties.Name>
                                 <antdicons:CloseOutlined Width="{atom:DatePickerTokenResource IconSizeSM}"
                                                          Height="{atom:DatePickerTokenResource IconSizeSM}" />
                             </Button>

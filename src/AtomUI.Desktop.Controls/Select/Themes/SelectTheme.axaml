@@ -132,7 +132,7 @@
                                     IsDropDownOpen="{CompiledBinding $parent[atom:Select].IsDropDownOpen}" />
                             </StackPanel>
                         </atom:AddOnDecoratedBox.InnerRightContent>
-                        <Panel Classes.semantic-content="True">
+                        <atom:InputTextPanel Classes.semantic-content="True">
                             <atom:TextBlock
                                 Name="PlaceholderText"
                                 Classes.semantic-placeholder="True"
@@ -173,12 +173,13 @@
                                 MaxTagPlaceholder="{TemplateBinding MaxTagPlaceholder}"
                                 IsResponsiveTagMode="{TemplateBinding IsResponsiveTagMode}"
                                 CustomControlHeight="{TemplateBinding Height}"
+                                MaxHeight="{TemplateBinding MaxHeight}"
                                 ContentFramePadding="{CompiledBinding $parent[atom:SelectAddOnDecoratedBox].Padding}"
                                 ContentMinHeight="{CompiledBinding $parent[atom:SelectAddOnDecoratedBox].ContentMinHeight}"
                                 InputBorderThickness="{CompiledBinding $parent[atom:SelectAddOnDecoratedBox].InnerBoxBorderThickness}"
                                 IsVisible="False"
                                 Focusable="True" />
-                        </Panel>
+                        </atom:InputTextPanel>
                     </atom:SelectAddOnDecoratedBox>
                     <atom:Popup Name="PART_Popup"
                                 IsPopupPinnedOpen="{TemplateBinding IsPopupPinnedOpen}"

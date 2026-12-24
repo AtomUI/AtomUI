@@ -17,11 +17,11 @@
     <Setter Property="Padding">
         <MultiBinding Converter="{x:Static atom:DefaultPaddingConverter.TextArea}" x:CompileBindings="True">
             <atom:OwnerTokenResource Kind="InputPadding" />
-            <Binding Path="$self.Height" />
+            <Binding Path="(atom:TextArea).Height" RelativeSource="{RelativeSource Self}" />
             <atom:OwnerTokenResource Kind="FontHeight" />
             <atom:OwnerTokenResource Kind="BorderThickness" />
-            <Binding Path="$self.MaxHeight" />
-            <Binding Path="$self.SizeType" />
+            <Binding Path="(atom:TextArea).MaxHeight" RelativeSource="{RelativeSource Self}" />
+            <Binding Path="(atom:TextArea).SizeType" RelativeSource="{RelativeSource Self}" />
         </MultiBinding>
     </Setter>
     <Setter Property="Template">
@@ -110,7 +110,7 @@
                             </atom:InputAccessoryPanel>
                         </atom:TextAreaDecoratedBox.InnerRightContent>
 
-                        <Panel Name="ContentLayout" Classes.semantic-content="True">
+                        <atom:InputTextPanel Name="ContentLayout" Classes.semantic-content="True">
                             <atom:TextBlock
                                 Name="Placeholder"
                                 Classes.semantic-placeholder="True"
@@ -144,7 +144,7 @@
                                     TextWrapping="{TemplateBinding TextWrapping}"
                                     Focusable="False" />
                             </VisualLayerManager>
-                        </Panel>
+                        </atom:InputTextPanel>
                     </atom:TextAreaDecoratedBox>
                     <atom:ResizeHandle Name="PART_ResizeHandle"
                                        HorizontalAlignment="Right"
@@ -190,10 +190,10 @@
     <Setter Property="LineHeight">
         <MultiBinding Converter="{x:Static atom:ConstrainedSizeConverter.LineHeight}" x:CompileBindings="True">
             <atom:OwnerTokenResource Kind="FontHeight" />
-            <Binding Path="$self.SizeType" />
-            <Binding Path="$self.Height" />
-            <Binding Path="$self.MaxHeight" />
-            <Binding Path="$self.Padding" />
+            <Binding Path="(atom:TextArea).SizeType" RelativeSource="{RelativeSource Self}" />
+            <Binding Path="(atom:TextArea).Height" RelativeSource="{RelativeSource Self}" />
+            <Binding Path="(atom:TextArea).MaxHeight" RelativeSource="{RelativeSource Self}" />
+            <Binding Path="(atom:TextArea).Padding" RelativeSource="{RelativeSource Self}" />
             <atom:OwnerTokenResource Kind="BorderThickness" />
         </MultiBinding>
     </Setter>

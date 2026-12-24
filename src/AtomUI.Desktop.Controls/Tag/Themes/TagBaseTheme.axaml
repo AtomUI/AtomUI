@@ -13,7 +13,8 @@
                                          BorderBrush="{TemplateBinding BorderBrush}"
                                          CornerRadius="{TemplateBinding CornerRadius}"
                                          BorderThickness="{TemplateBinding BorderThickness}" />
-                <DockPanel LastChildFill="True"
+                <DockPanel Name="TagContent"
+                           LastChildFill="True"
                            Margin="{TemplateBinding Padding}">
                     <atom:IconPresenter Name="IconPresenter"
                                         DockPanel.Dock="Left"
@@ -28,12 +29,10 @@
                                      IsVisible="{TemplateBinding IsClosable}"
                                      Icon="{TemplateBinding EffectiveCloseIcon}"
                                      VerticalAlignment="Center"/>
-                    <atom:TextBlock Name="TagTextLabel"
-                                    VerticalAlignment="Center"
-                                    Classes.semantic-content="True"
-                                    Classes.semantic-item-content="True"
-                                    Text="{TemplateBinding Text}"
-                                    Padding="{TemplateBinding TagTextPaddingInline}" />
+                    <atom:TagTextBlock Name="TagTextLabel"
+                                       Classes.semantic-content="True"
+                                       Classes.semantic-item-content="True"
+                                       Text="{TemplateBinding Text}" />
                 </DockPanel>
             </Panel>
         </ControlTemplate>
@@ -94,6 +93,8 @@
         </Style>
 
         <Style Selector="^ /template/ atom|TextBlock#TagTextLabel">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Padding" Value="{CompiledBinding $parent[atom:Tag].TagTextPaddingInline}" />
             <Setter Property="LineHeight" Value="{atom:TagTokenResource TagLineHeight}" />
         </Style>
     </Style>

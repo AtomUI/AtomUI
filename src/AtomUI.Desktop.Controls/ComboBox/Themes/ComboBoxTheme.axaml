@@ -105,7 +105,7 @@
                                  </StackPanel>
                              </StackPanel>
                         </atom:AddOnDecoratedBox.InnerRightContent>
-                        <Panel Classes.semantic-content="True">
+                        <atom:InputTextPanel Classes.semantic-content="True">
                             <atom:TextBlock
                                 Name="PlaceholderText"
                                 Classes.semantic-placeholder="True"
@@ -142,7 +142,7 @@
                                 PlaceholderText="{TemplateBinding PlaceholderText}"
                                 PlaceholderForeground="{TemplateBinding PlaceholderForeground}"
                                 IsVisible="{TemplateBinding IsEditable}" />
-                        </Panel>
+                        </atom:InputTextPanel>
                     </atom:AddOnDecoratedBox>
 
                     <!-- The popup declares no IsOpen template binding. Avalonia reads IsLightDismissEnabled only at the

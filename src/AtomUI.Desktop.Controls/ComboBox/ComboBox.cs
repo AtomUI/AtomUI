@@ -1476,11 +1476,22 @@ public partial class ComboBox : AvaloniaComboBox,
 
     private bool IsBodyHit(Visual? hit)
     {
-        for (var current = hit; current is not null && current != this; current = current.GetVisualParent())
+        if (hit is null || _popup is not { } popup || popup.IsInsidePopup(hit))
         {
+            return false;
+        }
+
+        for (var current = hit; current is not null; current = current.GetVisualParent())
+        {
+            if (current == this)
+            {
+                // A replacement template can supply its own body without the built-in input frame.
+                return popup.OverlayInputPassThroughElement == this;
+            }
+
             if (current is AddOnDecoratedBoxContentFrame { TemplatedParent: AddOnDecoratedBox owner })
             {
-                return owner == _popup?.OverlayInputPassThroughElement;
+                return owner == popup.OverlayInputPassThroughElement;
             }
 
             if (current == _editableTextBox || current == _clearButton || current == _comboBoxHandle ||
@@ -1595,7 +1606,7 @@ public partial class ComboBox : AvaloniaComboBox,
         _popup = parts.Get<Popup>("PART_Popup");
         _popup.Opened += HandlePopupOpened;
         _popup.Closed += HandlePopupClosed;
-        _popup.OverlayInputPassThroughElement = parts.Find<AddOnDecoratedBox>(AddOnDecoratedBox.AddOnDecoratedBoxPart);
+        _popup.OverlayInputPassThroughElement = parts.Find<AddOnDecoratedBox>(AddOnDecoratedBox.AddOnDecoratedBoxPart) ?? (Control)this;
         _editableTextBox = parts.Find<AvaloniaTextBox>("PART_EditableTextBox");
         _comboBoxHandle = parts.Find<ComboBoxHandle>("PART_ComboBoxHandle");
 

@@ -7,6 +7,7 @@
               TargetType="atom:ComboBoxTextBox">
     <!-- Embedded in the ComboBox frame, which already shows the focus state. -->
     <Setter Property="FocusAdorner" Value="{x:Null}" />
+    <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
     <Setter Property="Template">
         <ControlTemplate TargetType="atom:ComboBoxTextBox">
             <ScrollViewer
@@ -14,7 +15,7 @@
                 Cursor="Ibeam"
                 HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
                 VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}">
-                <Panel>
+                <atom:InputTextPanel>
                     <atom:TextBlock
                         Name="Placeholder"
                         HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
@@ -51,7 +52,7 @@
                         Text="{TemplateBinding Text, Mode=TwoWay}"
                         TextAlignment="{TemplateBinding TextAlignment}"
                         TextWrapping="{TemplateBinding TextWrapping}" />
-                </Panel>
+                </atom:InputTextPanel>
             </ScrollViewer>
         </ControlTemplate>
     </Setter>

@@ -24,18 +24,20 @@ internal static class CustomizableSizeLayoutHelper
     public static bool TryCalculateCustomContentHeight(
         CustomizableSizeType sizeType,
         double controlHeight,
+        double maxHeight,
         Thickness contentPadding,
         Thickness borderThickness,
         double minContentHeight,
         out double contentHeight)
     {
         contentHeight = double.NaN;
-        if (!CanUseCustomMetrics(sizeType, controlHeight, minContentHeight))
+        var height = double.IsNaN(controlHeight) ? maxHeight : Math.Min(controlHeight, maxHeight);
+        if (!CanUseCustomMetrics(sizeType, height, minContentHeight))
         {
             return false;
         }
 
-        var availableHeight = CalculateAvailableContentHeight(controlHeight, contentPadding, borderThickness);
+        var availableHeight = CalculateAvailableContentHeight(height, contentPadding, borderThickness);
         contentHeight = Math.Max(0, availableHeight);
         return true;
     }

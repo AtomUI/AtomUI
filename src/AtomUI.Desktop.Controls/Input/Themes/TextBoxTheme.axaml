@@ -100,7 +100,7 @@
                         HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
                         VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}"
                         IsScrollChainingEnabled="{TemplateBinding ScrollViewer.IsScrollChainingEnabled}">
-                        <Panel>
+                        <atom:InputTextPanel>
                             <atom:TextBlock
                                 Name="Placeholder"
                                 HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
@@ -132,7 +132,7 @@
                                     TextAlignment="{TemplateBinding TextAlignment}"
                                     TextWrapping="{TemplateBinding TextWrapping}" />
                             </VisualLayerManager>
-                        </Panel>
+                        </atom:InputTextPanel>
                     </atom:ScrollViewer>
                 </atom:AdaptiveSpacingDockPanel>
             </atom:InputControlFrame>
@@ -155,6 +155,11 @@
         <Setter Property="VerticalAlignment" Value="Top" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="ScrollViewer.IsScrollChainingEnabled" Value="True" />
+        <!-- Measure a single unwrapped line against the finite viewport so the presenter can
+             center its natural line box without creating vertical overflow in a short input. -->
+        <Style Selector="^[AcceptsReturn=False][TextWrapping=NoWrap]">
+            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+        </Style>
         <Setter Property="IsMotionEnabled" Value="{atom:OwnerTokenResource EnableMotion}" />
         <Setter Property="KeyboardNavigation.TabNavigation" Value="Continue" />
         <Setter Property="ClipToBounds" Value="False" />

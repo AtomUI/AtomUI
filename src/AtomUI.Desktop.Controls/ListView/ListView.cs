@@ -988,6 +988,7 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
     protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
     {
         base.PrepareContainerForItemOverride(container, item, index);
+        _stickyLayout = null;
         if (container is not ListViewItem row)
         {
             throw new ArgumentException("Expected a ListViewItem container.", nameof(container));

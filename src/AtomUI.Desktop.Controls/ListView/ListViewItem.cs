@@ -407,6 +407,11 @@ public class ListViewItem : ContentControl,
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == BoundsProperty && Parent is ListView { IsGroupHeaderSticky: true } owner)
+        {
+            owner.NotifyStickyRowBoundsChanged();
+        }
+
         // Keep the indicator template stable across selections. A selector that reattaches its
         // bindings on every selection makes moving between two realized rows allocate again.
         if ((change.Property == IsSelectedProperty && IsShowSelectedIndicator) ||

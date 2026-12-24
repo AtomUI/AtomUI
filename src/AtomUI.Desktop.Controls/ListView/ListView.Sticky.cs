@@ -27,6 +27,7 @@ public partial class ListView
     private ScrollViewer? _groupScroll;
     private Border? _stickyHost;
     private List<int>? _headingIndexes;
+    private (Vector Offset, Size Extent, Size Viewport, double Height)? _stickyLayout;
 
     /// <summary>
     /// Brings the first visible group with the specified key to the top of the current page,
@@ -89,6 +90,7 @@ public partial class ListView
     {
         LayoutUpdated -= HandleStickyLayout;
         ItemsView.CollectionChanged -= HandleGroupRowsChanged;
+        _stickyLayout = null;
         _headingIndexes = null;
         ClearStickyHeader();
         if (!detach && IsGroupHeaderSticky && IsGroupEnabled && this.IsAttachedToVisualTree() && _stickyHost is not null)
@@ -101,6 +103,7 @@ public partial class ListView
 
     private void HandleGroupRowsChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
+        _stickyLayout = null;
         _headingIndexes = null;
         ClearStickyHeader();
     }
@@ -115,6 +118,11 @@ public partial class ListView
         }
     }
 
+    internal void NotifyStickyRowBoundsChanged()
+    {
+        _stickyLayout = null;
+    }
+
     private void HandleStickyLayout(object? sender, EventArgs e)
     {
         if (_groupScroll is not { } scroll ||
@@ -122,6 +130,15 @@ public partial class ListView
         {
             return;
         }
+
+        // LayoutUpdated also runs for changes elsewhere in the window. Row movement and recycling
+        // invalidate this snapshot even when the total extent and viewport stay the same.
+        var layout = (scroll.Offset, scroll.Extent, scroll.Viewport, host.Bounds.Height);
+        if (_stickyLayout == layout)
+        {
+            return;
+        }
+        _stickyLayout = layout;
 
         var first = int.MaxValue;
         var next = double.PositiveInfinity;

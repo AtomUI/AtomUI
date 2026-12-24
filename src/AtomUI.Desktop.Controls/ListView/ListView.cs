@@ -685,7 +685,8 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
         ItemsPanelProperty.OverrideDefaultValue<ListView>(DefaultPanel);
         // One Tab stop: Tab enters on the last focused (or selected) item, arrow keys move between items.
         KeyboardNavigation.TabNavigationProperty.OverrideDefaultValue<ListView>(KeyboardNavigationMode.Once);
-        ListViewItem.IsSelectedChangedEvent.AddClassHandler<ListView>((list, e) => list.ContainerSelectionChanged(e));
+        // Read the event from its owner: ListViewItem may still be initializing when it triggers this constructor.
+        SelectingItemsControl.IsSelectedChangedEvent.AddClassHandler<ListView>((list, e) => list.ContainerSelectionChanged(e));
         TotalItemCountProperty.Changed.AddClassHandler<ListView>((list, args) => list.HandleItemCountChanged());
         // Materialize deferred enumerables through the view before ItemsControl can enumerate them
         // independently. A notification source and all selected rows then share the same occurrences.

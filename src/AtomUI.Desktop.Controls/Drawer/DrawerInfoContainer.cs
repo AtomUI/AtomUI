@@ -8,7 +8,7 @@ using Avalonia.Interactivity;
 
 namespace AtomUI.Desktop.Controls;
 
-internal class DrawerInfoContainer : HeaderedContentControl
+internal partial class DrawerInfoContainer : HeaderedContentControl
 {
     #region 内部属性定义
 
@@ -187,6 +187,7 @@ internal class DrawerInfoContainer : HeaderedContentControl
         base.OnPointerPressed(e);
         if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
         {
+            TryStartResize(e);
             e.Handled = true;
         }
     }
@@ -197,6 +198,7 @@ internal class DrawerInfoContainer : HeaderedContentControl
 
         if (e.InitialPressMouseButton == MouseButton.Left)
         {
+            FinishResize(e.Pointer);
             e.Handled = true;
         }
     }
@@ -207,12 +209,14 @@ internal class DrawerInfoContainer : HeaderedContentControl
         {
             container.ResetDrag();
         }
+        CancelResize();
         base.OnTemplateChanged(e);
     }
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
+        _resizeHandle = e.NameScope.Find<Control>("PART_ResizeHandle");
         DragHandle = e.NameScope.Find<Control>("PART_DragHandle");
         if (_closeButton != null)
         {

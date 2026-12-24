@@ -24,6 +24,11 @@ internal partial class DrawerContainer : ContentControl
             o => o.Placement,
             (o, v) => o.Placement = v);
 
+    internal static readonly StyledProperty<bool> IsResizableProperty =
+        global::AtomUI.Desktop.Controls.Drawer.IsResizableProperty.AddOwner<DrawerContainer>();
+
+    internal bool IsResizable => GetValue(IsResizableProperty);
+
     internal static readonly StyledProperty<bool> IsDragToCloseEnabledProperty =
         global::AtomUI.Desktop.Controls.Drawer.IsDragToCloseEnabledProperty.AddOwner<DrawerContainer>();
 
@@ -309,6 +314,8 @@ internal partial class DrawerContainer : ContentControl
             Bind(IsMaskVisibleProperty, drawer[!AtomUI.Desktop.Controls.Drawer.IsMaskVisibleProperty]),
             Bind(IsCloseButtonVisibleProperty, drawer[!AtomUI.Desktop.Controls.Drawer.IsCloseButtonVisibleProperty]),
             Bind(IsMotionEnabledProperty, drawer[!AtomUI.Desktop.Controls.Drawer.IsMotionEnabledProperty]),
+            // The adorner host creates this container outside the drawer's template tree.
+            Bind(IsResizableProperty, drawer[!AtomUI.Desktop.Controls.Drawer.IsResizableProperty]),
             Bind(IsDragToCloseEnabledProperty, drawer[!AtomUI.Desktop.Controls.Drawer.IsDragToCloseEnabledProperty]),
             Bind(PushDistanceProperty, drawer[!AtomUI.Desktop.Controls.Drawer.PushDistanceProperty]),
             Bind(EdgeBorderColorProperty, drawer[!AtomUI.Desktop.Controls.Drawer.EdgeBorderColorProperty]),
@@ -647,6 +654,7 @@ internal partial class DrawerContainer : ContentControl
         TryCleanup(() => ClearValue(IsMaskVisibleProperty), ref failures);
         TryCleanup(() => ClearValue(IsCloseButtonVisibleProperty), ref failures);
         TryCleanup(() => ClearValue(IsMotionEnabledProperty), ref failures);
+        TryCleanup(() => ClearValue(IsResizableProperty), ref failures);
         TryCleanup(() => ClearValue(IsDragToCloseEnabledProperty), ref failures);
         TryCleanup(() => ClearValue(PushDistanceProperty), ref failures);
 
@@ -932,6 +940,11 @@ internal partial class DrawerContainer : ContentControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == IsResizableProperty || change.Property == PlacementProperty ||
+            change.Property == IsEffectivelyEnabledProperty)
+        {
+            _infoContainer?.CancelResize();
+        }
         if (change.Property == IsMaskVisibleProperty)
         {
             _maskPress = null;
@@ -984,6 +997,7 @@ internal partial class DrawerContainer : ContentControl
     {
         _maskPress = null;
         ResetDrag();
+        _infoContainer?.CancelResize();
         ActiveChild?.CancelBranchInput();
     }
 
@@ -1038,7 +1052,7 @@ internal partial class DrawerContainer : ContentControl
 
     #endregion
 
-    private Drawer? ActiveChild => _openChildren?.FindLast(static child => child.IsPresented);
+    internal Drawer? ActiveChild => _openChildren?.FindLast(static child => child.IsPresented);
 
     // A theme setter cannot compose a one-sided Thickness from a scalar token, placement and flow direction.
     private void ApplyEdgeBorder()

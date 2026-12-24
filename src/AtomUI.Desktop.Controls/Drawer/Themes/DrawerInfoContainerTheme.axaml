@@ -75,9 +75,43 @@
                             Content="{TemplateBinding Footer}"
                             ContentTemplate="{TemplateBinding FooterTemplate}" />
                     </Grid>
+                    <Border Name="PART_ResizeHandle"
+                            Focusable="True"
+                            IsVisible="{CompiledBinding $parent[atom:DrawerContainer].IsResizable}" />
                 </Panel>
             </ControlTemplate>
         </Setter>
+
+        <Style Selector="^[Placement=Left] /template/ Border#PART_ResizeHandle">
+            <!-- layout -->
+            <Setter Property="Width" Value="6" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="Cursor" Value="SizeWestEast" />
+        </Style>
+        <Style Selector="^[Placement=Right] /template/ Border#PART_ResizeHandle">
+            <!-- layout -->
+            <Setter Property="Width" Value="6" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="Cursor" Value="SizeWestEast" />
+        </Style>
+        <Style Selector="^[Placement=Top] /template/ Border#PART_ResizeHandle">
+            <!-- layout -->
+            <Setter Property="Height" Value="6" />
+            <Setter Property="VerticalAlignment" Value="Bottom" />
+            <Setter Property="Cursor" Value="SizeNorthSouth" />
+        </Style>
+        <Style Selector="^[Placement=Bottom] /template/ Border#PART_ResizeHandle">
+            <!-- layout -->
+            <Setter Property="Height" Value="6" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+            <Setter Property="Cursor" Value="SizeNorthSouth" />
+        </Style>
+        <Style Selector="^ /template/ Border#PART_ResizeHandle">
+            <Setter Property="Background" Value="Transparent" />
+            <Style Selector="^:pointerover, ^:focus-visible">
+                <Setter Property="Background" Value="{atom:DrawerTokenResource ColorTextTertiary}" />
+            </Style>
+        </Style>
 
         <Setter Property="ClipToBounds" Value="False" />
         <Style Selector="^ /template/ Border#Frame">

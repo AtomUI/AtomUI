@@ -137,3 +137,7 @@
 
 本专项当前实机证据为 Windows 已测试、macOS 已测试；Linux X11/Wayland 未测试。未执行平台不得根据共享代码路径
 或 Headless 结果推断为已通过。
+
+## 调整手势
+
+`Drawer` 管理尺寸范围与宿主订阅。跨视觉树的 `DrawerContainer` 转发开关，`DrawerInfoContainer` 的主题根据方向布置 6 DIP 热区。指针位移相对于顶层计算，以免受移动边缘位置影响。改用 `SetCurrentValue` 保持绑定，捕获丢失、模板替换、分支取消和脱离均结束手势。

@@ -86,6 +86,26 @@ public partial class Drawer : Control,
         AvaloniaProperty.Register<Drawer, bool>(nameof(IsMaskDismissEnabled), true);
 
     /// <summary>
+    /// Identifies the <see cref="IsResizable" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsResizableProperty =
+        AvaloniaProperty.Register<Drawer, bool>(nameof(IsResizable));
+
+    /// <summary>
+    /// Identifies the <see cref="MinDialogSize" /> property.
+    /// </summary>
+    public static readonly StyledProperty<double> MinDialogSizeProperty =
+        AvaloniaProperty.Register<Drawer, double>(nameof(MinDialogSize),
+            validate: static value => double.IsFinite(value) && value >= 0);
+
+    /// <summary>
+    /// Identifies the <see cref="MaxDialogSize" /> property.
+    /// </summary>
+    public static readonly StyledProperty<double> MaxDialogSizeProperty =
+        AvaloniaProperty.Register<Drawer, double>(nameof(MaxDialogSize),
+            double.PositiveInfinity, validate: static value => !double.IsNaN(value) && value >= 0);
+
+    /// <summary>
     /// Identifies the <see cref="IsDragToCloseEnabled" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsDragToCloseEnabledProperty =
@@ -277,6 +297,33 @@ public partial class Drawer : Control,
     }
 
     /// <summary>
+    /// Whether dragging the inner edge or pressing arrow keys on it changes the drawer size. Defaults to false.
+    /// </summary>
+    public bool IsResizable
+    {
+        get => GetValue(IsResizableProperty);
+        set => SetValue(IsResizableProperty, value);
+    }
+
+    /// <summary>
+    /// Smallest resizable extent in device-independent units, limited by the host and the maximum. Defaults to zero.
+    /// </summary>
+    public double MinDialogSize
+    {
+        get => GetValue(MinDialogSizeProperty);
+        set => SetValue(MinDialogSizeProperty, value);
+    }
+
+    /// <summary>
+    /// Largest resizable extent in device-independent units. Defaults to positive infinity.
+    /// </summary>
+    public double MaxDialogSize
+    {
+        get => GetValue(MaxDialogSizeProperty);
+        set => SetValue(MaxDialogSizeProperty, value);
+    }
+
+    /// <summary>
     /// Adds a handle that closes a bottom drawer when the user releases it at or beyond the drag threshold.
     /// Defaults to <see langword="false" />. Pinned drawers return to their open position.
     /// </summary>
@@ -457,6 +504,12 @@ public partial class Drawer : Control,
     /// released.
     /// </summary>
     public event EventHandler? CrossRootsChanged;
+
+    /// <summary>
+    /// Raised after a completed drag or keyboard adjustment changes the size. Read <see cref="DialogSize" />
+    /// for the resulting absolute size.
+    /// </summary>
+    public event EventHandler? ResizeCompleted;
 
     #endregion
 
@@ -686,7 +739,8 @@ public partial class Drawer : Control,
             }
         }
 
-        if (change.Property == DialogSizeProperty ||
+        if (change.Property == DialogSizeProperty || change.Property == IsResizableProperty ||
+            change.Property == MinDialogSizeProperty || change.Property == MaxDialogSizeProperty ||
             change.Property == PlacementProperty)
         {
             ConfigureEffectiveDialogSize();
@@ -720,6 +774,14 @@ public partial class Drawer : Control,
     }
 
     #region 内部协作 API
+
+    internal void NotifyResizeCompleted() => ResizeCompleted?.Invoke(this, EventArgs.Empty);
+
+    internal double ConstrainDialogSize(double value)
+    {
+        var limit = Math.Min(MaxDialogSize, GetHostExtent());
+        return Math.Clamp(value, Math.Min(limit, MinDialogSize), limit);
+    }
 
     /// <summary>
     /// Requests a user close while preserving the binding on <see cref="IsOpen" />.
@@ -904,7 +966,7 @@ public partial class Drawer : Control,
 
     private void ConfigureOpenOnSizeChangedSubscription()
     {
-        if (!IsOpen || !DialogSize.IsPercentage || _presentationHost is null || !this.IsAttachedToVisualTree())
+        if (!IsOpen || (!DialogSize.IsPercentage && !IsResizable) || _presentationHost is null || !this.IsAttachedToVisualTree())
         {
             DetachOpenOnSizeChanged();
             return;
@@ -1021,26 +1083,24 @@ public partial class Drawer : Control,
         _drawerTokens?.Bind(3, DialogSizeProperty, ControlTokenResourceKey.Own(GetType(), tokenKind));
     }
 
+    private double GetHostExtent()
+    {
+        if (EffectiveHost is not { } host)
+        {
+            return double.PositiveInfinity;
+        }
+        var size = TopLevelMarginBinder.GetVisibleFrameSize(host);
+        return Placement is DrawerPlacement.Top or DrawerPlacement.Bottom ? size.Height : size.Width;
+    }
+
     private void ConfigureEffectiveDialogSize()
     {
-        if (DialogSize.IsAbsolute)
+        if (DialogSize.IsPercentage && EffectiveHost == null)
         {
-            SetCurrentValue(EffectiveDialogSizeProperty, DialogSize.Value);
+            return;
         }
-        else if (DialogSize.IsPercentage)
-        {
-            if (EffectiveHost is { } host)
-            {
-                var containerSize = TopLevelMarginBinder.GetVisibleFrameSize(host);
-                if (Placement == DrawerPlacement.Top || Placement == DrawerPlacement.Bottom)
-                {
-                    SetCurrentValue(EffectiveDialogSizeProperty, DialogSize.Resolve(containerSize.Height));
-                }
-                else
-                {
-                    SetCurrentValue(EffectiveDialogSizeProperty, DialogSize.Resolve(containerSize.Width));
-                }
-            }
-        }
+
+        var size = DialogSize.IsPercentage ? DialogSize.Resolve(GetHostExtent()) : DialogSize.Value;
+        SetCurrentValue(EffectiveDialogSizeProperty, IsResizable ? ConstrainDialogSize(size) : size);
     }
 }

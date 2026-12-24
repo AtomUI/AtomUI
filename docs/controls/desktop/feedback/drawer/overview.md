@@ -181,3 +181,9 @@ Drawer 的视觉选项通过 public API 归一为 theme variables、伪类或模
 
 当前本专项平台证据：Windows 已测试，macOS 已测试；Linux X11/Wayland 未测试。该状态只说明最终 owning
 TopLevel/chrome suppression/popup 分层方案的实机证据，不代表 Drawer 的其他平台能力已被本次验收覆盖。
+
+## 边缘调整大小
+
+开启 `IsResizable` 后，从抽屉朝向内容区的边缘拖动。聚焦该边缘后按对应方向键每次移动 8 DIP。底部抽屉的上边缘调高，独立短横条仍用于拖动关闭。`MinDialogSize` 和 `MaxDialogSize` 以 DIP 指定，默认分别为 0 和正无穷，宿主可用大小优先。开关默认关闭。
+
+百分比 `DialogSize` 随宿主重算，手动改动后保存为绝对尺寸。完成有效拖动或键盘调整触发一次 `ResizeCompleted`，可从 `DialogSize` 读取结果。失去捕获或松开时已回到原始尺寸，均恢复拖动前的值，百分比保持不变。

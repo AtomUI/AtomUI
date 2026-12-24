@@ -2,6 +2,11 @@
 
 本文档记录 Drawer 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-23
+
+- 拖动后回到原始尺寸再松开时，保留原有百分比或受限尺寸，不触发调整完成事件。
+- 新增 `IsResizable`、`MinDialogSize`、`MaxDialogSize` 和 `ResizeCompleted`。
+
 ## 2026-12-18
 
 - `PushOffsetPercent` 改为 `Dimension PushDistance`，由父级配置。原来的 `0.4` 对应 `40%`。

@@ -8,6 +8,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using AtomUI.Generated.AtomUIDesktopControls;
+using Avalonia.Automation;
 using Avalonia.Data;
 using Avalonia.Interactivity;
 using Avalonia.Media;
@@ -327,6 +328,9 @@ public partial class FormItem : AbstractFormItem
     private readonly List<Avalonia.Controls.TextBlock> _messageItems = new();
 
     private IDisposable? _contentBindings;
+    private Control? _automationLabel;
+    private IDisposable? _fieldLabel;
+    private IDisposable? _fieldDescription;
 
     private FormValidateFeedback? _feedback;
 
@@ -390,6 +394,11 @@ public partial class FormItem : AbstractFormItem
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == HelpProperty || change.Property == LabelTextProperty ||
+            change.Property == IsLabelVisibleProperty || change.Property == IsValueItemProperty)
+        {
+            RefreshFieldAutomation();
+        }
         if (change.Property == TooltipProperty && IsInitialized)
         {
             UpdateTooltipIcon();
@@ -442,6 +451,8 @@ public partial class FormItem : AbstractFormItem
     {
         if (change.OldValue is not null)
         {
+            ReleaseFieldAutomation();
+            _automationLabel = null;
             _messageItems.Clear();
             _bodyLayout = null;
             _contentLayout = null;
@@ -468,6 +479,8 @@ public partial class FormItem : AbstractFormItem
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
+        _automationLabel = e.NameScope.Find<Control>("PART_Label");
+        RefreshFieldAutomation();
         _bodyLayout      = e.NameScope.Find<Grid>("PART_BodyLayout");
         _contentLayout   = e.NameScope.Find<Panel>("PART_ContentLayout");
         _extraInfoLayout = e.NameScope.Find<StackPanel>("ExtraInfoLayout");
@@ -506,6 +519,7 @@ public partial class FormItem : AbstractFormItem
     /// </remarks>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        ReleaseFieldAutomation();
         PseudoClasses.Set(":detached", true);
         _contentBindings?.Dispose();
         _contentBindings = null;
@@ -528,6 +542,7 @@ public partial class FormItem : AbstractFormItem
     /// </remarks>
     protected override void OnValidationMessagesChanged()
     {
+        RefreshFieldAutomation();
         BuildMessageItems();
     }
 
@@ -568,8 +583,51 @@ public partial class FormItem : AbstractFormItem
         }
     }
 
+    private void ReleaseFieldAutomation()
+    {
+        _fieldLabel?.Dispose();
+        _fieldLabel = null;
+        _fieldDescription?.Dispose();
+        _fieldDescription = null;
+    }
+
+    private void RefreshFieldAutomation()
+    {
+        ReleaseFieldAutomation();
+        if (!IsValueItem || Content is not { } field || !this.IsAttachedToVisualTree())
+        {
+            return;
+        }
+
+        // The field is caller content outside the template. Scoped setters leave its own label
+        // and help bindings intact and retire with the current template or field.
+        if (_automationLabel is not null && IsLabelVisible && !string.IsNullOrWhiteSpace(LabelText))
+        {
+            _fieldLabel = field.SetValue(AutomationProperties.LabeledByProperty, _automationLabel, BindingPriority.Template);
+        }
+        var messages = new List<string>();
+        if (!string.IsNullOrWhiteSpace(Help))
+        {
+            messages.Add(Help);
+        }
+        if (ValidateWarningMessages is { } warnings)
+        {
+            messages.AddRange(warnings);
+        }
+        if (ValidateErrorMessages is { } errors)
+        {
+            messages.AddRange(errors);
+        }
+        if (messages.Count > 0)
+        {
+            _fieldDescription = field.SetValue(AutomationProperties.ItemStatusProperty,
+                string.Join(" ", messages.Distinct()), BindingPriority.Template);
+        }
+    }
+
     private void BindContentAppearance()
     {
+        RefreshFieldAutomation();
         _contentBindings?.Dispose();
         _contentBindings = null;
         if (Content is not { } content || !this.IsAttachedToVisualTree())

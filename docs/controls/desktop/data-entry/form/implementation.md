@@ -259,3 +259,7 @@ AOT 边界：
 | AXAML / Theme | 运行 Gallery Form showcase tests，并手动检查布局、feedback、required mark 和删除按钮。 |
 | Token | 检查 Form Token 语义、FormItem 标签和 spacing。 |
 | 文档改动 | 运行 `git diff --check`，检查相对链接存在。 |
+
+## 自动化关系的释放
+
+内容处于模板外部，字段通过带优先级的临时值关联 PART_Label 与消息。校验、帮助或标签变化时刷新。内容替换、模板退役或卸载时释放旧值，避免旧字段继续引用表单。

@@ -322,3 +322,7 @@ Form 家族的 Semantic Part 契约由 `FormItem` 声明：`root`、`label`、`c
 | Token | 标签颜色、必填标记颜色、标签字体、冒号 margin 和表单项 spacing。 |
 | Gallery | Form 示例、源码片段和自定义表单控件示例。 |
 | 文档 | 运行 `git diff --check`，检查相对链接存在。 |
+
+## 字段的辅助说明
+
+FormItem 将可见标签关联到字段。字段自带的帮助文本保留，表单帮助、警告与错误按顺序合并到自动化 ItemStatus。控件显式指定的标签关联和状态保持优先。

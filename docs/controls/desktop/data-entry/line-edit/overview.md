@@ -313,3 +313,7 @@ Semantic Part；完整 selector route、`ContractType` 与定制边界见
 | AXAML/Theme | template part、Semantic marker / route、variant、status、focus、disabled、SizeType、Custom size、AddOn、TextArea resize handle。 |
 | Token | `LineEditToken`、`TextAreaToken`、生成的 TokenKey、Token 类型、生成数据和主题引用一致。 |
 | Gallery | 走查 Semantic Preview / Style、基础用法、尺寸、variant、AddOn、清除、密码、前后缀、状态、SearchEdit、TextArea、自动高度、字数统计和 resize 示例。 |
+
+## 清除键顺序
+
+LineEdit、SearchEdit 和 TextBox 中，清除按钮可见时可用 Tab 从输入框移入，用 Shift+Tab 返回。按钮名称随语言资源切换。

@@ -185,7 +185,7 @@
                 <Setter Property="FontSize" Value="{atom:LineEditTokenResource InputFontSizeSM}" />
             </Style>
         </Style>
-        <Setter Property="KeyboardNavigation.TabNavigation" Value="None" />
+        <Setter Property="KeyboardNavigation.TabNavigation" Value="Continue" />
         <Setter Property="ClipToBounds" Value="False" />
 
         <!-- Keep the variant selectors on the input. A selector observing the host from an old

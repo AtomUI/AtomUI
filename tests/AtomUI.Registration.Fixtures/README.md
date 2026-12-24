@@ -55,11 +55,21 @@ python3 tests/AtomUI.Registration.Fixtures/run_package_consumers.py \
   --output /tmp/atomui-package-consumers-fresh --rid osx-arm64 --serve
 ```
 
-The runner stages the current Git-eligible source files without `.artifacts`, `bin`, or `obj`; the index is not modified. It builds the ordinary adapter/tool prerequisites, packs the nine products/tools into its own feed, writes a source-mapped `NuGet.Config`, and uses separate initially empty source and consumer package caches. It then builds the standalone Generator author and publishes/runs direct, transitive and ordinary binary desktop consumers. Browser publishing uses only package-delivered integration and verifies its required receipt.
+The runner stages the current Git-eligible source files without `.artifacts`, `bin`, or `obj`; the index is not modified. It builds the ordinary adapter/tool prerequisites, packs the required products and tools into its own feed, writes a source-mapped `NuGet.Config`, and uses separate initially empty source and consumer package caches. It then builds the standalone Generator author and publishes/runs direct, transitive and ordinary binary desktop consumers. Browser publishing uses only package-delivered integration and verifies its required receipt.
+
+To test packages produced by a release job, pass its complete feed and the manifest digest recorded by that job. This mode skips the repository product build. It checks package identities, runtime frameworks and embedded generators, builds the binary adapter from a package reference, and verifies restored AtomUI package sources and hashes before running the consumers with restore disabled.
+
+```sh
+python3 tests/AtomUI.Registration.Fixtures/run_package_consumers.py \
+  --packages "$PACKAGE_DIR" --manifest-sha256 "$MANIFEST_SHA256" \
+  --output /tmp/atomui-candidate-consumers --rid osx-arm64 --serve
+```
+
+For local checks, omit the digest and use `--version` only if the feed was produced with a version override. This does not establish release provenance. The fixture targets .NET 10 and does not replace verification for other target frameworks, platforms or package roles.
 
 With `--serve`, open the printed localhost URL in a browser. The browser sends a local pass signal **only after** the actual `COLD_BROWSER_PASS ordinary binary adapter template` assertion runs. The runner records success and shuts down its server. Without `--serve`, it explicitly records Browser runtime as pending, not passed. All commands, exit codes, package hashes/layout, source inventory, receipt and runtime status are saved beneath the chosen output. Nothing is published externally.
 
-`PackageConsumers/` is deliberately outside the repository tooling imports. Its 20 source/configuration files must remain Git-eligible. The generated output/cache files remain ignored.
+`PackageConsumers/` is deliberately outside the repository tooling imports. Its 21 source/configuration files must remain Git-eligible. The generated output/cache files remain ignored.
 
 ## Effective ILLink configuration regression
 

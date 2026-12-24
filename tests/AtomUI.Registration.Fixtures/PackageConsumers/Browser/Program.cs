@@ -13,15 +13,8 @@ using Fixture.NuGetAuthor;
 await AppBuilder.Configure<ConsumerApp>()
                 .UseAtomUI(builder => builder.UseDesktopControls().UseAuthorControls().UseAntDesign(language => language.AddDesktopControls()))
                 .StartBrowserAppAsync("out");
-public sealed class ConsumerApp : Application
+public sealed partial class ConsumerApp : Application
 {
-    // This project does not reference the AtomUI generator, so the hook is written by hand against the
-    // public contract.
-    public override void RegisterServices()
-    {
-        base.RegisterServices();
-        ApplicationStartup.Attach(this);
-    }
 
     public override void OnFrameworkInitializationCompleted()
     {

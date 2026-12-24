@@ -27,13 +27,6 @@ window.Close();
 Console.WriteLine("TYPED_RESOURCE_PASS condition comes only from AXAML type key");
 Console.WriteLine("STATIC_RESOURCE_PASS trimmed=" + AtomUI.Registration.ControlRegistrationRuntime.IsTrimmed);
 
-public class ResourceApp : Application
+public partial class ResourceApp : Application
 {
-    // This project does not reference the AtomUI generator, so the hook is written by hand against the
-    // public contract.
-    public override void RegisterServices()
-    {
-        base.RegisterServices();
-        ApplicationStartup.Attach(this);
-    }
 }

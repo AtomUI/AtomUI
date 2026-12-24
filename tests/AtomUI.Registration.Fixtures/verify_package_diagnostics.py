@@ -44,7 +44,9 @@ def inventory(packages, version):
         "pwsh", "-NoProfile", "-Command",
         "$ErrorActionPreference='Stop'; . ./scripts/NuGetPackageProjects.ps1; "
         ". ./scripts/verification/PackageFrameworks.ps1; "
-        "@{ids=$AtomUIExpectedPackageIds; tfms=@(Get-AtomUIExpectedProductFrameworks Release)} | ConvertTo-Json"
+        "@{ids=$AtomUIExpectedPackageIds; tfms=@(Get-AtomUIExpectedProductFrameworks Release); "
+        "runtime=@($AtomUIReleasePackages | Where-Object PackageRole -eq RuntimeProduct | "
+        "Select-Object -ExpandProperty PackageId)} | ConvertTo-Json"
     ], cwd=ROOT))
     expected = {f"{name}.{version}.nupkg" for name in contract["ids"]}
     difference = expected.symmetric_difference(path.name for path in packages.glob("*.nupkg"))
@@ -55,6 +57,16 @@ def inventory(packages, version):
         path = packages / name
         hashes[name.lower()] = digest(path)
         with ZipFile(path) as archive:
+            specs = [entry for entry in archive.namelist() if entry.endswith(".nuspec") and "/" not in entry]
+            check(len(specs) == 1, f"Expected one nuspec in {name}")
+            metadata = ET.fromstring(archive.read(specs[0])).find("{*}metadata")
+            package = metadata.findtext("{*}id")
+            check(metadata.findtext("{*}version") == version and name == f"{package}.{version}.nupkg",
+                  f"Wrong package identity in {name}")
+            frameworks = {entry.split("/")[1] for entry in archive.namelist()
+                          if re.fullmatch(r"lib/[^/]+/[^/]+\.dll", entry)}
+            required = set(contract["tfms"]) if package in contract["runtime"] else set()
+            check(frameworks == required, f"Wrong runtime frameworks in {name}: {sorted(frameworks)}")
             for member in archive.namelist():
                 if member.endswith("/AtomUI.Generator.dll"):
                     generators[f"{name}/{member}"] = hashlib.sha256(archive.read(member)).hexdigest()
@@ -62,22 +74,27 @@ def inventory(packages, version):
     return contract["tfms"], hashes, generators
 
 
+def verify_package_sources(assets, project, cache, packages, hashes, version):
+    check([Path(p).resolve() for p in assets["packageFolders"]] == [cache], "Unexpected package cache")
+    found = set()
+    for name, info in assets["libraries"].items():
+        package, actual = name.split("/")
+        if not package.startswith("AtomUI."):
+            continue
+        found.add(package)
+        path = cache / info["path"]
+        archive = name.lower().replace("/", ".") + ".nupkg"
+        check(info["type"] == "package" and actual == version and archive in hashes, f"Unexpected {name}")
+        check(Path(json.loads((path / ".nupkg.metadata").read_text())["source"]).resolve() == packages
+              and digest(path / archive) == hashes[archive], f"{project}: wrong source or bytes for {name}")
+    return found
+
+
 def verify_restore(folder, cache, packages, hashes, version, tfm):
     for project in (*LIBRARIES, "Host"):
         assets = json.loads((folder / project / "obj/project.assets.json").read_text())
         check(tfm in assets["targets"], f"{project}: missing {tfm} restore")
-        check([Path(p).resolve() for p in assets["packageFolders"]] == [cache], "Unexpected package cache")
-        found = set()
-        for name, info in assets["libraries"].items():
-            package, actual = name.split("/")
-            if not package.startswith("AtomUI."):
-                continue
-            found.add(package)
-            path = cache / info["path"]
-            archive = name.lower().replace("/", ".") + ".nupkg"
-            check(info["type"] == "package" and actual == version and archive in hashes, f"Unexpected {name}")
-            check(Path(json.loads((path / ".nupkg.metadata").read_text())["source"]).resolve() == packages
-                  and digest(path / archive) == hashes[archive], f"{project}: wrong source or bytes for {name}")
+        found = verify_package_sources(assets, project, cache, packages, hashes, version)
         check("AtomUI.Core" in found and (project == "Host" or "AtomUI.Generator" in found),
               f"Incomplete {project} package closure")
 

@@ -219,9 +219,12 @@ macOS 专项使用 .NET 8 SDK 支持的 `UseLdClassicXCodeLinker=false`，避免
 .NET 11 的诊断宿主使用 `StripSymbols=false` 保留原生符号，避免在消费机上重建运行时构建机的 Swift 模块调试信息。
 该配置不验证独立 dSYM 的生成与分发。两项仅影响专项宿主，产品包不向下游写入这些设置。
 
-现有[包消费者脚本](../../../tests/AtomUI.Registration.Fixtures/run_package_consumers.py)会自行打包，并将 `lib/net8.0/` 判为异常。
-[消费工程默认配置](../../../tests/AtomUI.Registration.Fixtures/PackageConsumers/Directory.Build.props)固定为 `net10.0`。
-复用时须改为直接验证本次候选包，按包角色检查资产并按计划选择框架。现有单框架结果不能覆盖 G5、G6 的全部条目。
+[包消费者脚本](../../../tests/AtomUI.Registration.Fixtures/run_package_consumers.py) 默认自行打包。
+核对发布作业的产物时，按[夹具说明](../../../tests/AtomUI.Registration.Fixtures/README.md)传入
+`--packages` 和该作业记录的 `--manifest-sha256`，使用空缓存并检查还原来源与包摘要。
+通过 `--serve` 启动浏览器验证服务，浏览器内的运行断言回传成功后才能计入运行证据。
+[消费工程](../../../tests/AtomUI.Registration.Fixtures/PackageConsumers/Directory.Build.props)仅覆盖 .NET 10 的部分场景。
+其他框架、平台及包角色仍须按 G5、G6 的矩阵验证。本地版本覆盖仅用于预演。
 
 首次接入及修改门禁、范围计算、诊断采集或放行逻辑时，必须验证以下反例。每项都要证明确因预期原因被拒绝，
 且推送步骤未获得执行资格。环境失败、缺少依赖或测试未命中不算反例通过。

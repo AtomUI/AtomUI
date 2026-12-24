@@ -32,6 +32,7 @@
 - `src/AtomUI.Desktop.Controls/Window/Utils/WindowChromeLayer.cs`
 - `src/AtomUI.Desktop.Controls/Window/Utils/WindowDrawnDecorationsReflectionExtensions.cs`
 - `src/AtomUI.Desktop.Controls/Window/Utils/WindowResizer.cs`
+- `src/AtomUI.Desktop.Controls/Window/Utils/WindowDecorationLayoutHost.cs`
 - `src/AtomUI.Desktop.Controls/Window/Utils/WindowTitleBarShadowBackground.cs`
 - `src/AtomUI.Desktop.Controls/Window/Utils/WindowVisualLayerClip.cs`
 - `src/AtomUI.Desktop.Controls/Window/Window.cs`
@@ -73,6 +74,7 @@
 - `FullScreenTitleBarRevealController`：internal 显隐状态机，只在 effective mode 为 `AutoHide` 时运行；输入为 pointer、focus、hold lease、显式请求、抑制条件和时钟，输出 open state 请求，不依赖 Visual 与平台 API。
 - `WindowResizer`：internal 模板协作控件，使用 `GripThickness` 和 `BeginResizeDrag` 提供 managed resize grip。
 - `WindowVisualLayerClip`：internal visible frame 裁剪 helper，是完整 layer surface 排除 `FrameShadowThickness` 后的共享计算入口。
+- `WindowDecorationLayoutHost`：internal drawn decorations 层的布局根，把装饰层的测量限制在窗口客户区内，避免装饰层撑大窗口。
 - `WindowTitleBarShadowBackground`：internal drawn decorations 标题栏背景绘制 helper，按 visible frame 和圆角裁剪 Linux 标题栏背景。
 - `WindowDrawnDecorationsReflectionExtensions`：Desktop Window 内部反射边界，集中访问 Avalonia drawn decorations、drawn title-bar height、frame geometry 和 resize grip layer；不发现或返回 Dialog/Drawer 业务 host。
 - `WindowTheme`：ControlTheme 类型入口，连接主题资源和控件类型。
@@ -374,6 +376,7 @@ ControlTheme Setter 和 `TemplateBinding` 无法覆盖这条赋值路径。`Wind
 - `TitleBarFrameLayer` 的背景/装饰层语义，以及标题栏交互内容必须通过 `TitleBar` 承载的职责边界。
 - 上层 Dialog/Drawer 不按 OS 或 CSD 状态复制 Window frame 几何，而是消费 Window 发布的 `FrameShadowThickness`、visible frame 和引用计数 chrome suppression lease。
 - `WindowDrawnDecorations` overlay 只包含 chrome；Dialog/Drawer 仍在 owning Window `TopLevel` 内，多个 owner 的 suppression lease 必须在最后一次释放后才恢复 chrome。
+- `WindowDrawnDecorationsTheme` 的 underlay 与 overlay 必须以 `WindowDecorationLayoutHost` 为根，按窗口客户区尺寸测量，且不向布局根贡献期望尺寸。Avalonia 以无限约束测量布局根，并按窗口与装饰层中的最大期望尺寸调整原生窗口；装饰层若上报自然宽度，每次缩放都会把窗口重新撑宽。仅 `SizeToContent` 指定的自动尺寸轴保留装饰层的自然尺寸。
 - Windows 10 的顶边 frame 补偿只允许通过 `IsLegacyWindowsFrameBorderVisible` + overlay 自绘实现；不得清除 `WS_CAPTION`、重新引入 `WM_NCCALCSIZE` hook 或修改 Avalonia 的 resize 几何来换取边框。
 - 所有桌面平台共用 Window 首次显示主题表面准备流程，`WindowTheme` 是显示完成后的唯一长期背景所有者。
 - Windows live resize 不错帧依赖两项共同成立：`WithAtomUIDefaultOptions()` 的合成顺序以 `RedirectionSurface` 优先，以及 `WindowsBackgroundHook` 在 `WM_ENTERSIZEMOVE`～`WM_EXITSIZEMOVE` 期间不做 GDI 背景填充。调整任一项都必须按 [Windows Live Resize 与窗口装饰架构](../../../../architecture/systems/windowing/windows-live-resize.md) 重做拖动左/上边缘的视觉验证。

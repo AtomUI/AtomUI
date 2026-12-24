@@ -12,97 +12,107 @@
             <WindowDrawnDecorationsTemplate>
                 <WindowDrawnDecorationsContent>
                     <WindowDrawnDecorationsContent.Underlay>
-                        <Panel Name="PART_UnderlayWrapper">
-                            <Border Name="WindowFrameShadow" IsHitTestVisible="False"
-                                    CornerRadius="{Binding $parent[atom:Window].CornerRadius}" />
-                            <Border x:Name="PART_WindowFrame" IsHitTestVisible="False"
-                                    CornerRadius="{Binding $parent[atom:Window].CornerRadius}">
-                                <ContentPresenter Name="WindowFrameLayer"
-                                                  Content="{Binding $parent[atom:Window].WindowFrameLayer}"
-                                                  Opacity="{Binding $parent[atom:Window].WindowFrameLayerOpacity}"
-                                                  ContentTemplate="{Binding $parent[atom:Window].WindowFrameLayerTemplate}" />
-                            </Border>
+                        <!-- Drawn layers follow the client size and must not size the window. -->
+                        <atom:WindowDecorationLayoutHost
+                            HostClientSize="{Binding $parent[atom:Window].ClientSize}"
+                            SizeToContent="{Binding $parent[atom:Window].SizeToContent}">
+                            <Panel Name="PART_UnderlayWrapper">
+                                <Border Name="WindowFrameShadow" IsHitTestVisible="False"
+                                        CornerRadius="{Binding $parent[atom:Window].CornerRadius}" />
+                                <Border x:Name="PART_WindowFrame" IsHitTestVisible="False"
+                                        CornerRadius="{Binding $parent[atom:Window].CornerRadius}">
+                                    <ContentPresenter Name="WindowFrameLayer"
+                                                      Content="{Binding $parent[atom:Window].WindowFrameLayer}"
+                                                      Opacity="{Binding $parent[atom:Window].WindowFrameLayerOpacity}"
+                                                      ContentTemplate="{Binding $parent[atom:Window].WindowFrameLayerTemplate}" />
+                                </Border>
 
-                            <ContentPresenter Name="PART_TitleBar"
-                                              VerticalAlignment="Top"
-                                              WindowDecorationProperties.ElementRole="TitleBar"
-                                              Background="Transparent"
-                                              Content="{Binding $parent[atom:Window].TitleBarFrameLayer}"
-                                              ContentTemplate="{Binding $parent[atom:Window].TitleBarFrameLayerTemplate}"
-                                              Opacity="{Binding $parent[atom:Window].TitleBarFrameLayerOpacity}"
-                                              ClipToBounds="True"
-                                              CornerRadius="{Binding #PART_WindowFrame.CornerRadius, Converter={StaticResource TitleBarCornerRadiusFilter}}"
-                                              Height="{TemplateBinding TitleBarHeight}">
-                                <ContentPresenter.IsVisible>
-                                    <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                        <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="(WindowDrawnDecorations.HasTitleBar)" />
-                                        <Binding Path="$parent[atom:Window].IsTitleBarVisible" />
-                                    </MultiBinding>
-                                </ContentPresenter.IsVisible>
-                            </ContentPresenter>
-                        </Panel>
+                                <ContentPresenter Name="PART_TitleBar"
+                                                  VerticalAlignment="Top"
+                                                  WindowDecorationProperties.ElementRole="TitleBar"
+                                                  Background="Transparent"
+                                                  Content="{Binding $parent[atom:Window].TitleBarFrameLayer}"
+                                                  ContentTemplate="{Binding $parent[atom:Window].TitleBarFrameLayerTemplate}"
+                                                  Opacity="{Binding $parent[atom:Window].TitleBarFrameLayerOpacity}"
+                                                  ClipToBounds="True"
+                                                  CornerRadius="{Binding #PART_WindowFrame.CornerRadius, Converter={StaticResource TitleBarCornerRadiusFilter}}"
+                                                  Height="{TemplateBinding TitleBarHeight}">
+                                    <ContentPresenter.IsVisible>
+                                        <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                            <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="(WindowDrawnDecorations.HasTitleBar)" />
+                                            <Binding Path="$parent[atom:Window].IsTitleBarVisible" />
+                                        </MultiBinding>
+                                    </ContentPresenter.IsVisible>
+                                </ContentPresenter>
+                            </Panel>
+                        </atom:WindowDecorationLayoutHost>
                     </WindowDrawnDecorationsContent.Underlay>
 
                     <WindowDrawnDecorationsContent.Overlay>
-                        <Panel IsVisible="{Binding $parent[atom:Window].IsDrawnChromeOverlayVisible}">
-                            <atom:WindowTitleBarShadowBackground
-                                IsHitTestVisible="False"
-                                Fill="{Binding $parent[atom:Window].TitleBarFrameBackground}"
-                                ShadowThickness="{TemplateBinding ShadowThickness}"
-                                TitleBarHeight="{TemplateBinding TitleBarHeight}"
-                                CornerRadius="{Binding $parent[atom:Window].CornerRadius, Converter={StaticResource TitleBarCornerRadiusFilter}}"
-                                OsType="{Binding $parent[atom:Window].OsType}">
-                                <atom:WindowTitleBarShadowBackground.IsVisible>
-                                    <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                        <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="(WindowDrawnDecorations.HasTitleBar)" />
-                                        <Binding Path="$parent[atom:Window].IsTitleBarVisible" />
-                                    </MultiBinding>
-                                </atom:WindowTitleBarShadowBackground.IsVisible>
-                            </atom:WindowTitleBarShadowBackground>
-                            <Panel Name="PART_OverlayWrapper">
-                                <Border ClipToBounds="True"
-                                        CornerRadius="{Binding $parent[atom:Window].CornerRadius, Converter={StaticResource TitleBarCornerRadiusFilter}}">
-                                    <ContentPresenter Name="PART_TitleBarPresenter"
-                                                      VerticalAlignment="Top"
-                                                      Height="{TemplateBinding TitleBarHeight}"
-                                                      Content="{Binding $parent[atom:Window].NormalSlotTitleBar}"
-                                                      WindowDecorationProperties.ElementRole="User">
-                                        <ContentPresenter.IsVisible>
-                                            <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                                <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="(WindowDrawnDecorations.HasTitleBar)" />
-                                                <Binding Path="$parent[atom:Window].IsTitleBarVisible" />
-                                            </MultiBinding>
-                                        </ContentPresenter.IsVisible>
-                                    </ContentPresenter>
+                        <!-- Drawn layers follow the client size and must not size the window. -->
+                        <atom:WindowDecorationLayoutHost
+                            HostClientSize="{Binding $parent[atom:Window].ClientSize}"
+                            SizeToContent="{Binding $parent[atom:Window].SizeToContent}">
+                            <Panel IsVisible="{Binding $parent[atom:Window].IsDrawnChromeOverlayVisible}">
+                                <atom:WindowTitleBarShadowBackground
+                                    IsHitTestVisible="False"
+                                    Fill="{Binding $parent[atom:Window].TitleBarFrameBackground}"
+                                    ShadowThickness="{TemplateBinding ShadowThickness}"
+                                    TitleBarHeight="{TemplateBinding TitleBarHeight}"
+                                    CornerRadius="{Binding $parent[atom:Window].CornerRadius, Converter={StaticResource TitleBarCornerRadiusFilter}}"
+                                    OsType="{Binding $parent[atom:Window].OsType}">
+                                    <atom:WindowTitleBarShadowBackground.IsVisible>
+                                        <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                            <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="(WindowDrawnDecorations.HasTitleBar)" />
+                                            <Binding Path="$parent[atom:Window].IsTitleBarVisible" />
+                                        </MultiBinding>
+                                    </atom:WindowTitleBarShadowBackground.IsVisible>
+                                </atom:WindowTitleBarShadowBackground>
+                                <Panel Name="PART_OverlayWrapper">
+                                    <Border ClipToBounds="True"
+                                            CornerRadius="{Binding $parent[atom:Window].CornerRadius, Converter={StaticResource TitleBarCornerRadiusFilter}}">
+                                        <ContentPresenter Name="PART_TitleBarPresenter"
+                                                          VerticalAlignment="Top"
+                                                          Height="{TemplateBinding TitleBarHeight}"
+                                                          Content="{Binding $parent[atom:Window].NormalSlotTitleBar}"
+                                                          WindowDecorationProperties.ElementRole="User">
+                                            <ContentPresenter.IsVisible>
+                                                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                    <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="(WindowDrawnDecorations.HasTitleBar)" />
+                                                    <Binding Path="$parent[atom:Window].IsTitleBarVisible" />
+                                                </MultiBinding>
+                                            </ContentPresenter.IsVisible>
+                                        </ContentPresenter>
+                                    </Border>
+                                </Panel>
+                                <!-- On Windows 10 the extended client covers the DWM top edge.
+                                     Match the visible native frame at the current monitor DPI. -->
+                                <Border Name="PART_LegacyFrameTopBorderActive"
+                                        Height="{Binding $parent[atom:Window].VisibleFrameBorderThickness.Top}"
+                                        VerticalAlignment="Top"
+                                        IsHitTestVisible="False"
+                                        Background="{atom:WindowTokenResource FrameBorderActive}">
+                                    <Border.IsVisible>
+                                        <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                            <Binding Path="$parent[atom:Window].IsLegacyWindowsFrameBorderVisible" />
+                                            <Binding Path="$parent[atom:Window].IsActive" />
+                                        </MultiBinding>
+                                    </Border.IsVisible>
+                                </Border>
+                                <Border Name="PART_LegacyFrameTopBorderInactive"
+                                        Height="{Binding $parent[atom:Window].VisibleFrameBorderThickness.Top}"
+                                        VerticalAlignment="Top"
+                                        IsHitTestVisible="False"
+                                        Background="{atom:WindowTokenResource FrameBorderInactive}">
+                                    <Border.IsVisible>
+                                        <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                            <Binding Path="$parent[atom:Window].IsLegacyWindowsFrameBorderVisible" />
+                                            <Binding Path="$parent[atom:Window].IsActive" Converter="{x:Static BoolConverters.Not}" />
+                                        </MultiBinding>
+                                    </Border.IsVisible>
                                 </Border>
                             </Panel>
-                            <!-- On Windows 10 the extended client covers the DWM top edge.
-                                 Match the visible native frame at the current monitor DPI. -->
-                            <Border Name="PART_LegacyFrameTopBorderActive"
-                                    Height="{Binding $parent[atom:Window].VisibleFrameBorderThickness.Top}"
-                                    VerticalAlignment="Top"
-                                    IsHitTestVisible="False"
-                                    Background="{atom:WindowTokenResource FrameBorderActive}">
-                                <Border.IsVisible>
-                                    <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                        <Binding Path="$parent[atom:Window].IsLegacyWindowsFrameBorderVisible" />
-                                        <Binding Path="$parent[atom:Window].IsActive" />
-                                    </MultiBinding>
-                                </Border.IsVisible>
-                            </Border>
-                            <Border Name="PART_LegacyFrameTopBorderInactive"
-                                    Height="{Binding $parent[atom:Window].VisibleFrameBorderThickness.Top}"
-                                    VerticalAlignment="Top"
-                                    IsHitTestVisible="False"
-                                    Background="{atom:WindowTokenResource FrameBorderInactive}">
-                                <Border.IsVisible>
-                                    <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                        <Binding Path="$parent[atom:Window].IsLegacyWindowsFrameBorderVisible" />
-                                        <Binding Path="$parent[atom:Window].IsActive" Converter="{x:Static BoolConverters.Not}" />
-                                    </MultiBinding>
-                                </Border.IsVisible>
-                            </Border>
-                        </Panel>
+                        </atom:WindowDecorationLayoutHost>
                     </WindowDrawnDecorationsContent.Overlay>
 
 

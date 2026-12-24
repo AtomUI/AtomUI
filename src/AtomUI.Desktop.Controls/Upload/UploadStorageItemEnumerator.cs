@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using AtomUI.Controls;
 using Avalonia.Platform.Storage;
 
 namespace AtomUI.Desktop.Controls;
@@ -62,7 +63,7 @@ internal static class UploadStorageItemEnumerator
                     }
 
                     context.TryVisit(storageFolder);
-                    await EnumerateFolderAsync(storageFolder, 0, context, cancellationToken).ConfigureAwait(false);
+                    await EnumerateFolderAsync(storageFolder, null, 0, context, cancellationToken).ConfigureAwait(false);
                     break;
 
                 default:
@@ -80,12 +81,21 @@ internal static class UploadStorageItemEnumerator
 
     private static async Task EnumerateFolderAsync(
         IStorageFolder folder,
+        string? parent,
         int depth,
         DirectoryEnumerationContext context,
         CancellationToken cancellationToken)
     {
         try
         {
+            var segment = folder.Name;
+            if (!UploadFileInfo.IsValidSegment(segment))
+            {
+                context.RejectedItems.Add(CreateRejection(
+                    folder, UploadRejectionReason.InvalidRelativePath, "Invalid directory name."));
+                return;
+            }
+            var relativeDirectory = parent is null ? segment : $"{parent}/{segment}";
             await foreach (var child in folder.GetItemsAsync()
                                               .WithCancellation(cancellationToken)
                                               .ConfigureAwait(false))
@@ -108,7 +118,8 @@ internal static class UploadStorageItemEnumerator
                             context.Operation,
                             storageFile,
                             context.Candidates,
-                            context.RejectedItems);
+                            context.RejectedItems,
+                            relativeDirectory);
                         break;
 
                     case IStorageFolder childFolder:
@@ -138,7 +149,7 @@ internal static class UploadStorageItemEnumerator
                         }
                         else
                         {
-                            await EnumerateFolderAsync(childFolder, depth + 1, context, cancellationToken)
+                            await EnumerateFolderAsync(childFolder, relativeDirectory, depth + 1, context, cancellationToken)
                                 .ConfigureAwait(false);
                         }
                         break;
@@ -183,11 +194,20 @@ internal static class UploadStorageItemEnumerator
         UploadInputBatchOperation operation,
         IStorageFile storageFile,
         ICollection<UploadInputCandidate> candidates,
-        ICollection<UploadRejectedItem> rejectedItems)
+        ICollection<UploadRejectedItem> rejectedItems,
+        string? relativeDirectory = null)
     {
         try
         {
-            candidates.Add(new UploadInputCandidate(storageFile));
+            var name = storageFile.Name;
+            if (relativeDirectory is not null && !UploadFileInfo.IsValidSegment(name))
+            {
+                rejectedItems.Add(CreateRejection(
+                    storageFile, UploadRejectionReason.InvalidRelativePath, "Invalid file name in the directory."));
+                operation.ReleaseStorageItem(storageFile);
+                return;
+            }
+            candidates.Add(new UploadInputCandidate(storageFile, name, relativeDirectory));
         }
         catch (Exception ex)
         {

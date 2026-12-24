@@ -200,7 +200,11 @@ public enum UploadRejectionReason
     /// <summary>
     /// The file is larger than <see cref="Upload.MaxFileSize" />.
     /// </summary>
-    FileTooLarge
+    FileTooLarge,
+    /// <summary>
+    /// A directory or file name cannot be represented as one segment of the upload's relative path.
+    /// </summary>
+    InvalidRelativePath
 }
 
 /// <summary>

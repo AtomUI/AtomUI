@@ -2,6 +2,10 @@
 
 本文档记录 Upload 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-23
+
+- 上传队列区分目录同名文件，自定义传输可读取相对路径和源修改时间。路径不合规的目录或文件通过 `InvalidRelativePath` 单独报告。
+
 ## 2026-12-18
 
 - `AddFilesAsync` 返回 `Task<UploadAdmissionResult>`。`BatchCompleted` 更名为 `AdmissionCompleted`，参数类型由 `UploadBatchCompletedEventArgs` 改为 `UploadAdmissionResult`。正常完成时，调用者与事件处理器拿到同一份准入结果。准入完成不必等待传输。

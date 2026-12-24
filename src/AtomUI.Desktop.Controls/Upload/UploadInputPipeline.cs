@@ -425,7 +425,10 @@ internal sealed class UploadInputPipeline
             candidate.Path,
             size,
             dateCreated: properties.DateCreated,
-            dateModified: properties.DateModified);
+            dateModified: properties.DateModified)
+        {
+            RelativePath = candidate.RelativePath
+        };
     }
 
     private static Exception CombineExceptions(Exception? first, Exception second)

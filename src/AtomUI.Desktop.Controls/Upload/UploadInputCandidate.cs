@@ -8,12 +8,15 @@ internal sealed class UploadInputCandidate
     internal string Name { get; }
     internal Uri? Path { get; }
 
-    internal UploadInputCandidate(IStorageFile storageFile)
+    internal string? RelativePath { get; }
+
+    internal UploadInputCandidate(IStorageFile storageFile, string name, string? relativeDirectory)
     {
         ArgumentNullException.ThrowIfNull(storageFile);
         StorageFile = storageFile;
-        Name         = storageFile.Name;
+        Name         = name;
         Path         = storageFile.Path;
+        RelativePath = relativeDirectory is null ? null : $"{relativeDirectory}/{Name}";
     }
 }
 

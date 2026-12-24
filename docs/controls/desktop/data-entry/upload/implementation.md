@@ -321,3 +321,7 @@ AOT：
 | 输入与拖放 | fake StorageItem 覆盖目录模式、线程池准入、数量策略、租约认领与移交、取消、异常聚合和 `ReplaceExisting`；平台拖放验证见专项设计。 |
 | 渲染 | 四种 `ListType` 在 Light/Dark 下与基线一致。 |
 | 文档卫生 | `git diff --check`；检索已删除的旧名称只出现在 `changelog.md`。 |
+
+## 目录元数据
+
+枚举时逐段校验名称，拒绝目录跳转、绝对路径和不匹配的文件名。保留源的 DateModified，快照经 UploadFileInfo 传入 UploadFile 和每次重试时生成的 UploadRequest。队列绑定 DisplayName，无须解析本机 URI。

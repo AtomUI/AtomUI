@@ -13,6 +13,35 @@ public sealed class UploadFileInfo
     /// whether the file counts as an image.
     /// </summary>
     public string Name { get; }
+
+    /// <summary>
+    /// Gets or sets a slash-separated path from the selected folder, including its name and the file name.
+    /// </summary>
+    public string? RelativePath
+    {
+        get => _relativePath;
+        init
+        {
+            if (value is not null)
+            {
+                var segments = value.Split('/');
+                if (!segments.All(IsValidSegment) || !string.Equals(segments[^1], Name, StringComparison.Ordinal))
+                {
+                    throw new ArgumentException("Expected a relative path ending in the file name.", nameof(value));
+                }
+            }
+            _relativePath = value;
+        }
+    }
+
+    private readonly string? _relativePath;
+
+    internal static bool IsValidSegment(string segment)
+    {
+        return !string.IsNullOrWhiteSpace(segment) && segment is not ("." or "..") &&
+               segment.AsSpan().IndexOfAny("/\\:\0") < 0;
+    }
+
     /// <summary>
     /// Gets the location the file comes from, or <see langword="null" /> when it has none.
     /// The content to send is read from <see cref="Source" />, not from this location.

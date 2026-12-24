@@ -455,3 +455,11 @@ Form 集成：Upload 实现 `IFormItemAware`，读取、写入、清空语义见
 | AXAML/Theme | 四种 `ListType` 的默认条目、伪类、触发入口位置、列表内部滚动和 Light/Dark 主题。 |
 | Token | 检查 Token 类型、三套设计语言的 `UploadTokenRule`、AXAML 引用和 `token.md` 同步。 |
 | Semantic Part | 验证 descriptor、四种 `ListType` 的 marker、生成 Style route，以及 `semantic-item` 数量等于 `Files.Count`。 |
+
+## 上传目录里的同名文件
+
+拖入文件夹时，`UploadFile.RelativePath` 从所选文件夹名开始，以 `/` 分隔。队列显示 `DisplayName`，例如 `project/a/note.txt`，`Name` 仍为 `note.txt`。程序添加时可初始化 `UploadFileInfo.RelativePath`。单文件和缺失修改时间分别返回空路径和空时间。
+
+每段名称都必须有非空白内容。目录上传拒绝 `.`、`..` 以及含 `/`、`\`、`:` 或空字符的名称。即使本地文件系统允许冒号或反斜杠，也会以 `InvalidRelativePath` 拒绝该文件或目录分支，其余同级项继续处理。读取源数据失败时才报告 `StorageReadFailed`。单独选择的文件没有目录相对路径，不受这项路径规则限制。程序赋予非法相对路径、或末段与文件名不一致时抛出 `ArgumentException`。
+
+自定义传输可读取 `UploadRequest.RelativePath` 和 `DateModified`。默认 HTTP 上传沿用单独的文件名，服务端接收路径时仍应独立校验。

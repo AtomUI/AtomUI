@@ -35,7 +35,7 @@
         <!-- The row takes keyboard focus, so that its hover-only actions are reachable without a pointer. -->
         <Style Selector="^:not(:custom-content)">
             <Setter Property="Focusable" Value="True" />
-            <Setter Property="AutomationProperties.Name" Value="{CompiledBinding Name, DataType=atom:UploadFile}" />
+            <Setter Property="AutomationProperties.Name" Value="{CompiledBinding DisplayName, DataType=atom:UploadFile}" />
             <Setter Property="Template">
                 <ControlTemplate x:DataType="atom:UploadFile">
                     <StackPanel Name="UploadItemLayout"
@@ -95,9 +95,9 @@
                                                          TextTrimming="CharacterEllipsis"
                                                          IsHitTestVisible="{TemplateBinding ShowPreview}"
                                                          Focusable="{TemplateBinding ShowPreview}"
-                                                         AutomationProperties.Name="{CompiledBinding Name}"
+                                                         AutomationProperties.Name="{CompiledBinding DisplayName}"
                                                          IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
-                                                         Content="{CompiledBinding Name}"
+                                                         Content="{CompiledBinding DisplayName}"
                                                          Command="{CompiledBinding $parent[atom:Upload].PreviewCommand}"
                                                          CommandParameter="{CompiledBinding}" />
                             </DockPanel>
@@ -296,9 +296,9 @@
                                                          TextTrimming="CharacterEllipsis"
                                                          IsHitTestVisible="False"
                                                          Focusable="{TemplateBinding ShowPreview}"
-                                                         AutomationProperties.Name="{CompiledBinding Name}"
+                                                         AutomationProperties.Name="{CompiledBinding DisplayName}"
                                                          IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
-                                                         Content="{CompiledBinding Name}"
+                                                         Content="{CompiledBinding DisplayName}"
                                                          Command="{CompiledBinding $parent[atom:Upload].PreviewCommand}"
                                                          CommandParameter="{CompiledBinding}" />
                                 <TextBlock Name="UploadItemStatusText" IsVisible="False" />
@@ -450,7 +450,7 @@
                                 <TextBlock Name="UploadItemFileName"
                                            HorizontalAlignment="Center"
                                            TextTrimming="CharacterEllipsis"
-                                           Text="{CompiledBinding Name}" />
+                                           Text="{CompiledBinding DisplayName}" />
                             </atom:UploadPictureStackPanel>
                             <atom:UploadPictureStackPanel Name="UploadItemStatusLayout"
                                                           IsVisible="False"

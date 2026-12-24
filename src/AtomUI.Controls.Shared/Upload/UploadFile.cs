@@ -83,6 +83,22 @@ public sealed class UploadFile : AvaloniaObject, IUploadWorkItem
     public string Name { get; }
 
     /// <summary>
+    /// Gets the path within a directory upload, including the selected folder, when available.
+    /// </summary>
+    public string? RelativePath { get; }
+
+    /// <summary>
+    /// Gets the last modification time supplied by the source, when known.
+    /// </summary>
+    public DateTimeOffset? DateModified { get; }
+
+    /// <summary>
+    /// Gets the directory-relative path for display, falling back to the file name.
+    /// </summary>
+    public string DisplayName => RelativePath ?? Name;
+
+
+    /// <summary>
     /// Gets the size of the file in bytes, or <see langword="null" /> when it is unknown.
     /// </summary>
     public long? Size { get; }
@@ -238,7 +254,9 @@ public sealed class UploadFile : AvaloniaObject, IUploadWorkItem
     internal UploadFile(UploadFileInfo info, bool isImage)
     {
         ArgumentNullException.ThrowIfNull(info);
-        Name        = info.Name;
+        Name         = info.Name;
+        RelativePath = info.RelativePath;
+        DateModified = info.DateModified;
         Size        = info.Size;
         ContentType = info.ContentType;
         LocalPath   = info.Path;
@@ -419,7 +437,11 @@ public sealed class UploadFile : AvaloniaObject, IUploadWorkItem
             throw new InvalidOperationException("The content source of the file was released.");
         }
 
-        return new UploadRequest(Id, Name, Size, ContentType, UserData, source);
+        return new UploadRequest(Id, Name, Size, ContentType, UserData, source)
+        {
+            RelativePath = RelativePath,
+            DateModified = DateModified
+        };
     }
 
     void IUploadWorkItem.ApplyStatus(UploadFileStatus status)

@@ -62,6 +62,17 @@ public sealed class UploadRequest
     public string Name { get; }
 
     /// <summary>
+    /// Gets the relative path supplied for a directory upload, when available.
+    /// </summary>
+    public string? RelativePath { get; internal init; }
+
+    /// <summary>
+    /// Gets the last modification time supplied by the source, when known.
+    /// </summary>
+    public DateTimeOffset? DateModified { get; internal init; }
+
+
+    /// <summary>
     /// Gets the size of the file in bytes, or <see langword="null" /> when it is unknown.
     /// </summary>
     public long? Size { get; }

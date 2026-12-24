@@ -147,7 +147,9 @@ internal abstract class AbstractLinuxWindowChromeManager : IWindowChromeManager
     public void HandleFrameShadowChanged(BoxShadows frameShadow)
     {
         var thickness = frameShadow.Thickness();
-        if (!ShouldDeferFrameGeometryUpdate())
+        // Wayland adds the shadow to the configured window size as soon as the state callback returns.
+        // Deferring this input until render would shrink the surface by one shadow on every restore.
+        if (!ShouldDeferFrameGeometryUpdate() || this is WaylandWindowChromeManager)
         {
             ApplyFrameShadowThickness(thickness);
             return;

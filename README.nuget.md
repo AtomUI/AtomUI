@@ -31,6 +31,8 @@ Shadcn and PrimeNG follow the same package structure.
 Align control, theme and generator packages at `6.4.0-preview.2`. Review tab close permissions and generated API annotations, then rebuild your app and compiled AXAML.
 [Upgrade from preview.1](https://github.com/AtomUI/AtomUI/blob/v6.4.0-preview.2/docs/releases/6.4.0-preview.2-api-changes.md) · [Start here for 6.3.5](https://github.com/AtomUI/AtomUI/blob/v6.4.0-preview.2/docs/releases/6.4.0-preview.1-api-changes.md)
 
+The planned 6.4.0 release includes breaking changes for 6.3.5 users. See the [migration paths for 6.3.5 and both previews](https://github.com/AtomUI/AtomUI/blob/release/6.0/docs/releases/6.4.0-api-changes.md).
+
 ### Requirements
 
 - .NET 8, .NET 10, or .NET 11.

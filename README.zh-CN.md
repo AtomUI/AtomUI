@@ -84,6 +84,10 @@ AtomUI 6.4.0-preview.2 新增可选的页签菜单、批量关闭操作和折叠
 升级前请核对页签关闭权限和生成 API 的可空标注，重新构建裁剪及 NativeAOT 应用。
 [迁移指南](docs/releases/6.4.0-preview.2-api-changes.zh-CN.md) · [更新日志](./CHANGELOG.zh-CN.md#640-preview2)
 
+#### 准备升级到 6.4.0
+
+从 6.3.5 升级涉及破坏性 API 和包结构变更。[6.4.0 迁移指南](docs/releases/6.4.0-api-changes.zh-CN.md)分别列出从稳定版及两个预览版升级的检查项。下方安装示例仍使用 preview.2。
+
 #### 感谢通明湖中心孵化 AtomUI OSS
 
 <div style="margin-top: 50px">

@@ -93,6 +93,10 @@ AtomUI 6.4.0-preview.2 adds optional tab menus, bulk tab closing and a minimum p
 Review tab close permissions and generated API annotations before upgrading. Rebuild trimmed and NativeAOT applications.
 [Migration guide](docs/releases/6.4.0-preview.2-api-changes.md) · [Changelog](./CHANGELOG.md#640-preview2)
 
+#### Preparing for 6.4.0
+
+Upgrading from 6.3.5 includes breaking API and package changes. The [6.4.0 migration guide](docs/releases/6.4.0-api-changes.md) lists the checks for each starting version, including both previews. Installation examples below still use preview.2.
+
 #### Incubator
 
 Thanks to Tongming Lake Center for their incubation support of AtomUI OSS

@@ -3,6 +3,12 @@
 本目录按版本维护公共 API 变化和迁移示例。正式发布摘要继续由仓库根目录的 `CHANGELOG.md` 与
 `CHANGELOG.zh-CN.md` 维护。
 
+## 6.4.0 升级准备
+
+[Migration guide](6.4.0-api-changes.md) · [迁移指南](6.4.0-api-changes.zh-CN.md)
+
+从 6.3.5 直升涉及破坏性变更。指南按 6.3.5、preview.1 和 preview.2 三种起点列出检查步骤。
+
 ## 6.4.0-preview.2
 
 [Migration guide](6.4.0-preview.2-api-changes.md) · [迁移指南](6.4.0-preview.2-api-changes.zh-CN.md) · [API Breaks · 机器清单](6.4.0-preview.2-api-breaks.json)

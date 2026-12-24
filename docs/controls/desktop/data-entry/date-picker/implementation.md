@@ -134,6 +134,10 @@ InfoPickerInput 声明配置入口，DatePicker/RangeDatePicker 实例拥有有�
 组件默认由主题按样式实例创建独立定义，并直接设置 OpenMotion/CloseMotion；实际 Popup 在播放前消费值类型几何，
 不向配置 owner 回传默认定义，不以条件默认值压过应用普通 Style。定义及创建模板不反向持有控件，释放约束见共享弹层契约。
 
+## 清除通知
+
+共用的 `InfoPickerInput` 根据开关、有效启用状态、只读状态、焦点和当前值更新清除按钮。按钮请求经 `NotifyClearButtonClicked` 分派至各控件的清除实现，恢复键盘焦点并确认无剩余值后再发出通知。
+
 ## 多选日期的编辑会话
 
 DatePickerEditSession 维护本次编辑的日列表。DatePanelInput 用日期集合标记单元格，自动化提供程序读取同一状态。`Select()` 只选目标日期，`AddToSelection()` 和 `RemoveFromSelection()` 分别追加和移除。三者共用日期禁用检查，普通点击仍切换选中状态。DatePicker 按日归一化及去重，表单读取确认后的只读列表。多选开关、日期单位或时间开关使表单在集合与单值间切换时，触发一次 `ValueChanged`。DayTags 投影到输入框内的 WrapPanel，默认文本和自定义日期模板共用移除动作。

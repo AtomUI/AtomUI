@@ -186,6 +186,10 @@ Presenter 采用组合，不靠旧 Calendar 子类表达布局差异。原生 va
 固定环境的视觉与操作轨迹用于逐步对照，不能只比较最后值或最后截图。
 模块测试、真实 Gallery、资源释放与实际 AOT 消费分别记录验证证据。
 
+## 用户清除
+
+单值与范围控件都支持 `IsClearButtonEnabled`，默认 `True`。设为 `False` 时保留输入和程序赋值能力，隐藏清除按钮。按钮在可编辑、有值且指针停留或键盘焦点位于输入区域时可用。用户通过鼠标或键盘激活按钮并成功清空后触发一次 `Cleared`。事件处理器可读取空值，范围的两个端点均已清空。直接赋空、调用 `Clear()` 和表单重置均不触发该事件。
+
 ## 选择不连续的日期
 
 将 `IsMultipleEnabled` 设为 `true`，使用 `PickerMode="Date"` 并关闭 `IsShowTime`。双向绑定 `SelectedDates`，值为 `IReadOnlyList<DateTime>`。按选择顺序保留每天的第一次出现，忽略时间。更新时替换集合。`DateTagTemplate` 的数据为单个 DateTime，默认按 Format 显示。

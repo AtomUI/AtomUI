@@ -151,6 +151,12 @@ public abstract class InfoPickerInput : TemplatedControl,
         AvaloniaProperty.Register<InfoPickerInput, double>(nameof(PopupMarginToAnchor));
 
     /// <summary>
+    /// Identifies the <see cref="IsClearButtonEnabled" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsClearButtonEnabledProperty =
+        AvaloniaProperty.Register<InfoPickerInput, bool>(nameof(IsClearButtonEnabled), true);
+
+    /// <summary>
     /// Identifies the <see cref="IsReadOnly" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsReadOnlyProperty =
@@ -368,6 +374,15 @@ public abstract class InfoPickerInput : TemplatedControl,
     {
         get => GetValue(PopupMarginToAnchorProperty);
         set => SetValue(PopupMarginToAnchorProperty, value);
+    }
+
+    /// <summary>
+    /// Whether the user can clear a value with the clear button. Defaults to true.
+    /// </summary>
+    public bool IsClearButtonEnabled
+    {
+        get => GetValue(IsClearButtonEnabledProperty);
+        set => SetValue(IsClearButtonEnabledProperty, value);
     }
 
     /// <summary>
@@ -610,6 +625,12 @@ public abstract class InfoPickerInput : TemplatedControl,
     }
 
     /// <summary>
+    /// Raised after the user clears a value with the clear button. Assignments, form resets and calls to
+    /// <see cref="Clear" /> do not raise this event.
+    /// </summary>
+    public event EventHandler? Cleared;
+
+    /// <summary>
     /// Clears the primary editor. Derived pickers clear their committed value and edit session as well.
     /// </summary>
     public virtual void Clear()
@@ -637,7 +658,7 @@ public abstract class InfoPickerInput : TemplatedControl,
     /// </summary>
     protected void ConfigureIsClearButtonVisible()
     {
-        IsClearButtonVisible = IsEffectivelyEnabled && !IsReadOnly &&
+        IsClearButtonVisible = IsClearButtonEnabled && IsEffectivelyEnabled && !IsReadOnly &&
                                (IsKeyboardFocusWithin || DecoratedBox is { IsInnerBoxHover: true }) &&
                                HasValueToClear();
     }
@@ -1191,7 +1212,7 @@ public abstract class InfoPickerInput : TemplatedControl,
             ConfigureArrowPosition();
         }
 
-        if (change.Property == IsKeyboardFocusWithinProperty)
+        if (change.Property == IsKeyboardFocusWithinProperty || change.Property == IsClearButtonEnabledProperty)
         {
             ConfigureIsClearButtonVisible();
         }
@@ -1494,6 +1515,11 @@ public abstract class InfoPickerInput : TemplatedControl,
 
     private void HandleClearRequest(object? sender, EventArgs args)
     {
+        if (!IsClearButtonVisible || !HasValueToClear())
+        {
+            return;
+        }
+
         // The clear button hides once the value is gone; keep keyboard focus in the picker, as Ant Design returns it
         // to the input.
         var hadFocus = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is Visual focused &&
@@ -1502,6 +1528,10 @@ public abstract class InfoPickerInput : TemplatedControl,
         if (hadFocus)
         {
             InputBox?.Focus(NavigationMethod.Tab);
+        }
+        if (!HasValueToClear())
+        {
+            Cleared?.Invoke(this, EventArgs.Empty);
         }
     }
 

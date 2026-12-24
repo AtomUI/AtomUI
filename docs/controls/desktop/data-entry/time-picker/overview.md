@@ -109,3 +109,7 @@ DatePicker 和 RangeDatePicker 复用 TimeView 的时钟显示、键盘和滚动
 - [Token](token.md)与[Semantic Part](semantic-part.md)规定主题与样式入口。
 - [弹层钉住契约](../../other/popup/popup-pinned-open-design.md)说明普通关闭与生命周期关闭的区别。
 - 验证单值和范围的绑定、Form、输入、焦点、取消、重挂、滚动、RTL、主题切换和日期时间面板。编译型 AXAML 与 NativeAOT 消费覆盖时间和范围值。
+
+## 用户清除
+
+单值与范围控件都支持 `IsClearButtonEnabled`，默认 `True`。设为 `False` 时保留输入和程序赋值能力，隐藏清除按钮。按钮在可编辑、有值且指针停留或键盘焦点位于输入区域时可用。用户通过鼠标或键盘激活按钮并成功清空后触发一次 `Cleared`。事件处理器可读取空值，范围的两个端点均已清空。直接赋空、调用 `Clear()` 和表单重置均不触发该事件。

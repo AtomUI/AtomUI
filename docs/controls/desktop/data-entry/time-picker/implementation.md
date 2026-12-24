@@ -82,3 +82,7 @@ Presenter 重新应用模板时解除旧时间视图和按钮事件。TimeView �
 复用 `--verify-timepicker-states` 验证延迟创建、复用和卸载。通过原始 Gallery 步进示例验证非对齐值。
 临时验收覆盖切换端点、同值恢复、绑定、Form、快速重开、模板替换、视口、鼠标、滚轮、RTL、主题和回收。
 验证 DatePicker 与 RangeDatePicker 的日期和时间合成。清理后对改动模块定向验证。
+
+## 清除通知
+
+共用的 `InfoPickerInput` 根据开关、有效启用状态、只读状态、焦点和当前值更新清除按钮。按钮请求经 `NotifyClearButtonClicked` 分派至各控件的清除实现，恢复键盘焦点并确认无剩余值后再发出通知。

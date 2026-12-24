@@ -17,7 +17,8 @@
                                          IsCornerClippingEnabled="True">
                     <Panel>
                         <Viewbox Margin="{TemplateBinding Padding}" Stretch="Uniform">
-                            <Panel Width="{TemplateBinding Size}" Height="{TemplateBinding Size}">
+                            <Panel Width="{TemplateBinding Size}" Height="{TemplateBinding Size}"
+                                   Margin="{TemplateBinding QuietZoneMargin}">
                                 <Path Name="Modules"
                                       Data="{TemplateBinding ModuleGeometry}"
                                       Fill="{TemplateBinding CodeBrush}"

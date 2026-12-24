@@ -44,6 +44,13 @@ public abstract class AbstractQRCode : TemplatedControl
             validate: static level => level is >= QRCodeEccLevel.L and <= QRCodeEccLevel.H);
 
     /// <summary>
+    /// Identifies the <see cref="QuietZone" /> property.
+    /// </summary>
+    public static readonly StyledProperty<int> QuietZoneProperty =
+        AvaloniaProperty.Register<AbstractQRCode, int>(nameof(QuietZone),
+            coerce: static (_, value) => Math.Max(0, value));
+
+    /// <summary>
     /// Identifies the <see cref="Size" /> property.
     /// </summary>
     public static readonly StyledProperty<int> SizeProperty =
@@ -154,6 +161,15 @@ public abstract class AbstractQRCode : TemplatedControl
     {
         get => GetValue(EccLevelProperty);
         set => SetValue(EccLevelProperty, value);
+    }
+
+    /// <summary>
+    /// Number of blank modules along each side of the code. Defaults to zero. Negative values become zero.
+    /// </summary>
+    public int QuietZone
+    {
+        get => GetValue(QuietZoneProperty);
+        set => SetValue(QuietZoneProperty, value);
     }
 
     /// <summary>
@@ -291,6 +307,9 @@ public abstract class AbstractQRCode : TemplatedControl
 
     #region 内部属性定义
 
+    internal static readonly DirectProperty<AbstractQRCode, Thickness> QuietZoneMarginProperty =
+        AvaloniaProperty.RegisterDirect<AbstractQRCode, Thickness>(nameof(QuietZoneMargin), owner => owner.QuietZoneMargin);
+
     internal static readonly DirectProperty<AbstractQRCode, Geometry?> ModuleGeometryProperty =
         AvaloniaProperty.RegisterDirect<AbstractQRCode, Geometry?>(nameof(ModuleGeometry), owner => owner.ModuleGeometry);
 
@@ -305,6 +324,10 @@ public abstract class AbstractQRCode : TemplatedControl
             nameof(StatusContentTemplate), owner => owner.StatusContentTemplate);
 
     private int _effectiveIconSize = 40;
+    private int _moduleCount;
+    private Thickness _quietZoneMargin;
+    internal Thickness QuietZoneMargin => _quietZoneMargin;
+
     private Geometry? _moduleGeometry;
     internal Geometry? ModuleGeometry => _moduleGeometry;
 
@@ -351,6 +374,10 @@ public abstract class AbstractQRCode : TemplatedControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == QuietZoneProperty || change.Property == SizeProperty)
+        {
+            UpdateQuietZoneMargin();
+        }
         if (change.Property == ValueProperty || change.Property == EccLevelProperty)
         {
             UpdateModules();
@@ -402,9 +429,11 @@ public abstract class AbstractQRCode : TemplatedControl
 
     private void UpdateModules()
     {
+        _moduleCount = 0;
         var modules = this.IsAttachedToVisualTree() && !string.IsNullOrEmpty(Value)
-            ? Encode(Value, EccLevel)
+            ? Encode(Value, EccLevel, out _moduleCount)
             : null;
+        UpdateQuietZoneMargin();
         SetAndRaise(ModuleGeometryProperty, ref _moduleGeometry, modules);
         if ((modules is not null && Icon is not null && EffectiveIconSize > 0) != (IconClip is not null))
         {
@@ -412,8 +441,16 @@ public abstract class AbstractQRCode : TemplatedControl
         }
     }
 
-    private static Geometry? Encode(string value, QRCodeEccLevel level)
+    private void UpdateQuietZoneMargin()
     {
+        // Stretch.Fill removes empty geometry bounds. Scale the margin with the code and its icon instead.
+        var margin = _moduleCount == 0 ? 0 : (double)Size * QuietZone / _moduleCount;
+        SetAndRaise(QuietZoneMarginProperty, ref _quietZoneMargin, new Thickness(margin));
+    }
+
+    private static Geometry? Encode(string value, QRCodeEccLevel level, out int moduleCount)
+    {
+        moduleCount = 0;
         var correction = level switch
         {
             QRCodeEccLevel.L => ECCLevel.L,
@@ -434,6 +471,7 @@ public abstract class AbstractQRCode : TemplatedControl
             return null;
         }
 
+        moduleCount = matrix.Size;
         // One figure per horizontal run keeps the path independent of the output resolution and brush.
         var geometry = new StreamGeometry();
         using var context = geometry.Open();

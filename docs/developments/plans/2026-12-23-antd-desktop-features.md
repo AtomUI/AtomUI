@@ -1,6 +1,6 @@
 # Ant Design 6 桌面增量开发任务
 
-依据 [6.0.0 至 6.7.4 调研](../specs/2026-12-23-ant-design-6.0.0-to-6.7.4-feature-gap-analysis.md) 和用户确认的三批顺序。基线为 release/6.0 上的 4efee7168。任务定义 v1，执行人与验证环境为当前开发会话、macOS arm64、.NET 10、Avalonia 12.2.2。交付共享桌面代码和控件文档，原生实测限定本机。
+依据 [6.0.0 至 6.7.4 调研](../specs/2026-12-23-ant-design-6.0.0-to-6.7.4-feature-gap-analysis.md) 和用户确认的三批顺序。基线为 release/6.0 上的 4efee7168。任务定义 v1，执行人与验证环境为当前开发会话、macOS arm64、.NET 10、Avalonia 12.2.2。交付共享桌面代码和控件文档，原生实测限定本机。进度只记在[台账](../progress/2026-12-23-antd-desktop-features.md)。
 
 ## 执行顺序与边界
 

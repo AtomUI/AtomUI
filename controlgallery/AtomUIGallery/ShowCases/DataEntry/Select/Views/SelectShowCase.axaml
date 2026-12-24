@@ -635,6 +635,12 @@
                     <atom:SelectSuffixStyle x:SetterTargetType="StackPanel">
                         <Setter Property="TextElement.Foreground" Value="#722ED1" />
                     </atom:SelectSuffixStyle>
+                    <atom:SelectPopupListStyle x:SetterTargetType="Control">
+                        <Setter Property="Margin" Value="4,0" />
+                    </atom:SelectPopupListStyle>
+                    <atom:SelectPopupListItemStyle x:SetterTargetType="TemplatedControl">
+                        <Setter Property="MinHeight" Value="40" />
+                    </atom:SelectPopupListItemStyle>
                     <atom:SelectPopupRootStyle x:SetterTargetType="Border">
                         <Setter Property="BorderBrush" Value="#722ED1" />
                         <Setter Property="BorderThickness" Value="1" />

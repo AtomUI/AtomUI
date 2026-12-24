@@ -839,8 +839,14 @@
                         <Style Selector="atom|TextArea.style-class-textarea">
                             <Setter Property="Width" Value="320" />
                             <Setter Property="BorderBrush" Value="#BDE3C3" />
+                            <atom:TextAreaTextareaStyle x:SetterTargetType="TextPresenter">
+                                <Setter Property="LetterSpacing" Value="0.8" />
+                            </atom:TextAreaTextareaStyle>
+                            <atom:TextAreaClearStyle x:SetterTargetType="Button">
+                                <Setter Property="Opacity" Value="0.85" />
+                            </atom:TextAreaClearStyle>
                             <atom:TextAreaCountStyle x:SetterTargetType="TextBlock">
-                                <Setter Property="Foreground" Value="#BDE3C3" />
+                                <Setter Property="Foreground" Value="#1677FF" />
                             </atom:TextAreaCountStyle>
                         </Style>
                         <Style Selector="atom|LineEdit.style-class-password">
@@ -881,6 +887,8 @@
                     <atom:TextArea
                         Classes="style-class-textarea"
                         Text="TextArea"
+                        IsClearButtonEnabled="True"
+                        IsClearButtonOnlyWhenFocused="False"
                         IsShowCount="True"
                         MaxLength="100"
                         IsResizable="False" />

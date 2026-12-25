@@ -206,7 +206,7 @@ def run_specialist_check(repo, check, command, output, timeout=3600, announce=No
         return result
 
 
-def matching_specialist_checks(repo, plan, output, configuration, framework, info):
+def matching_specialist_checks(repo, plan, output, configuration, info):
     if not plan["obligations"]:
         return []
     try:
@@ -221,7 +221,9 @@ def matching_specialist_checks(repo, plan, output, configuration, framework, inf
             continue
         if receipt.get("status") != "passed" or receipt.get("check") != check or receipt.get("context") != specialist_context(repo, check, source):
             continue
-        if check.get("measurement") and not measurement_matches(repo.root, check["measurement"], receipt, configuration, framework, info):
+        # A profile names its own framework: hosts of the Desktop Gallery run on its framework, not the test framework.
+        if check.get("measurement") and not measurement_matches(repo.root, check["measurement"], receipt, configuration,
+                                                                 check["measurement"]["framework"], info):
             continue
         if check.get("measurement"):
             try:
@@ -259,7 +261,7 @@ def run_verification(repo, plan, output, dotnet=None, reuse=True, configuration=
             receipt_path = output / "receipt.json"
             report["input_fingerprint"] = key
             def match_obligations():
-                report["specialist_results"] = matching_specialist_checks(repo, plan, output, configuration, framework, info)
+                report["specialist_results"] = matching_specialist_checks(repo, plan, output, configuration, info)
                 satisfied = {r["check"]["id"] for r in report["specialist_results"]}
                 report["remaining_obligations"] = [o for o in plan["obligations"] if o["id"] not in satisfied]
 

@@ -12,7 +12,13 @@ Gallery 独立于 AtomUI 库发布。[Gallery 版本文件](../../controlgallery
 | `GalleryVersion` | Gallery 应用、安装包和 `gallery-v<版本>` 标签的版本 |
 | `GalleryAtomUIVersion` | 正式安装包使用的 AtomUI 包版本，必须已发布到 nuget.org |
 | `GalleryKitVersion` | 两个 GalleryKit 包的版本 |
-| `AtomUIGalleryRuntimeVersion` | 自包含发布使用的 .NET 运行时版本 |
+| `AtomUIGalleryRuntimeVersion` | Desktop 自包含发布使用的 .NET 运行时版本，主版本须与 Desktop 宿主的目标框架一致 |
+| `AtomUIGalleryBrowserRuntimeVersion` | Browser 宿主使用的 .NET 运行时版本 |
+
+Desktop 宿主及承载它的 GalleryPerformance 使用同一文件中的 `AtomUIGalleryTargetFramework`，当前为 `net11.0`，
+构建需要 .NET 11 SDK。.NET 10 在 macOS 上默认使用 segments GC，Avalonia 固定（pinned）的字体表会阻止它
+压缩托管堆，页面卸载后留下大量碎片；.NET 11 默认使用 regions GC，可以绕开这些固定对象压缩并归还内存。
+共享页面库 `AtomUIGallery` 与 `AtomUIGallery.Tests` 仍使用 `net10.0`，Browser 宿主仍使用 `net10.0-browser`。
 
 开发时引用仓库内的库源码。传入 `-p:GalleryUsePublishedPackages=true` 后，
 [构建入口](../../controlgallery/Directory.Build.targets) 将库项目引用替换为同名的已发布包。

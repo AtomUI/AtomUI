@@ -8,12 +8,15 @@ public class GalleryDeveloperToolsConventionsTests
 {
     [Theory]
     [InlineData("controlgallery/AtomUIGallery.Desktop/Program.cs",
-                "controlgallery/AtomUIGallery.Desktop/AtomUIGallery.Desktop.csproj")]
+                "controlgallery/AtomUIGallery.Desktop/AtomUIGallery.Desktop.csproj",
+                true)]
     [InlineData("controlgallery/AtomUIGallery.Browser/Program.cs",
-                "controlgallery/AtomUIGallery.Browser/AtomUIGallery.Browser.csproj")]
+                "controlgallery/AtomUIGallery.Browser/AtomUIGallery.Browser.csproj",
+                false)]
     public void Gallery_Hosts_Keep_Developer_Tools_Restore_Graph_Stable_And_Release_Assets_Clean(
         string programPath,
-        string projectPath)
+        string projectPath,
+        bool frameworkProvidesExtensionsAbstractions)
     {
         var program = ReadRepoFile(programPath);
         program.ShouldContain("#if DEBUG");
@@ -47,7 +50,7 @@ public class GalleryDeveloperToolsConventionsTests
             "$(PkgAvaloniaUI_DiagnosticsSupport)/lib/net10.0/AvaloniaUI.DiagnosticsSupport.Avalonia.dll");
         (diagnosticsAssemblyReference.Element("Private")?.Value).ShouldBe("true");
 
-        var runtimeDependencies = new[]
+        var extensionsDependencies = new[]
         {
             (
                 Package: "Microsoft.Extensions.Logging.Abstractions",
@@ -58,13 +61,27 @@ public class GalleryDeveloperToolsConventionsTests
                 Package: "Microsoft.Extensions.DependencyInjection.Abstractions",
                 Assembly: "Microsoft.Extensions.DependencyInjection.Abstractions",
                 HintPath:
-                "$(PkgMicrosoft_Extensions_DependencyInjection_Abstractions)/lib/net8.0/Microsoft.Extensions.DependencyInjection.Abstractions.dll"),
-            (
-                Package: "Microsoft.IO.RecyclableMemoryStream",
-                Assembly: "Microsoft.IO.RecyclableMemoryStream",
-                HintPath:
-                "$(PkgMicrosoft_IO_RecyclableMemoryStream)/lib/net6.0/Microsoft.IO.RecyclableMemoryStream.dll")
+                "$(PkgMicrosoft_Extensions_DependencyInjection_Abstractions)/lib/net8.0/Microsoft.Extensions.DependencyInjection.Abstractions.dll")
         };
+        var recyclableMemoryStream = (
+            Package: "Microsoft.IO.RecyclableMemoryStream",
+            Assembly: "Microsoft.IO.RecyclableMemoryStream",
+            HintPath: "$(PkgMicrosoft_IO_RecyclableMemoryStream)/lib/net6.0/Microsoft.IO.RecyclableMemoryStream.dll");
+        var runtimeDependencies = frameworkProvidesExtensionsAbstractions
+            ? new[] { recyclableMemoryStream }
+            : [..extensionsDependencies, recyclableMemoryStream];
+
+        if (frameworkProvidesExtensionsAbstractions)
+        {
+            // Microsoft.NETCore.App ships both assemblies from .NET 11; a package reference only adds NU1510.
+            foreach (var dependency in extensionsDependencies)
+            {
+                project.Descendants("PackageReference")
+                       .ShouldNotContain(element => (string?)element.Attribute("Include") == dependency.Package);
+                project.Descendants("Reference")
+                       .ShouldNotContain(element => (string?)element.Attribute("Include") == dependency.Assembly);
+            }
+        }
 
         foreach (var runtimeDependency in runtimeDependencies)
         {

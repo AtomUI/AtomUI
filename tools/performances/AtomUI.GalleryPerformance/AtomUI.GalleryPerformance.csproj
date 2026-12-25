@@ -1,7 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+    <!-- Hosts the Desktop Gallery, so it follows the Gallery's target framework. -->
+    <Import Project="../../../controlgallery/Versions.props" />
+
     <PropertyGroup>
-        <TargetFramework>$(AtomUIDevelopTargetFramework)</TargetFramework>
+        <TargetFramework>$(AtomUIGalleryTargetFramework)</TargetFramework>
         <OutputType>Exe</OutputType>
         <RootNamespace>AtomUI.GalleryPerformance</RootNamespace>
         <AssemblyName>AtomUI.GalleryPerformance</AssemblyName>

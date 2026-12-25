@@ -4,6 +4,12 @@
         <!-- Published AtomUI packages used by release builds. Development builds reference the repository sources. -->
         <GalleryAtomUIVersion>6.4.0</GalleryAtomUIVersion>
         <GalleryKitVersion>6.4.0</GalleryKitVersion>
-        <AtomUIGalleryRuntimeVersion>10.0.14</AtomUIGalleryRuntimeVersion>
+        <!-- The Desktop host and the tools that host it run on .NET 11, whose regions GC compacts around the
+             font tables Avalonia pins. The shared Gallery library and its tests stay on the development framework. -->
+        <AtomUIGalleryTargetFramework>net11.0</AtomUIGalleryTargetFramework>
+        <!-- Must stay on the major version of AtomUIGalleryTargetFramework. -->
+        <AtomUIGalleryRuntimeVersion>11.0.1</AtomUIGalleryRuntimeVersion>
+        <!-- Browser stays on .NET 10 until its WASM workarounds are verified on .NET 11. -->
+        <AtomUIGalleryBrowserRuntimeVersion>10.0.14</AtomUIGalleryBrowserRuntimeVersion>
     </PropertyGroup>
 </Project>

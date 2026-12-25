@@ -171,7 +171,7 @@ class RunnerTests(RepositoryCase):
         self.write(f"{suite}_verifier.py", f"""import os, shutil
 shutil.copyfile(".artifacts/{suite}-output.json", os.environ["ATOMUI_MEASUREMENT_REPORT"])
 """)
-        bin_dir = self.root / ".artifacts/bin/Debug/net10.0"
+        bin_dir = self.root / ".artifacts/bin/Debug" / profile["framework"]
         host = profile.get("benchmark", BENCHMARK)
         dlls = set(products) | {host + ".dll"}
         for name in dlls:
@@ -275,7 +275,7 @@ shutil.copyfile(".artifacts/{suite}-output.json", os.environ["ATOMUI_MEASUREMENT
         profile = next(o["measurement"] for o in policy["obligations"] if o["id"] == "performance-notification")
         products = [p["project"] + ".dll" for p in profile["products"]]
         check, path, data = self.measurement_fixture(profile, samples(profile), products)
-        root = self.root / ".artifacts/bin/Debug/net10.0"
+        root = self.root / ".artifacts/bin/Debug" / profile["framework"]
         host = profile["companionProducts"][-1]["project"]
         (root / f"{host}.dll").write_bytes(b"gallery benchmark")
         (root / f"{host}.runtimeconfig.json").write_text("{}")
@@ -334,7 +334,7 @@ shutil.copyfile(".artifacts/{suite}-output.json", os.environ["ATOMUI_MEASUREMENT
         release = copy.deepcopy(check)
         release["measurement"]["configuration"] = "Release"
         self.assertEqual("pending", self.run_plan(dict(plan, obligations=[release]))["status"])
-        (self.root / ".artifacts/bin/Debug/net10.0/AtomUI.GalleryPerformance.dll").write_bytes(b"changed")
+        (self.root / ".artifacts/bin/Debug" / profile["framework"] / "AtomUI.GalleryPerformance.dll").write_bytes(b"changed")
         self.assertEqual("pending", self.run_plan(plan)["status"])
 
         for defect in ("shape", "route", "trigger", "sequence", "total", "warmup", "count"):
@@ -559,11 +559,11 @@ shutil.copyfile(".artifacts/{suite}-output.json", os.environ["ATOMUI_MEASUREMENT
         products = ["AtomUI.Controls.dll", "AtomUI.Desktop.Controls.dll"]
         check, path, data = self.measurement_fixture(profile, samples(profile), products)
         host = Path(gallery["project"]).stem
-        binaries = self.root / ".artifacts/bin/Debug/net10.0"
+        binaries = self.root / ".artifacts/bin/Debug" / profile["framework"]
         self.write(gallery["project"], '<Project><ItemGroup><ProjectReference Include="Gallery.csproj"/></ItemGroup></Project>')
         self.write(str(Path(gallery["project"]).with_name("Gallery.csproj")), '<Project><PropertyGroup>'
                    '<AssemblyName>AtomUIGallery</AssemblyName></PropertyGroup></Project>')
-        deps = {"targets": {"net10.0": {"controls": {"runtime": {dll: {} for dll in products}}}}}
+        deps = {"targets": {profile["framework"]: {"controls": {"runtime": {dll: {} for dll in products}}}}}
         (binaries / (host + ".deps.json")).write_text(json.dumps(deps))
         for dll in ("AtomUIGallery.dll", host + ".dll"):
             (binaries / dll).write_bytes(b"assembly")
@@ -654,7 +654,7 @@ shutil.copyfile(".artifacts/{suite}-output.json", os.environ["ATOMUI_MEASUREMENT
         self.assertEqual("passed", record())
         self.assertEqual("iteration-passed", self.run_plan(plan)["status"])
         for artifact in [*products, "AtomUI.Performance.dll"]:
-            dll = self.root / ".artifacts/bin/Debug/net10.0" / artifact
+            dll = self.root / ".artifacts/bin/Debug" / profile["framework"] / artifact
             original = dll.read_bytes()
             dll.write_bytes(b"changed")
             self.assertEqual("pending", self.run_plan(plan)["status"])

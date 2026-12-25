@@ -1923,7 +1923,7 @@
       "measurement": {
         "baseline": "3d80c786079707f305c49cf5696ed34e088e7bb5",
         "configuration": "Debug",
-        "framework": "net10.0",
+        "framework": "net11.0",
         "suite": "numericupdown",
         "control": "NumericUpDown",
         "products": [
@@ -2015,7 +2015,7 @@
         ],
         "baseline": "3d80c786079707f305c49cf5696ed34e088e7bb5",
         "configuration": "Debug",
-        "framework": "net10.0",
+        "framework": "net11.0",
         "suite": "notification",
         "control": "Notification",
         "count": 20,
@@ -2429,7 +2429,7 @@
         "baseline": "98803871a69f5e795f78aef0c437e13fb6bae0e8",
         "configuration": "Debug",
         "configurations": ["Debug", "Release"],
-        "framework": "net10.0",
+        "framework": "net11.0",
         "suite": "gallery",
         "shapeFields": 135,
         "control": "Gallery",

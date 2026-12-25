@@ -1,7 +1,8 @@
 param (
     [string]$publishRootPath = "D:/publish",
     [string]$buildType = "Release",
-    [string]$framework = "net10.0",
+    # Empty uses the target framework that AtomUIGallery.Desktop.csproj evaluates to.
+    [string]$framework = "",
     [string]$runtime = "osx-arm64",
     [string]$buildTimestamp,
     [object]$publishAot = $true,
@@ -355,6 +356,13 @@ $projectPath = Join-Path -Path $PSScriptRoot -ChildPath "../AtomUIGallery.Deskto
 $assetsPath = Join-Path -Path $PSScriptRoot -ChildPath "../../../.artifacts/AtomUIGallery.Desktop/obj/project.assets.json"
 $configsPath = Join-Path -Path $PSScriptRoot -ChildPath "../configs"
 $versionPropsPath = Join-Path -Path $PSScriptRoot -ChildPath "../../Versions.props"
+
+if ([string]::IsNullOrWhiteSpace($framework)) {
+    $framework = (& dotnet msbuild $projectPath -getProperty:TargetFramework "-p:Configuration=$buildType" $librarySource | Out-String).Trim()
+    if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($framework)) {
+        throw "Could not read the Gallery target framework from $projectPath."
+    }
+}
 
 if ($publishAotEnabled -and $buildType -ne "Release") {
     throw "NativeAOT Gallery publishing requires buildType 'Release'. Current buildType is '$buildType'."

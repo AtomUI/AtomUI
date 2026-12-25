@@ -111,6 +111,8 @@ Debug 只编译和打包 `net10.0`，打包时同时排除其余框架的依赖�
 `dotnet build AtomUI.slnx -c Release --no-restore`。反向验证使用 `dotnet restore AtomUI.slnx -p:Configuration=Release`
 后执行 `dotnet build AtomUI.slnx -c Debug --no-restore`。核对每个产品的输出框架以及包内 DLL 和依赖组的一致性。
 
+Desktop Gallery 宿主与 GalleryPerformance 使用 `AtomUIGalleryTargetFramework`（当前 `net11.0`），
+引用它们的项目按 `net11.0` 协商产品库框架；共享页面库 `AtomUIGallery` 与其测试仍为 `net10.0`。
 Browser 宿主仍使用 `net10.0-browser`，Generator 与语言包保留
 `netstandard2.0` 工具/资源目标，构建 worker 和 TypeMap 后端仍使用 .NET 10。
 

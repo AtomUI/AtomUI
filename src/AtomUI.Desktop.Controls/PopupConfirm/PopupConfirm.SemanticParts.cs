@@ -23,7 +23,9 @@ namespace AtomUI.Desktop.Controls;
 //
 // Every part sets RuntimeCreated to true: its host node is created by CreatePresenter at runtime and is not part
 // of the template of PopupConfirm. Each route therefore descends from the owner's logical ancestors through
-// popup.root.
+// popup.root. Only that first step uses ">>": popup.container, popup.content and popup.arrow are template nodes of
+// the presenter, and the other four parts are template nodes of PopupConfirmContainer, the content of the presenter,
+// which carries semantic-scope-confirm.
 // The root of the confirmation popup while it is open, in a separate visual root.
 // PopupConfirmPopupRootStyle applies to the root.
 [SemanticPart(
@@ -39,7 +41,7 @@ namespace AtomUI.Desktop.Controls;
 [SemanticPart(
     "popup.container",
     SelectorClass = "semantic-popup-container",
-    SelectorRoute = ">> .semantic-popup-root >> .semantic-popup-container",
+    SelectorRoute = ">> .semantic-popup-root /template/ .semantic-popup-container",
     CrossVisualRoot = true,
     RuntimeCreated = true,
     ContractType = typeof(Border),
@@ -50,7 +52,7 @@ namespace AtomUI.Desktop.Controls;
 [SemanticPart(
     "popup.content",
     SelectorClass = "semantic-popup-content",
-    SelectorRoute = ">> .semantic-popup-root >> .semantic-popup-content",
+    SelectorRoute = ">> .semantic-popup-root /template/ .semantic-popup-content",
     CrossVisualRoot = true,
     RuntimeCreated = true,
     ContractType = typeof(ContentPresenter),
@@ -60,7 +62,7 @@ namespace AtomUI.Desktop.Controls;
 [SemanticPart(
     "popup.arrow",
     SelectorClass = "semantic-popup-arrow",
-    SelectorRoute = ">> .semantic-popup-root >> .semantic-popup-arrow",
+    SelectorRoute = ">> .semantic-popup-root /template/ .semantic-popup-arrow",
     CrossVisualRoot = true,
     RuntimeCreated = true,
     ContractType = typeof(ArrowIndicator),
@@ -71,7 +73,7 @@ namespace AtomUI.Desktop.Controls;
 [SemanticPart(
     "popup.icon",
     SelectorClass = "semantic-popup-icon",
-    SelectorRoute = ">> .semantic-popup-root >> .semantic-popup-icon",
+    SelectorRoute = ">> .semantic-popup-root > .semantic-scope-confirm /template/ .semantic-popup-icon",
     CrossVisualRoot = true,
     RuntimeCreated = true,
     ContractType = typeof(IconPresenter),
@@ -81,7 +83,7 @@ namespace AtomUI.Desktop.Controls;
 [SemanticPart(
     "popup.title",
     SelectorClass = "semantic-popup-title",
-    SelectorRoute = ">> .semantic-popup-root >> .semantic-popup-title",
+    SelectorRoute = ">> .semantic-popup-root > .semantic-scope-confirm /template/ .semantic-popup-title",
     CrossVisualRoot = true,
     RuntimeCreated = true,
     ContractType = typeof(ContentPresenter),
@@ -93,7 +95,7 @@ namespace AtomUI.Desktop.Controls;
 [SemanticPart(
     "popup.description",
     SelectorClass = "semantic-popup-description",
-    SelectorRoute = ">> .semantic-popup-root >> .semantic-popup-description",
+    SelectorRoute = ">> .semantic-popup-root > .semantic-scope-confirm /template/ .semantic-popup-description",
     CrossVisualRoot = true,
     RuntimeCreated = true,
     ContractType = typeof(ContentPresenter),
@@ -105,7 +107,7 @@ namespace AtomUI.Desktop.Controls;
 [SemanticPart(
     "popup.actions",
     SelectorClass = "semantic-popup-actions",
-    SelectorRoute = ">> .semantic-popup-root >> .semantic-popup-actions",
+    SelectorRoute = ">> .semantic-popup-root > .semantic-scope-confirm /template/ .semantic-popup-actions",
     CrossVisualRoot = true,
     RuntimeCreated = true,
     ContractType = typeof(StackPanel),

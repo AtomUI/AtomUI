@@ -2,9 +2,11 @@ using AtomUI.GalleryKit.Desktop.Controls;
 using AtomUI.GalleryKit.Desktop.Navigation;
 using AtomUI.GalleryKit.Desktop.Shell;
 using AtomUIGallery.ShowCases.Catalog;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data.Converters;
 using Avalonia.Interactivity;
+using Avalonia.Styling;
 using Avalonia.VisualTree;
 using ReactiveUI;
 
@@ -24,7 +26,21 @@ internal sealed partial class ExamplePage : Grid
     public ExamplePage()
     {
         InitializeComponent();
+        System.Diagnostics.Debug.Assert(!Styles.Any(static style => style is ContainerQuery),
+            "Place a container query on its target. A page style subscribes every demo node to size changes.");
         AddHandler(Button.ClickEvent, HandleRelatedClick);
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        // The showcase host removes its preview while the page is detaching. At that point
+        // Avalonia can no longer reach the window to clear its remembered focus target.
+        // Move focus to the surviving route host before the preview subtree is removed.
+        if (IsKeyboardFocusWithin)
+        {
+            e.AttachmentPoint?.FindAncestorOfType<GalleryShellView>()?.RoutedViewHost.Focus();
+        }
+        base.OnDetachedFromVisualTree(e);
     }
 
     public ExampleReader? Reader => Children.FirstOrDefault() switch

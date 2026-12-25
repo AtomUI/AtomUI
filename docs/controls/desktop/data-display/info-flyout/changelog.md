@@ -1,5 +1,9 @@
 # InfoFlyout Changelog
 
+## 2026-12-24
+
+- `popup.container`、`popup.content`、`popup.arrow` 的 `SelectorRoute` 改为 `>> .semantic-popup-root /template/ .semantic-popup-*`，只有 `popup.root` 保留 `>>`。打开后的 class activator 约减少 71%。
+
 ## 2026-12-15
 
 - Breaking Changes

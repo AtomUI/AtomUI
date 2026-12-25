@@ -2,6 +2,11 @@
 
 本文档记录 DataGrid 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-24
+
+- 精简单元格、行、列头和行头模板，去掉只做包裹的布局层和从不显示的节点，外观和交互不变。单元格模板由 7 个节点减为 3 个；列头不再包含 `PART_ContentFrame` 和 `PART_FocusVisual`；行的拖放前后指示合并为 `PART_DropIndicator`，由 `DropPosition` 决定贴顶或贴底。
+- 语义部件 `body.row`、`body.cell`、`pagination.item` 的路由改为逐层经过行 presenter、行模板中的单元格 presenter 和分页器导航区，不再使用只含类名的 `>>`。应用声明这些语义样式后，表格内其他节点不再为它们保留类激活器和 Style 实例。行模板的 `DataGridCellsPresenter` 新增作用域类 `semantic-scope-cells`。行详情中嵌套的 DataGrid 不再被外层表格的这三类语义样式命中。`header.cell` 路由不变。
+
 ## 2026-12-23
 
 - 明细行更新完成后再通知页面汇总状态，回调中再次展开或收起时以最后一次操作为准。

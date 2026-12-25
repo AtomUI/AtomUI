@@ -65,7 +65,7 @@ namespace AtomUI.Desktop.Controls;
 [SemanticPart(
     "popup.container",
     SelectorClass = "semantic-popup-container",
-    SelectorRoute = "/template/ .semantic-popup-root >> .semantic-popup-container",
+    SelectorRoute = "/template/ .semantic-popup-root > .semantic-scope-date-presenter /template/ .semantic-popup-container",
     CrossVisualRoot = true,
     RuntimeCreated = true,
     ContractType = typeof(DockPanel),
@@ -76,7 +76,7 @@ namespace AtomUI.Desktop.Controls;
 [SemanticPart(
     "popup.header",
     SelectorClass = "semantic-header",
-    SelectorRoute = "/template/ .semantic-popup-root >> .semantic-header",
+    SelectorRoute = "/template/ .semantic-popup-root > .semantic-scope-date-presenter /template/ .semantic-scope-calendar /template/ .semantic-header",
     CrossVisualRoot = true,
     CrossNestedOwners = true,
     RuntimeCreated = true,
@@ -89,7 +89,7 @@ namespace AtomUI.Desktop.Controls;
 [SemanticPart(
     "popup.body",
     SelectorClass = "semantic-body",
-    SelectorRoute = "/template/ .semantic-popup-root >> .semantic-body",
+    SelectorRoute = "/template/ .semantic-popup-root > .semantic-scope-date-presenter /template/ .semantic-scope-calendar /template/ .semantic-body",
     CrossVisualRoot = true,
     CrossNestedOwners = true,
     RuntimeCreated = true,
@@ -102,7 +102,7 @@ namespace AtomUI.Desktop.Controls;
 [SemanticPart(
     "popup.content",
     SelectorClass = "semantic-content",
-    SelectorRoute = "/template/ .semantic-popup-root >> .semantic-content",
+    SelectorRoute = "/template/ .semantic-popup-root > .semantic-scope-date-presenter /template/ .semantic-scope-calendar /template/ .semantic-content",
     CrossVisualRoot = true,
     CrossNestedOwners = true,
     RuntimeCreated = true,
@@ -115,7 +115,7 @@ namespace AtomUI.Desktop.Controls;
 [SemanticPart(
     "popup.cell",
     SelectorClass = "semantic-cell",
-    SelectorRoute = "/template/ .semantic-popup-root >> .semantic-cell",
+    SelectorRoute = "/template/ .semantic-popup-root > .semantic-scope-date-presenter /template/ .semantic-scope-calendar /template/ .semantic-content /template/ .semantic-scope-cells > .semantic-cell",
     CrossVisualRoot = true,
     CrossNestedOwners = true,
     RuntimeCreated = true,
@@ -129,7 +129,7 @@ namespace AtomUI.Desktop.Controls;
 [SemanticPart(
     "popup.footer",
     SelectorClass = "semantic-popup-footer",
-    SelectorRoute = "/template/ .semantic-popup-root >> .semantic-popup-footer",
+    SelectorRoute = "/template/ .semantic-popup-root > .semantic-scope-date-presenter /template/ .semantic-popup-footer",
     CrossVisualRoot = true,
     RuntimeCreated = true,
     ContractType = typeof(PixelAlignedBorder),

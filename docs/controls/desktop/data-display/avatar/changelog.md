@@ -2,6 +2,10 @@
 
 本文档记录 Avatar 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-24
+
+- `popup.list` 的 `SelectorRoute` 改为 `>> .semantic-popup-root > .semantic-popup-list`，只有 `popup.root` 保留 `>>`。打开后的 class activator 约减少 71%。
+
 ## 2026-12-15
 
 - **破坏性变更**。图片加载成功改读 `IsImageLoaded`，继承的 `IsLoaded` 表示控件已加载。`IImageLoadControl.IsLoaded` 保留图片语义。

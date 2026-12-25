@@ -156,8 +156,8 @@ AXAML 继续使用统一资源语义：
 ## 5. Runtime 初始化
 
 Desktop Control 包的初始化回调在所有平台注册 `MotionTransformOptionsAnimator`，使 Browser 中 FloatButton 等依赖
-`TransformOperations` 的动效不会停留在隐藏起始态。存在 `IInputManager` 时安装 `ToolTipService`；
-`MediaBreakPointThemeBootstrapper` 只在 native window 平台挂载。
+`TransformOperations` 的动效不会停留在隐藏起始态。存在 `IInputManager` 时安装 `ToolTipService`。
+桌面窗口的宽度断点由模板内的 `MediaBreakPointIndicator` 测量，包初始化时无需安装全局查询。
 
 Window、WindowTitleBar 和其他 native host 能力由 exact identity 筛选与运行时 feature 判断隔离，不能通过减少
 全局 Token schema 或手工删主题来规避。

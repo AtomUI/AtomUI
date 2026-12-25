@@ -22,6 +22,7 @@ internal static partial class Cases
         yield return new(typeof(Watermark), "shared-glyph-replace-clear", WatermarkCycle);
         yield return new(typeof(D.Slider), "range-handles-marks-replace", SliderCycle);
         yield return new(typeof(D.NavFlyoutPresenter), "topnav-keyboard-flyout", NavCycle);
+        yield return new(typeof(D.ComboBox), "editable-open-detach", DetachOpenEditableComboBox);
         yield return new(typeof(D.WindowMessageManager), "message-close-dispose", Messages);
         yield return new(typeof(D.WindowNotificationManager), "notification-expire-dispose", Notifications);
         foreach (var exit in new[] { "complete", "fail-retry", "cancel", "remove", "detach" })
@@ -370,6 +371,43 @@ internal static partial class Cases
         {
             await Program.Until(() => !opened.IsLoaded || !opened.IsEffectivelyVisible, TimeSpan.FromSeconds(3));
         }
+    }
+
+    private static async Task DetachOpenEditableComboBox(DemoWindow host, Observation row)
+    {
+        await ActivateHost(host);
+        var combo = new D.ComboBox
+        {
+            IsEditable = true,
+            IsFilterEnabled = true,
+            IsMotionEnabled = false,
+            IsPopupPinnedOpen = true,
+            ItemsSource = new[] { "First", "Second" }
+        };
+        var page = new Border { Child = combo };
+        // ContentPresenter removes the visual child before disconnecting its logical tree.
+        var presenter = new Avalonia.Controls.Presenters.ContentPresenter { Content = page };
+        await Mount(host, presenter);
+        await Program.Until(() => PopupTrees(combo).Any(root => root.IsLoaded && root.IsVisible),
+            TimeSpan.FromSeconds(3));
+        row.Check(combo.GetVisualDescendants().OfType<TextBox>().Any(input => input.IsEffectivelyVisible),
+            "missing editable input");
+        host.FocusManager.Focus(null);
+        row.Check(host.FocusManager.GetFocusedElement() is null, "expected an unfocused editor");
+        row.Track(page);
+        row.Tree(combo);
+        foreach (var root in PopupTrees(combo))
+        {
+            row.Tree(root);
+        }
+
+        var focused = false;
+        combo.GotFocus += (_, _) => focused = true;
+        presenter.Content = null;
+        await Program.Frame(host);
+        row.Check(!focused, "popup close focused the departing editor");
+        row.Check(!combo.IsLoaded && !combo.IsDropDownOpen && !PopupTrees(combo).Any(),
+            "editor or popup still mounted after detach");
     }
 
     private static IEnumerable<Control> PopupTrees(Control control)

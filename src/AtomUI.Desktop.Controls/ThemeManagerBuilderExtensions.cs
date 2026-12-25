@@ -3,7 +3,6 @@ using AtomUI.Controls;
 using AtomUI.Generated.AtomUIDesktopControls;
 using AtomUI.Native;
 using AtomUI.Registration;
-using AtomUI.Theme;
 using Avalonia;
 using Avalonia.Input;
 using Avalonia.Platform;
@@ -20,9 +19,8 @@ public static class ThemeManagerBuilderExtensions
     /// <summary>
     /// Registers the desktop control package on the builder, with the common controls package as its dependency.
     /// When the builder commits, it also initializes the desktop runtime, including
-    /// a <c>ToolTipService</c> when an input manager is registered, and on platforms with native windows the media
-    /// break point bootstrap of the theme manager. It also registers native window style compatibility on Windows
-    /// and pointer focus handling on Wayland.
+    /// a <c>ToolTipService</c> when an input manager is registered. It also registers native window style
+    /// compatibility on Windows and pointer focus handling on Wayland.
     /// </summary>
     /// <param name="builder">
     /// The builder that assembles the application's packages.
@@ -69,11 +67,5 @@ public static class ThemeManagerBuilderExtensions
         {
             context.Own(new WindowsWindowStyleCompatibility());
         }
-
-        if (context.ThemeManager is ThemeManager themeManager)
-        {
-            context.Own(MediaBreakPointThemeBootstrapper.Attach(themeManager));
-        }
     }
-
 }

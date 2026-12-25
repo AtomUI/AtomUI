@@ -42,7 +42,7 @@ owner，`item` 表示每个导航条目容器，`separator` 表示条目容器�
 ```
 
 `BreadcrumbItemStyle` 和 `BreadcrumbSeparatorStyle` 位于 `AtomUI.Theme.Styling` 命名空间，由语义生成器根据
-`Breadcrumb.SemanticParts.cs` 生成。`ContractType` 只给出 Setter 所需的最低稳定类型，不参与 selector 匹配。
+`Breadcrumb.SemanticParts.cs` 生成。`ContractType` 给出 Setter 所需的最低稳定类型，生成器可据此筛选候选样式键。
 
 ## 3. Root 定制边界
 

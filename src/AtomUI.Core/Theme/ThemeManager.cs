@@ -52,12 +52,10 @@ internal partial class ThemeManager : Styles, IThemeManager, IDisposable
     public event EventHandler<ThemeChangedEventArgs>? ThemeChanged;
     public event EventHandler<ThemeChangeFailedEventArgs>? ThemeChangeFailed;
     public event EventHandler<ThemeCatalogChangedEventArgs>? ThemeCatalogChanged;
-    internal event Action<object, ControlTheme>? ControlThemeResolved;
 
     internal void NotifyControlThemeResolved(object key, ControlTheme theme)
     {
         EnsureTokenOwnerSetter(key, theme);
-        ControlThemeResolved?.Invoke(key, theme);
     }
 
     // When the default ControlTheme of a registered control is first resolved by its Type key, ThemeScope.TokenOwner
@@ -1347,7 +1345,6 @@ internal partial class ThemeManager : Styles, IThemeManager, IDisposable
         _followSystemDarkRequest = null;
 
         ThemeChanged = null;
-        ControlThemeResolved = null;
         ThemeChangeFailed = null;
         ThemeCatalogChanged = null;
         _transactionExecutionGate.Dispose();

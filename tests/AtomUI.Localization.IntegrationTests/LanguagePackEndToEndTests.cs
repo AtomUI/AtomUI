@@ -496,11 +496,14 @@ public sealed class LanguagePackEndToEndTests
     {
         const string corePropertiesPrefix = "package/services/metadata/core-properties/";
 
+        // NuGet 7.9 and later (SDK 10.0.4xx, SDK 11) always write nuget.psmdcp;
+        // NuGet 7.0 (SDK 10.0.1xx) writes a 32-hex hash or GUID name instead.
         if (path.Equals("_rels/.rels", StringComparison.Ordinal) ||
             path.Equals("[Content_Types].xml", StringComparison.Ordinal) ||
             path.Equals(
                 "Acme.LocalizationAggregate.I18n.JaJP.nuspec",
-                StringComparison.Ordinal))
+                StringComparison.Ordinal) ||
+            path.Equals(corePropertiesPrefix + "nuget.psmdcp", StringComparison.Ordinal))
         {
             return true;
         }

@@ -36,6 +36,11 @@ Picker → 输入/Popup → Presenter → DateViewer/RangeDateViewer + TimeView 
 
 ## 4. Style 与 route
 
+单值和范围弹层都先通过 `/template/ .semantic-popup-root > .semantic-scope-date-presenter` 定位 presenter，
+再通过 `/template/ .semantic-scope-calendar` 进入日历。首次布局后创建的 presenter 是外框的逻辑子节点。
+`popup.content` 仅命中日历内容面板，排除按钮内同名的内容节点。`popup.cell` 继续进入内容模板，
+只匹配 `.semantic-scope-cells` 的直接逻辑子节点。
+
 Marker 静态声明或创建时用生成常量加入；回收不改变身份。
 跨 Popup/嵌套 owner 依据真实 logical/templated-parent 链声明完整 route，应用使用生成专用 Style。
 禁止 Name/Loaded 获取 Cell 后赋值的定制回退；未命中必须修 route 并补失败命中证据。

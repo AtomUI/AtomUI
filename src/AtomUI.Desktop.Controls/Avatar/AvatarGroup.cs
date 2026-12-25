@@ -34,8 +34,9 @@ using ControlList = Avalonia.Controls.Controls;
 [SemanticPart("popup.root", SelectorClass = "semantic-popup-root", SelectorRoute = ">> .semantic-popup-root",
     ContractType = typeof(FlyoutPresenter), Cardinality = SemanticPartCardinality.Optional,
     CrossVisualRoot = true, RuntimeCreated = true, Since = "6.3.5")]
-// AvatarGroupPopupListStyle styles the row of hidden avatars when the overflow popup is open.
-[SemanticPart("popup.list", SelectorClass = "semantic-popup-list", SelectorRoute = ">> .semantic-popup-root >> .semantic-popup-list",
+// AvatarGroupPopupListStyle styles the row of hidden avatars when the overflow popup is open. The row is the content
+// of the flyout presenter, so the route takes one ">" step from popup.root.
+[SemanticPart("popup.list", SelectorClass = "semantic-popup-list", SelectorRoute = ">> .semantic-popup-root > .semantic-popup-list",
     ContractType = typeof(StackPanel), Cardinality = SemanticPartCardinality.Optional,
     CrossVisualRoot = true, RuntimeCreated = true, Since = "6.3.5")]
 public partial class AvatarGroup : TemplatedControl, IMotionAwareControl, ICustomizableSizeTypeAware

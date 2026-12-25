@@ -6,11 +6,15 @@
     <ControlTheme x:Key="{x:Type atom:SelectResultOptionsBox}" TargetType="atom:SelectResultOptionsBox">
         <Setter Property="Template">
             <ControlTemplate>
+                <!-- semantic-scope-tag-panel anchors the tag routes of Select, Cascader and TreeSelect: tags are
+                     logical children of one of these two panels. -->
                 <Panel Name="RootLayout">
                     <atom:SelectWrapPanel Name="PART_DefaultPanel"
+                                          Classes.semantic-scope-tag-panel="True"
                                           IsVisible="{TemplateBinding IsResponsiveTagMode, Converter={x:Static BoolConverters.Not}}" />
                     <atom:SelectMaxTagAwarePanel
                         Name="PART_MaxCountAwarePanel"
+                        Classes.semantic-scope-tag-panel="True"
                         ClipToBounds="True"
                         Orientation="Horizontal"
                         MaxTagCount="{TemplateBinding MaxTagCount}"

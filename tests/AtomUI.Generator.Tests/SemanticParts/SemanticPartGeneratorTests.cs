@@ -193,9 +193,9 @@ public class SemanticPartGeneratorTests
                 public sealed class DesignLanguageAttribute : System.Attribute { }
                 public abstract class DesignLanguage<T> { }
             }
-            """)], GetPlatformReferences(), new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+            """)], s_platformReferences, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
         var syntax = CSharpSyntaxTree.ParseText($"using AtomUI.Theme.Languages; [assembly: DesignLanguageThemePackage(typeof({language}))]");
-        var references = GetPlatformReferences().Add(languageTypes.ToMetadataReference())
+        var references = s_platformReferences.Add(languageTypes.ToMetadataReference())
             .AddRange(dependencies.Select(static dependency => dependency.ToMetadataReference()));
         var consumer = CSharpCompilation.Create(language + "Themes", [syntax], references,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
@@ -468,14 +468,60 @@ public class SemanticPartGeneratorTests
         iconStyle.ShouldContain("namespace AtomUI.Theme.Styling;");
         iconStyle.ShouldContain("public sealed class ButtonIconStyle : global::Avalonia.Styling.Style");
         iconStyle.ShouldContain(".Nesting()");
-        iconStyle.ShouldNotContain(".Is<global::Demo.Button>()");
+        iconStyle.ShouldNotContain(".Is<");
         iconStyle.ShouldContain(".Template()");
         iconStyle.ShouldContain(".Class(\"semantic-icon\")");
         iconStyle.ShouldNotContain("x:SetterTargetType");
 
+        var contentStyle = GetGeneratedSource(outputCompilation, "ButtonContentStyle.g.cs");
+        contentStyle.ShouldContain(".Is<global::Avalonia.Controls.Presenters.ContentPresenter>()");
+        contentStyle.ShouldContain(".Class(\"semantic-content\")");
+        contentStyle.ShouldNotContain(".OfType<");
+
         var manifest = GetGeneratedSource(outputCompilation, "GeneratedSemanticPartManifest.g.cs");
         manifest.ShouldContain("typeof(global::AtomUI.Theme.Styling.ButtonIconStyle)");
         manifest.ShouldContain("typeof(global::AtomUI.Theme.Styling.ButtonContentStyle)");
+    }
+
+    /// <summary>
+    /// Checks that a shared descendant marker accepts each compatible framework type across owners.
+    /// </summary>
+    [Fact]
+    public void Descendant_Markers_Use_Only_A_Shared_Style_Key_Family()
+    {
+        const string source = """
+            using AtomUI.Theme;
+            using Avalonia.Controls;
+
+            namespace Demo;
+
+            public class DerivedPanel : StackPanel
+            {
+                protected override System.Type StyleKeyOverride => typeof(StackPanel);
+            }
+
+            [SemanticPart("body", SelectorClass = "semantic-body", SelectorRoute = ">> .semantic-body",
+                ContractType = typeof(DerivedPanel), RuntimeCreated = true, Since = "6.2.0")]
+            [SemanticPart("header", SelectorClass = "semantic-header", SelectorRoute = ">> .semantic-header",
+                ContractType = typeof(Border), RuntimeCreated = true, Since = "6.2.0")]
+            public partial class Outer : Control
+            {
+            }
+
+            [SemanticPart("body", SelectorClass = "semantic-body", SelectorRoute = "> .semantic-body",
+                ContractType = typeof(Grid), RuntimeCreated = true, Since = "6.2.0")]
+            [SemanticPart("header", SelectorClass = "semantic-header", SelectorRoute = "> .semantic-header",
+                ContractType = typeof(ContentControl), RuntimeCreated = true, Since = "6.2.0")]
+            public partial class Inner : Control
+            {
+            }
+            """;
+
+        var output = RunGenerator(source, out var diagnostics);
+        diagnostics.ShouldBeEmpty();
+        GetGeneratedSource(output, "OuterBodyStyle.g.cs").ShouldContain(".Is<global::Avalonia.Controls.Panel>()");
+        GetGeneratedSource(output, "OuterHeaderStyle.g.cs").ShouldNotContain(".Is<");
+        GetGeneratedSource(output, "InnerBodyStyle.g.cs").ShouldContain(".Is<global::Avalonia.Controls.Grid>()");
     }
 
     [Fact]
@@ -789,6 +835,78 @@ public class SemanticPartGeneratorTests
         diagnostics.ShouldContain(diagnostic =>
             diagnostic.Id == "ATOMUIGEN027" &&
             diagnostic.GetMessage().Contains("SelectorRoute", StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// Rejects paths that would subscribe to more than one chain of logical ancestors.
+    /// </summary>
+    [Theory]
+    [InlineData(">> .semantic-scope-tags >> .semantic-item", false, true)]
+    [InlineData(">> .semantic-popup-root >> .semantic-item", true, false)]
+    [InlineData("/template/ .semantic-scope-items >> .semantic-scope-item >> .semantic-item", false, false)]
+    public void Reports_Selector_Routes_With_More_Than_One_Descendant_Step(
+        string selectorRoute,
+        bool crossVisualRoot,
+        bool crossNestedOwners)
+    {
+        var source = $$"""
+            using AtomUI.Theme;
+            using Avalonia.Controls;
+
+            namespace Demo;
+
+            [SemanticPart(
+                "item",
+                SelectorClass = "semantic-item",
+                SelectorRoute = "{{selectorRoute}}",
+                CrossVisualRoot = {{(crossVisualRoot ? "true" : "false")}},
+                CrossNestedOwners = {{(crossNestedOwners ? "true" : "false")}},
+                ContractType = typeof(Control),
+                RuntimeCreated = true,
+                Since = "6.2.0")]
+            public partial class RuntimeOwner : Control
+            {
+            }
+            """;
+
+        var output = RunGenerator(source, out var diagnostics);
+
+        diagnostics.ShouldHaveSingleItem().Id.ShouldBe("ATOMUIGEN027");
+        diagnostics[0].GetMessage().ShouldContain("'>>' only once");
+        output.SyntaxTrees.ShouldNotContain(tree => tree.FilePath.EndsWith("RuntimeOwnerItemStyle.g.cs", StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// Preserves a single ancestor search combined with template or direct child steps.
+    /// </summary>
+    [Theory]
+    [InlineData(">> .semantic-popup-root > .semantic-item")]
+    [InlineData(">> .semantic-popup-root /template/ .semantic-item")]
+    [InlineData("/template/ .semantic-scope-items >> .semantic-item")]
+    public void Accepts_Selector_Routes_With_One_Descendant_Step(string selectorRoute)
+    {
+        var source = $$"""
+            using AtomUI.Theme;
+            using Avalonia.Controls;
+
+            namespace Demo;
+
+            [SemanticPart(
+                "item",
+                SelectorClass = "semantic-item",
+                SelectorRoute = "{{selectorRoute}}",
+                CrossVisualRoot = true,
+                ContractType = typeof(Control),
+                RuntimeCreated = true,
+                Since = "6.2.0")]
+            public partial class RuntimeOwner : Control
+            {
+            }
+            """;
+
+        _ = RunGenerator(source, out var diagnostics);
+
+        diagnostics.ShouldBeEmpty();
     }
 
     [Fact]
@@ -2157,10 +2275,14 @@ public class SemanticPartGeneratorTests
             {
             }
 
+            public class TagPanel : Panel
+            {
+            }
+
             [SemanticPart(
                 "item",
                 SelectorClass = "semantic-item",
-                SelectorRoute = ">> .semantic-scope-host >> .semantic-item",
+                SelectorRoute = "/template/ .semantic-scope-host /template/ .semantic-scope-panel > .semantic-item",
                 CrossNestedOwners = true,
                 ContractType = typeof(TagBox),
                 Cardinality = SemanticPartCardinality.Multiple,
@@ -2169,7 +2291,7 @@ public class SemanticPartGeneratorTests
             [SemanticPart(
                 "itemContent",
                 SelectorClass = "semantic-item-content",
-                SelectorRoute = ">> .semantic-scope-host >> .semantic-item /template/ .semantic-item-content",
+                SelectorRoute = "/template/ .semantic-scope-host /template/ .semantic-scope-panel > .semantic-item /template/ .semantic-item-content",
                 CrossNestedOwners = true,
                 ContractType = typeof(ContentPresenter),
                 Since = "6.2.0")]
@@ -2200,7 +2322,7 @@ public class SemanticPartGeneratorTests
                           TargetType="atom:InputBox">
                 <Setter Property="Template">
                     <ControlTemplate>
-                        <Border />
+                        <atom:TagPanel Classes="semantic-scope-panel" />
                     </ControlTemplate>
                 </Setter>
             </ControlTheme>
@@ -2244,10 +2366,14 @@ public class SemanticPartGeneratorTests
             {
             }
 
+            public class TagPanel : Panel
+            {
+            }
+
             [SemanticPart(
                 "itemContent",
                 SelectorClass = "semantic-item-content",
-                SelectorRoute = ">> .semantic-scope-host >> .semantic-item /template/ .semantic-item-content",
+                SelectorRoute = "/template/ .semantic-scope-host /template/ .semantic-scope-panel > .semantic-item /template/ .semantic-item-content",
                 CrossNestedOwners = true,
                 ContractType = typeof(ContentPresenter),
                 Since = "6.2.0")]
@@ -2278,7 +2404,7 @@ public class SemanticPartGeneratorTests
                           TargetType="atom:InputBox">
                 <Setter Property="Template">
                     <ControlTemplate>
-                        <Border />
+                        <atom:TagPanel Classes="semantic-scope-panel" />
                     </ControlTemplate>
                 </Setter>
             </ControlTheme>
@@ -2364,7 +2490,7 @@ public class SemanticPartGeneratorTests
         return CSharpCompilation.Create(
                 assemblyName,
                 [CSharpSyntaxTree.ParseText(source, cancellationToken: TestContext.Current.CancellationToken)],
-                GetPlatformReferences(),
+                s_platformReferences,
                 new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary))
             .ToMetadataReference();
     }
@@ -2390,7 +2516,7 @@ public class SemanticPartGeneratorTests
         string source,
         ImmutableArray<MetadataReference> additionalReferences = default)
     {
-        var references = GetPlatformReferences();
+        var references = s_platformReferences;
         if (!additionalReferences.IsDefaultOrEmpty)
         {
             references = references.AddRange(additionalReferences);
@@ -2403,13 +2529,22 @@ public class SemanticPartGeneratorTests
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
     }
 
-    private static ImmutableArray<MetadataReference> GetPlatformReferences()
+    private static readonly ImmutableArray<MetadataReference> s_platformReferences = CreatePlatformReferences();
+
+    private static ImmutableArray<MetadataReference> CreatePlatformReferences()
     {
-        return ((string?)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES"))!
-               .Split(Path.PathSeparator)
-               .Select(static path => MetadataReference.CreateFromFile(path))
-               .Cast<MetadataReference>()
-               .ToImmutableArray();
+        var references = ((string?)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES"))!
+                         .Split(Path.PathSeparator)
+                         .Select(static path => MetadataReference.CreateFromFile(path))
+                         .Cast<MetadataReference>()
+                         .ToImmutableArray();
+        // Producers and language packages must see the same framework types and assembly identity.
+        var controls = CSharpCompilation.Create(
+            "Avalonia.Controls",
+            [CSharpSyntaxTree.ParseText(AvaloniaControlStubs)],
+            references,
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        return references.Add(controls.ToMetadataReference());
     }
 
     private static bool HasGeneratedSource(CSharpCompilation compilation, string fileName)
@@ -2502,7 +2637,7 @@ public class SemanticPartGeneratorTests
         </ControlTheme>
         """);
 
-    private const string AtomUIStubs = """
+    private const string AvaloniaControlStubs = """
         namespace Avalonia
         {
             public class StyledElement
@@ -2514,7 +2649,14 @@ public class SemanticPartGeneratorTests
         {
             public class Control : Avalonia.StyledElement
             {
+                protected virtual System.Type StyleKeyOverride => GetType();
             }
+
+            public class Panel : Control { }
+            public class StackPanel : Panel { }
+            public class Grid : Panel { }
+            public class Border : Control { }
+            public class ContentControl : Control { }
         }
 
         namespace Avalonia.Controls.Presenters
@@ -2523,7 +2665,9 @@ public class SemanticPartGeneratorTests
             {
             }
         }
+        """;
 
+    private const string AtomUIStubs = """
         namespace Avalonia.Styling
         {
             public class Selector
@@ -2543,6 +2687,7 @@ public class SemanticPartGeneratorTests
                 public static Selector Is<T>(this Selector? previous) where T : Avalonia.StyledElement => new();
                 public static Selector Template(this Selector? previous) => new();
                 public static Selector Child(this Selector? previous) => new();
+                public static Selector Descendant(this Selector? previous) => new();
                 public static Selector Class(this Selector? previous, string name) => new();
             }
 

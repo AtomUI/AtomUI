@@ -58,12 +58,16 @@ namespace AtomUI.Desktop.Controls;
     CrossNestedOwners = true,
     ContractType = typeof(AvaloniaButton),
     Since = "6.2.0")]
+// The tag routes step through one parent at a time: a tag is a logical child of the tag panel
+// (semantic-scope-tag-panel) in the template of the tag box (semantic-scope-tags), which is in this control's
+// template. A ">>" step would keep a class activator for every ancestor of every node in the control, and
+// would also reach the tags of a nested select control.
 // A tag for one selected value in the tag box of multiple selection. The tag box creates the tags at
 // runtime, one for each value it shows. TreeSelectItemStyle applies to every tag.
 [SemanticPart(
     "item",
     SelectorClass = "semantic-item",
-    SelectorRoute = ">> .semantic-scope-tags >> .semantic-item",
+    SelectorRoute = "/template/ .semantic-scope-tags /template/ .semantic-scope-tag-panel > .semantic-item",
     CrossNestedOwners = true,
     ContractType = typeof(Tag),
     Cardinality = SemanticPartCardinality.Multiple,
@@ -74,7 +78,7 @@ namespace AtomUI.Desktop.Controls;
 [SemanticPart(
     "itemContent",
     SelectorClass = "semantic-item-content",
-    SelectorRoute = ">> .semantic-scope-tags >> .semantic-item /template/ .semantic-item-content",
+    SelectorRoute = "/template/ .semantic-scope-tags /template/ .semantic-scope-tag-panel > .semantic-item /template/ .semantic-item-content",
     CrossNestedOwners = true,
     ContractType = typeof(TextBlock),
     Since = "6.2.0")]
@@ -83,7 +87,7 @@ namespace AtomUI.Desktop.Controls;
 [SemanticPart(
     "itemRemove",
     SelectorClass = "semantic-item-remove",
-    SelectorRoute = ">> .semantic-scope-tags >> .semantic-item /template/ .semantic-item-remove",
+    SelectorRoute = "/template/ .semantic-scope-tags /template/ .semantic-scope-tag-panel > .semantic-item /template/ .semantic-item-remove",
     CrossNestedOwners = true,
     ContractType = typeof(IconButton),
     Since = "6.2.0")]
@@ -102,7 +106,7 @@ namespace AtomUI.Desktop.Controls;
 [SemanticPart(
     "popup.list",
     SelectorClass = "semantic-popup-list",
-    SelectorRoute = "/template/ .semantic-popup-root >> .semantic-popup-list",
+    SelectorRoute = "/template/ .semantic-popup-root > .semantic-popup-list",
     CrossVisualRoot = true,
     ContractType = typeof(Control),
     RuntimeCreated = true,

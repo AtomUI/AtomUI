@@ -69,7 +69,7 @@ marker 类，无 TemplatedParent），内置主题不使用 `.semantic-*` select
 | Owner | `Tour` |
 | Part | `popup.mask` |
 | Selector | `.semantic-popup-mask` |
-| SelectorRoute | `>> .semantic-popup-mask` |
+| SelectorRoute | `> .semantic-popup-mask` |
 | ContractType | `Control` |
 | Cardinality | `Optional` |
 | Customization | `Selector` |
@@ -85,8 +85,8 @@ marker 类，无 TemplatedParent），内置主题不使用 `.semantic-*` select
 遮罩是跨根部件中的特殊形态：物理节点是 VLM 级共享单例（`TourLayer.GetTourLayer` 创建并 `AddLayer`），归属规则
 "谁打开谁拥有，关闭即释放"。`Tour.ShowTour()` 挂载时执行三步：`AddLayer`（VLM 内部把层逻辑挂到自身）→
 `SetParent(null)`（解除 VLM 归属）→ `SetParent(tourOwner)`（挂到当前 Tour）；`HideTour()` 与生命周期关闭在归属
-自己时执行 `SetParent(null)` 释放，下一个打开的 Tour 可重新挂载。owner 作用域 Semantic Style 经 `>>`（沿逻辑树
-匹配的 Descendant 选择器）跨视觉根命中遮罩；`Tour` 实现 `ISemanticPartCrossRootProvider`，在遮罩可见时经
+自己时执行 `SetParent(null)` 释放，下一个打开的 Tour 可重新挂载。遮罩的直接逻辑父级是当前 Tour，
+因此 owner 作用域的 Semantic Style 通过 `>` 跨视觉根命中遮罩。`Tour` 实现 `ISemanticPartCrossRootProvider`，在遮罩可见时经
 `GetCrossRoots()` 上报该层，挂载/释放触发 `CrossRootsChanged` 供语义高亮会话跟随刷新。
 
 `ContractType` 为 `Control`：`TourLayer` 是 internal 类型，不进入公共契约。遮罩颜色定制走 `MaskColor` API
@@ -123,7 +123,7 @@ marker），路由经 owner 模板的 `.semantic-popup-root` 锚点加第二段 
 | Owner | `Tour` |
 | Part | `popup.cover` |
 | Selector | `.semantic-popup-cover` |
-| SelectorRoute | `/template/ .semantic-popup-root >> .semantic-popup-cover` |
+| SelectorRoute | `/template/ .semantic-scope-steps > .semantic-scope-step /template/ .semantic-popup-cover` |
 | ContractType | `ContentPresenter` |
 | Cardinality | `Optional` |
 | Customization | `Selector` |
@@ -143,7 +143,7 @@ marker），路由经 owner 模板的 `.semantic-popup-root` 锚点加第二段 
 | Owner | `Tour` |
 | Part | `popup.close` |
 | Selector | `.semantic-popup-close` |
-| SelectorRoute | `/template/ .semantic-popup-root >> .semantic-popup-close` |
+| SelectorRoute | `/template/ .semantic-scope-steps > .semantic-scope-step /template/ .semantic-popup-close` |
 | ContractType | `Button`（Avalonia `Button` 契约，实际节点为 `DialogCaptionButton`） |
 | Cardinality | `Single` |
 | Customization | `Selector` |
@@ -163,7 +163,7 @@ marker），路由经 owner 模板的 `.semantic-popup-root` 锚点加第二段 
 | Owner | `Tour` |
 | Part | `popup.header` |
 | Selector | `.semantic-popup-header` |
-| SelectorRoute | `/template/ .semantic-popup-root >> .semantic-popup-header` |
+| SelectorRoute | `/template/ .semantic-scope-steps > .semantic-scope-step /template/ .semantic-popup-header` |
 | ContractType | `Border` |
 | Cardinality | `Single` |
 | Customization | `Selector` |
@@ -183,7 +183,7 @@ marker），路由经 owner 模板的 `.semantic-popup-root` 锚点加第二段 
 | Owner | `Tour` |
 | Part | `popup.title` |
 | Selector | `.semantic-popup-title` |
-| SelectorRoute | `/template/ .semantic-popup-root >> .semantic-popup-title` |
+| SelectorRoute | `/template/ .semantic-scope-steps > .semantic-scope-step /template/ .semantic-popup-title` |
 | ContractType | `ContentPresenter` |
 | Cardinality | `Optional` |
 | Customization | `Selector` |
@@ -203,7 +203,7 @@ marker），路由经 owner 模板的 `.semantic-popup-root` 锚点加第二段 
 | Owner | `Tour` |
 | Part | `popup.description` |
 | Selector | `.semantic-popup-description` |
-| SelectorRoute | `/template/ .semantic-popup-root >> .semantic-popup-description` |
+| SelectorRoute | `/template/ .semantic-scope-steps > .semantic-scope-step /template/ .semantic-popup-description` |
 | ContractType | `ContentPresenter` |
 | Cardinality | `Optional` |
 | Customization | `Selector` |
@@ -223,7 +223,7 @@ marker），路由经 owner 模板的 `.semantic-popup-root` 锚点加第二段 
 | Owner | `Tour` |
 | Part | `popup.footer` |
 | Selector | `.semantic-popup-footer` |
-| SelectorRoute | `/template/ .semantic-popup-root >> .semantic-popup-footer` |
+| SelectorRoute | `/template/ .semantic-scope-steps /template/ .semantic-popup-footer` |
 | ContractType | `Border` |
 | Cardinality | `Single` |
 | Customization | `Selector` |
@@ -243,7 +243,7 @@ marker），路由经 owner 模板的 `.semantic-popup-root` 锚点加第二段 
 | Owner | `Tour` |
 | Part | `popup.actions` |
 | Selector | `.semantic-popup-actions` |
-| SelectorRoute | `/template/ .semantic-popup-root >> .semantic-popup-actions` |
+| SelectorRoute | `/template/ .semantic-scope-steps /template/ .semantic-popup-actions` |
 | ContractType | `StackPanel` |
 | Cardinality | `Single` |
 | Customization | `Selector` |
@@ -263,7 +263,7 @@ marker），路由经 owner 模板的 `.semantic-popup-root` 锚点加第二段 
 | Owner | `Tour` |
 | Part | `popup.indicators` |
 | Selector | `.semantic-popup-indicators` |
-| SelectorRoute | `/template/ .semantic-popup-root >> .semantic-popup-indicators` |
+| SelectorRoute | `/template/ .semantic-scope-steps /template/ .semantic-popup-indicators` |
 | ContractType | `ContentPresenter` |
 | Cardinality | `Optional` |
 | Customization | `Selector` |

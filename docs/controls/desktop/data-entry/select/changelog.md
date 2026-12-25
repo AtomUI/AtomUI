@@ -3,6 +3,14 @@
 本文档记录 Select 控件级设计、API、主题契约、Token 和实现结构的变化。
 它不替代仓库根目录 CHANGELOG.md，也不作为正式版本发布说明。
 
+## 2026-12-25
+
+- 弹层列表和列表项改为逐级匹配直接子节点，减少后代选择器创建的类监听器。
+
+## 2026-12-24
+
+- `item`、`itemContent`、`itemRemove` 的 `SelectorRoute` 改为逐级路由 `/template/ .semantic-scope-tags /template/ .semantic-scope-tag-panel > .semantic-item`，标签框模板的两个标签面板新增 `semantic-scope-tag-panel` 锚点。每个实例的 class activator 约减少 89%，嵌套在 owner 内容中的同类控件的标签不再被命中。
+
 ## 2026-12-23
 
 - 批量输入仅处理当前选择器自己的搜索框，选项模板里的独立编辑器不触发选中。

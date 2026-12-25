@@ -6,7 +6,7 @@ internal sealed class ImageLoaderPipeline : IDisposable
     private readonly SemaphoreSlim _persistentGate = new(1, 1);
     private readonly ImageEncodedCache _encodedCache;
     private readonly ImageDecodedCache _decodedCache;
-    private readonly ImageSourceSnapshotIndex _sourceSnapshots = new();
+    private readonly ImageSourceSnapshotIndex _sourceSnapshots;
     private readonly ImageFileCache? _fileCache;
     private readonly ImageRequestScheduler _scheduler;
     private readonly ImageRequestCoordinator _coordinator;
@@ -14,8 +14,7 @@ internal sealed class ImageLoaderPipeline : IDisposable
     private readonly ImageContentValidator _validator;
     private readonly ImageCodecRegistry _codecs;
     private readonly DeferredHttpImageTransport _transport;
-    private readonly Dictionary<string, long> _partitionEpochs = [];
-    private long _globalEpoch;
+    private readonly Dictionary<string, ImageCacheEpoch> _partitionEpochs = [];
     private int _disposeRequested;
     private bool _disposed;
 
@@ -25,6 +24,7 @@ internal sealed class ImageLoaderPipeline : IDisposable
         HttpMessageHandler? httpMessageHandler = null,
         Func<HttpImageTransport>? httpTransportFactory = null)
     {
+        _sourceSnapshots = new ImageSourceSnapshotIndex(options.EncodedMemoryCacheEntries);
         _encodedCache = new ImageEncodedCache(options.EncodedMemoryCacheBytes, options.EncodedMemoryCacheEntries);
         _decodedCache = new ImageDecodedCache(options.DecodedMemoryCacheBytes, options.DecodedMemoryCacheEntries);
         _fileCache = options.IsPersistentCacheEnabled
@@ -82,7 +82,23 @@ internal sealed class ImageLoaderPipeline : IDisposable
             return await LoadBorrowedImageAsync(request, progress, cancellationToken).ConfigureAwait(false);
         }
 
-        var epoch = GetEpoch(request.PartitionHash);
+        var epoch = AcquireEpoch(request.PartitionHash);
+        try
+        {
+            return await LoadWithCacheAsync(request, epoch, progress, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            ReleaseEpoch(request.PartitionHash, epoch);
+        }
+    }
+
+    private async Task<ImageLoadResult> LoadWithCacheAsync(
+        NormalizedImageRequest request,
+        ImageCacheEpoch epoch,
+        IProgress<ImageLoadProgress> progress,
+        CancellationToken cancellationToken)
+    {
         var validated = await _coordinator.GetSourceAsync(
             request.SourceOperationKey,
             request.PriorityState,
@@ -145,8 +161,7 @@ internal sealed class ImageLoaderPipeline : IDisposable
         var partitionHash = request.CachePartition is null
             ? null
             : ImageCacheKey.Hash(request.CachePartition);
-        IncrementEpoch(partitionHash);
-        _sourceSnapshots.Clear(partitionHash);
+        InvalidateEpochs(partitionHash);
         if (request.CancelInFlight)
         {
             _coordinator.Cancel(partitionHash);
@@ -183,6 +198,7 @@ internal sealed class ImageLoaderPipeline : IDisposable
         _disposed = true;
         _coordinator.Dispose();
         _scheduler.Dispose();
+        InvalidateEpochs(null);
         _decodedCache.Dispose();
         _encodedCache.Dispose();
         _fileCache?.Dispose();
@@ -292,7 +308,6 @@ internal sealed class ImageLoaderPipeline : IDisposable
             request,
             epoch,
             cancellationToken).ConfigureAwait(false);
-        var generation = _sourceSnapshots.BeginResolution(request.SourceKey);
         if (snapshot is not null && cached is not null)
         {
             if (!MatchesVary(request, snapshot))
@@ -338,6 +353,7 @@ internal sealed class ImageLoaderPipeline : IDisposable
                 request.Source.DisplayName);
         }
 
+        using var resolution = _sourceSnapshots.BeginResolution(request.SourceKey);
         context.Report(ImageLoadProgress.Create(ImageLoadStage.Queued));
         var result = await _scheduler.ScheduleReadAsync(
             request.Source.Kind,
@@ -365,7 +381,7 @@ internal sealed class ImageLoaderPipeline : IDisposable
                 epoch,
                 snapshot,
                 contentId,
-                generation,
+                resolution.Generation,
                 cancellationToken).ConfigureAwait(false);
             return validated;
         }
@@ -373,7 +389,7 @@ internal sealed class ImageLoaderPipeline : IDisposable
         if (request.CanWriteMemory)
         {
             var contentKey = new ImageEncodedContentKey(request.PartitionHash, contentId);
-            var nextSnapshot = CreateSnapshot(request, content, contentId, generation);
+            var nextSnapshot = CreateSnapshot(request, content, contentId, resolution.Generation);
             if (request.CanPersist && _fileCache is not null)
             {
                 await _persistentGate.WaitAsync(cancellationToken).ConfigureAwait(false);
@@ -631,17 +647,45 @@ internal sealed class ImageLoaderPipeline : IDisposable
             ImageCacheKey.HashSelectedHeaders(request.Headers, varyHeaders),
             StringComparison.Ordinal);
 
-    private ImageCacheEpoch GetEpoch(string partitionHash)
+    // Only active loads need a partition identity. Clearing a partition drops that identity, so
+    // late completions cannot write into the cache or remove the next generation of loads.
+    private sealed class ImageCacheEpoch
+    {
+        internal int ActiveLoads;
+    }
+
+    private ImageCacheEpoch AcquireEpoch(string partitionHash)
     {
         lock (_epochGate)
         {
-            _partitionEpochs.TryGetValue(partitionHash, out var partitionEpoch);
-            return new ImageCacheEpoch(_globalEpoch, partitionEpoch);
+            if (!_partitionEpochs.TryGetValue(partitionHash, out var epoch))
+            {
+                epoch = new ImageCacheEpoch();
+                _partitionEpochs.Add(partitionHash, epoch);
+            }
+            epoch.ActiveLoads++;
+            return epoch;
         }
     }
 
-    private bool IsEpochCurrent(string partitionHash, ImageCacheEpoch epoch) =>
-        GetEpoch(partitionHash) == epoch;
+    private void ReleaseEpoch(string partitionHash, ImageCacheEpoch epoch)
+    {
+        lock (_epochGate)
+        {
+            if (--epoch.ActiveLoads == 0 && IsEpochCurrentCore(partitionHash, epoch))
+            {
+                _partitionEpochs.Remove(partitionHash);
+            }
+        }
+    }
+
+    private bool IsEpochCurrent(string partitionHash, ImageCacheEpoch epoch)
+    {
+        lock (_epochGate)
+        {
+            return IsEpochCurrentCore(partitionHash, epoch);
+        }
+    }
 
     private bool TrySetEncodedIfEpochCurrent(
         string partitionHash,
@@ -701,26 +745,22 @@ internal sealed class ImageLoaderPipeline : IDisposable
         }
     }
 
-    private bool IsEpochCurrentCore(string partitionHash, ImageCacheEpoch epoch)
-    {
-        _partitionEpochs.TryGetValue(partitionHash, out var partitionEpoch);
-        return epoch == new ImageCacheEpoch(_globalEpoch, partitionEpoch);
-    }
+    private bool IsEpochCurrentCore(string partitionHash, ImageCacheEpoch epoch) =>
+        _partitionEpochs.TryGetValue(partitionHash, out var current) && ReferenceEquals(current, epoch);
 
-    private void IncrementEpoch(string? partitionHash)
+    private void InvalidateEpochs(string? partitionHash)
     {
         lock (_epochGate)
         {
             if (partitionHash is null)
             {
-                _globalEpoch++;
                 _partitionEpochs.Clear();
             }
             else
             {
-                _partitionEpochs.TryGetValue(partitionHash, out var current);
-                _partitionEpochs[partitionHash] = current + 1;
+                _partitionEpochs.Remove(partitionHash);
             }
+            _sourceSnapshots.Clear(partitionHash);
         }
     }
 }

@@ -191,7 +191,7 @@ ContractType=`Tag`）承转主题链完成校验。弹层三部件位于 owner �
 | Owner | `TreeSelect` |
 | Part | `item` |
 | Selector | `.semantic-item` |
-| SelectorRoute | `>> .semantic-scope-tags >> .semantic-item` |
+| SelectorRoute | `/template/ .semantic-scope-tags /template/ .semantic-scope-tag-panel > .semantic-item` |
 | Style Type | `TreeSelectItemStyle` |
 | ContractType | `Tag` |
 | Cardinality | `Multiple` |
@@ -212,7 +212,7 @@ ContractType=`Tag`）承转主题链完成校验。弹层三部件位于 owner �
 | Owner | `TreeSelect` |
 | Part | `itemContent` |
 | Selector | `.semantic-item-content` |
-| SelectorRoute | `>> .semantic-scope-tags >> .semantic-item /template/ .semantic-item-content` |
+| SelectorRoute | `/template/ .semantic-scope-tags /template/ .semantic-scope-tag-panel > .semantic-item /template/ .semantic-item-content` |
 | Style Type | `TreeSelectItemContentStyle` |
 | ContractType | `TextBlock` |
 | Cardinality | `Single` |
@@ -233,7 +233,7 @@ ContractType=`Tag`）承转主题链完成校验。弹层三部件位于 owner �
 | Owner | `TreeSelect` |
 | Part | `itemRemove` |
 | Selector | `.semantic-item-remove` |
-| SelectorRoute | `>> .semantic-scope-tags >> .semantic-item /template/ .semantic-item-remove` |
+| SelectorRoute | `/template/ .semantic-scope-tags /template/ .semantic-scope-tag-panel > .semantic-item /template/ .semantic-item-remove` |
 | Style Type | `TreeSelectItemRemoveStyle` |
 | ContractType | `IconButton` |
 | Cardinality | `Single` |
@@ -274,7 +274,7 @@ ContractType=`Tag`）承转主题链完成校验。弹层三部件位于 owner �
 | Owner | `TreeSelect` |
 | Part | `popup.list` |
 | Selector | `.semantic-popup-list` |
-| SelectorRoute | `/template/ .semantic-popup-root >> .semantic-popup-list` |
+| SelectorRoute | `/template/ .semantic-popup-root > .semantic-popup-list` |
 | Style Type | `TreeSelectPopupListStyle` |
 | ContractType | `Control` |
 | Cardinality | `Single` |
@@ -319,7 +319,11 @@ ContractType=`Tag`）承转主题链完成校验。弹层三部件位于 owner �
   `TreeViewSelectTreeViewItem` 构造路径注入，生成器豁免宿主模板 marker 校验，由控件行为测试兜底。
 - `itemContent` / `itemRemove` 的路由经中间跳步 `.semantic-item` 承转：该跳步是同控件已声明的
   RuntimeCreated 部件 `item`（ContractType=`Tag`），生成器以 sibling 部件的 ContractType 继续解析主题链
-  至 `TagTheme` 完成静态校验；运行时按 descendant + `/template/` 命中标签实例的模板节点。
+  至 `TagTheme` 完成静态校验；运行时按 `/template/` 命中标签实例的模板节点。
+- 标签路由逐级前进，不使用 `>>`：标签框（`.semantic-scope-tags`）在 owner 模板内，标签面板
+  （`.semantic-scope-tag-panel`，`SelectWrapPanel` 与响应式模式的 `SelectMaxTagAwarePanel` 两处）在标签框模板内，
+  标签是面板的逻辑子节点。`>>` 会让 owner 子树中每个节点为每个逻辑祖先保留 class activator，并命中嵌套在
+  owner 内容中的同类控件的标签；逐级路由只在这条链上的节点保留 activator，也不进入嵌套 owner。
 - `popup.root` 是 `PART_Popup` 的静态直接子节点，承载弹层内容根视觉；`popup.list` 由代码在
   `EnsurePopupContent` 中装入该根节点，其 `TemplatedParent` 显式设为 TreeSelect，保证跨视觉根路由可达。
 - **单选 / 多选存在条件**（与上游一致：槽位集合统一，实例化随模式变化）：

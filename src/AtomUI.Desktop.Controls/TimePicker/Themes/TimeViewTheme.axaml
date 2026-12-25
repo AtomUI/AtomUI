@@ -37,7 +37,7 @@
                                     IsScrollChainingEnabled="False"
                                     HorizontalScrollBarVisibility="Disabled"
                                     VerticalScrollBarVisibility="Hidden">
-                                    <atom:TimePickerColumn Name="PART_HourSelector"
+                                    <atom:TimePickerColumn Name="PART_HourSelector" Classes.semantic-scope-time-selector="True"
                                                               PanelType="Hour"
                                                               IsScrollSelectionEnabled="{TemplateBinding IsScrollSelectionEnabled}"
                                                               IsMotionEnabled="{TemplateBinding IsMotionEnabled}" />
@@ -54,7 +54,7 @@
                                     IsScrollChainingEnabled="False"
                                     HorizontalScrollBarVisibility="Disabled"
                                     VerticalScrollBarVisibility="Hidden">
-                                    <atom:TimePickerColumn Name="PART_MinuteSelector"
+                                    <atom:TimePickerColumn Name="PART_MinuteSelector" Classes.semantic-scope-time-selector="True"
                                                               PanelType="Minute"
                                                               IsScrollSelectionEnabled="{TemplateBinding IsScrollSelectionEnabled}"
                                                               IsMotionEnabled="{TemplateBinding IsMotionEnabled}" />
@@ -73,7 +73,7 @@
                                     IsScrollChainingEnabled="False"
                                     HorizontalScrollBarVisibility="Disabled"
                                     VerticalScrollBarVisibility="Hidden">
-                                    <atom:TimePickerColumn Name="PART_SecondSelector"
+                                    <atom:TimePickerColumn Name="PART_SecondSelector" Classes.semantic-scope-time-selector="True"
                                                               PanelType="Second"
                                                               IsScrollSelectionEnabled="{TemplateBinding IsScrollSelectionEnabled}"
                                                               IsMotionEnabled="{TemplateBinding IsMotionEnabled}" />
@@ -92,7 +92,7 @@
                                     IsScrollChainingEnabled="False"
                                     HorizontalScrollBarVisibility="Disabled"
                                     VerticalScrollBarVisibility="Auto">
-                                    <atom:TimePickerColumn Name="PART_PeriodSelector"
+                                    <atom:TimePickerColumn Name="PART_PeriodSelector" Classes.semantic-scope-time-selector="True"
                                                               PanelType="TimePeriod"
                                                               AmText="{TemplateBinding AmText}"
                                                               PmText="{TemplateBinding PmText}"

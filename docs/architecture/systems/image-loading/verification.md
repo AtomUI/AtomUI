@@ -58,7 +58,7 @@
 5. borrowed `IImage` 在成功、失败、Source 替换、控件 detach 和 loader dispose 中都不被 AtomUI dispose。
 6. file cache 的稳定 `image-cache/` 布局、content-first 原子写、并发同 key、损坏 metadata/body/hash、内部 format revision
    重建、容量清理和崩溃残留恢复。
-7. partition clear 取消目标在途请求并递增 epoch；清理前启动、清理后完成的 operation 不能重新写入 memory 或 persistent cache。
+7. 分区清理默认取消目标在途请求并使当前 epoch 失效。旧请求不得回填内存或持久缓存，也不得移除新请求的记录。最后一个请求结束后应释放分区记录，反复清理不同的空闲分区不得积累记录。
 8. decoded cache lookup 与 result lease/operation reference 的取得保持原子；并发 clear、驱逐或 dispose 不能在所有权建立前销毁命中项。
 
 ### HTTP 与安全

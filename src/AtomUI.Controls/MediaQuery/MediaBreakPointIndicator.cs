@@ -1,18 +1,22 @@
+using AtomUI.Theme;
+using AtomUI.Theme.Compilation;
+using AtomUI.Theme.Resources;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Data;
+using Avalonia.Layout;
+using Avalonia.Styling;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Controls;
 
 /// <summary>
-/// Template part without visuals that reports the breakpoint of its host's width. Breakpoint styles select it by
-/// <see cref="MediaQueryIndicatorName" /> and set <see cref="MediaBreakPoint" /> through container queries on the
-/// enclosing query container, and the host follows the changes through <see cref="MediaBreakPointChanged" />.
+/// Reports the breakpoint of the host panel's available width without drawing or reserving space.
 /// </summary>
 public class MediaBreakPointIndicator : Control
 {
     /// <summary>
-    /// Name of the indicator part in a host template. The breakpoint styles select the indicator by it, and the host
-    /// finds the indicator by it in its name scope.
+    /// Name under which the host finds the indicator in its template name scope.
     /// </summary>
     public const string MediaQueryIndicatorName = "PART_MediaQueryIndicator";
 
@@ -29,13 +33,84 @@ public class MediaBreakPointIndicator : Control
     public event EventHandler<MediaBreakPointChangedEventArgs>? MediaBreakPointChanged;
 
     /// <summary>
-    /// The breakpoint that the container queries resolved for the enclosing query container. The default is
-    /// <see cref="MediaBreakPoint.Large" /> until the breakpoint styles set a value.
+    /// The breakpoint for the enclosing query container. Defaults to <see cref="MediaBreakPoint.Large" />.
     /// </summary>
     public MediaBreakPoint MediaBreakPoint
     {
         get => GetValue(MediaBreakPointProperty);
         set => SetValue(MediaBreakPointProperty, value);
+    }
+
+    private IDisposable? _breakPointValue;
+    private MediaBreakPoint? _measuredBreakPoint;
+
+    /// <summary>
+    /// Initializes an indicator that also remeasures when the theme changes at a fixed width.
+    /// </summary>
+    public MediaBreakPointIndicator()
+    {
+        ResourcesChanged += HandleResourcesChanged;
+    }
+
+    private void HandleResourcesChanged(object? sender, ResourcesChangedEventArgs e)
+    {
+        InvalidateMeasure();
+    }
+
+    /// <inheritdoc />
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        // The template panel passes its query width to this child. A ControlTheme ContainerQuery would
+        // subscribe every template element to both dimensions for each range, even with a named selector.
+        MediaBreakPoint? next = null;
+        if (Name == MediaQueryIndicatorName && TemplatedParent is IMediaBreakAwareControl &&
+            this.GetVisualParent() is Layoutable panel && Container.GetName(panel) == IMediaBreakAwareControl.GlobalQueryContainerName &&
+            ThemeScope.ResolveContext(this)?.Snapshot is { } snapshot)
+        {
+            next = ResolveBreakPoint(availableSize.Width, snapshot.GlobalTokenValues);
+        }
+
+        if (_measuredBreakPoint != next)
+        {
+            _measuredBreakPoint = next;
+            var previous = _breakPointValue;
+            _breakPointValue = next is { } value
+                ? SetValue(MediaBreakPointProperty, value, BindingPriority.StyleTrigger)
+                : null;
+            previous?.Dispose();
+        }
+        return base.MeasureOverride(availableSize);
+    }
+
+    private static MediaBreakPoint? ResolveBreakPoint(double width, TokenValueTable tokens)
+    {
+        // Preserve both inclusive endpoints and the precedence of the smaller range on overlaps.
+        int Get(SharedTokenKey key) => tokens.Get<int>((int)key);
+        if (width <= Get(SharedTokenKey.ScreenSMMin) - 1)
+        {
+            return MediaBreakPoint.ExtraSmall;
+        }
+        if (width >= Get(SharedTokenKey.ScreenSMMin) && width <= Get(SharedTokenKey.ScreenSMMax))
+        {
+            return MediaBreakPoint.Small;
+        }
+        if (width >= Get(SharedTokenKey.ScreenMDMin) && width <= Get(SharedTokenKey.ScreenMDMax))
+        {
+            return MediaBreakPoint.Medium;
+        }
+        if (width >= Get(SharedTokenKey.ScreenLGMin) && width <= Get(SharedTokenKey.ScreenLGMax))
+        {
+            return MediaBreakPoint.Large;
+        }
+        if (width >= Get(SharedTokenKey.ScreenXLMin) && width <= Get(SharedTokenKey.ScreenXLMax))
+        {
+            return MediaBreakPoint.ExtraLarge;
+        }
+        if (width >= Get(SharedTokenKey.ScreenXXLMin) && width <= Get(SharedTokenKey.ScreenXXLMax))
+        {
+            return MediaBreakPoint.ExtraExtraLarge;
+        }
+        return width >= Get(SharedTokenKey.ScreenXXXLMin) ? MediaBreakPoint.ExtraExtraExtraLarge : null;
     }
 
     /// <summary>

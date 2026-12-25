@@ -9,17 +9,6 @@
                 <Grid Name="{x:Static atom:DataGridRowHeaderThemeConstants.RootLayoutPart}"
                       RowDefinitions="*, Auto, Auto"
                       ColumnDefinitions="Auto, *">
-                    <Border Grid.Row="0"
-                            Grid.Column="0"
-                            Grid.ColumnSpan="2">
-                        <Panel>
-                            <Rectangle
-                                Name="RowInvalidVisualElement"
-                                Opacity="0"
-                                Stretch="Fill" />
-                        </Panel>
-                    </Border>
-
                     <atom:DataGridRowSeparator Name="{x:Static atom:DataGridRowHeaderThemeConstants.HorizontalSeparatorPart}"
                                Grid.Row="2"
                                Grid.Column="0"

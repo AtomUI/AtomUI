@@ -46,7 +46,7 @@ namespace AtomUI.Desktop.Controls;
 // TimePickerPopupContainerStyle applies to the main layout panel.
 [SemanticPart("popup.container",
     SelectorClass = "semantic-popup-container",
-    SelectorRoute = "/template/ .semantic-popup-root >> .semantic-popup-container",
+    SelectorRoute = "/template/ .semantic-popup-root > .semantic-scope-time-presenter /template/ .semantic-popup-container",
     CrossVisualRoot = true,
     RuntimeCreated = true,
     ContractType = typeof(DockPanel),
@@ -56,7 +56,7 @@ namespace AtomUI.Desktop.Controls;
 // creates in code and is reached across the popup's visual root.
 [SemanticPart("popup.content",
     SelectorClass = "semantic-time-content",
-    SelectorRoute = "/template/ .semantic-popup-root >> .semantic-time-content",
+    SelectorRoute = "/template/ .semantic-popup-root > .semantic-scope-time-presenter /template/ .semantic-scope-time-view /template/ .semantic-time-content",
     CrossVisualRoot = true,
     RuntimeCreated = true,
     ContractType = typeof(Grid),
@@ -66,7 +66,7 @@ namespace AtomUI.Desktop.Controls;
 // the picker creates in code and are reached across the popup's visual root.
 [SemanticPart("popup.column",
     SelectorClass = "semantic-time-column",
-    SelectorRoute = "/template/ .semantic-popup-root >> .semantic-time-column",
+    SelectorRoute = "/template/ .semantic-popup-root > .semantic-scope-time-presenter /template/ .semantic-scope-time-view /template/ .semantic-time-column",
     CrossVisualRoot = true,
     RuntimeCreated = true,
     Cardinality = SemanticPartCardinality.Multiple,
@@ -77,7 +77,7 @@ namespace AtomUI.Desktop.Controls;
 // the part class to each; they are reached across the popup's visual root.
 [SemanticPart("popup.item",
     SelectorClass = "semantic-time-item",
-    SelectorRoute = "/template/ .semantic-popup-root >> .semantic-time-item",
+    SelectorRoute = "/template/ .semantic-popup-root > .semantic-scope-time-presenter /template/ .semantic-scope-time-view /template/ .semantic-scope-time-selector > .semantic-time-item",
     CrossVisualRoot = true,
     RuntimeCreated = true,
     Cardinality = SemanticPartCardinality.Multiple,
@@ -88,7 +88,7 @@ namespace AtomUI.Desktop.Controls;
 // code and is reached across the popup's visual root. TimePickerPopupFooterStyle applies to the bar.
 [SemanticPart("popup.footer",
     SelectorClass = "semantic-popup-footer",
-    SelectorRoute = "/template/ .semantic-popup-root >> .semantic-popup-footer",
+    SelectorRoute = "/template/ .semantic-popup-root > .semantic-scope-time-presenter /template/ .semantic-popup-footer",
     CrossVisualRoot = true,
     RuntimeCreated = true,
     ContractType = typeof(PixelAlignedBorder),

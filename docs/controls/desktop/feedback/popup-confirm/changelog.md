@@ -2,6 +2,10 @@
 
 本文档记录 PopupConfirm 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-24
+
+- `popup.container`、`popup.content`、`popup.arrow` 的 `SelectorRoute` 改为 `>> .semantic-popup-root /template/ .semantic-popup-*`；`popup.icon`、`popup.title`、`popup.description`、`popup.actions` 改为 `>> .semantic-popup-root > .semantic-scope-confirm /template/ .semantic-popup-*`，内部 `PopupConfirmContainer` 新增 `semantic-scope-confirm` 锚点。只有 `popup.root` 保留 `>>`，打开后的 class activator 约减少 79%。
+
 ## 2026-12-18
 
 - `Title` 扩展为 `object?` 并新增 `TitleTemplate`。使用 `PopupConfirmPopupTitleStyle` 时将 `x:SetterTargetType` 改为 `ContentPresenter`。

@@ -147,10 +147,8 @@ Extra Content 使用独立 Content/Template 属性，完整契约见 [DataGrid �
 | `PART_BottomPaginationPanel` | `DockPanel` | 组合底部 Extra Content 与 Pagination，并执行相反侧对齐。 |
 | `PART_BottomPagination` | `Pagination` | 投影 applied page state 并转发底部翻页意图。 |
 | `PART_ColumnHeadersPresenter` | `DataGridColumnHeadersPresenter` | 测量普通列头，并在空数据布局中提供有限列视口宽度。 |
-| `PART_ContentFrame` | `?` | 承载根视觉、边框、背景或尺寸基线。 |
 | `PART_ContentPresenter` | `?` | 展示用户内容、文本、图标或模板化数据。 |
 | `PART_Descending` | `?` | 稳定模板协作入口，重命名前必须同步主题和实现。 |
-| `PART_FocusVisual` | `?` | 稳定模板协作入口，重命名前必须同步主题和实现。 |
 | `PART_Frame` | `?` | 承载根视觉、边框、背景或尺寸基线。 |
 | `PART_GroupColumnHeadersPresenter` | `DataGridGroupColumnHeadersPresenter` | 测量分组列头，并与普通列头共享列宽输入契约。 |
 | `PART_HeaderPresenter` | `?` | 展示用户内容、文本、图标或模板化数据。 |

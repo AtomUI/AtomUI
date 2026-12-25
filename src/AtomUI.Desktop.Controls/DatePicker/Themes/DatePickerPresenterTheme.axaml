@@ -56,7 +56,7 @@
                     </Panel>
                 </atom:PixelAlignedBorder>
                 <atom:DateTimePairPanel>
-                    <atom:DateViewer Name="PART_DateViewer"
+                    <atom:DateViewer Name="PART_DateViewer" Classes.semantic-scope-calendar="True"
                                      Padding="0"
                                      PanelTheme="{StaticResource DatePickerDatePanelTheme}"
                                      HeaderTemplate="{StaticResource DatePickerViewerHeader}"

@@ -348,6 +348,13 @@ internal partial class DatePickerPresenter : PickerPresenterBase, IDatePanelHost
     private bool _isKeyboardNavigating;
     private DatePanelSession? PanelSession => _rangeViewer?.PanelSession ?? _singleViewer?.PanelSession;
 
+    public DatePickerPresenter()
+    {
+        // Both date pickers create this presenter outside the template. Scope calendar styles
+        // to its viewer so that buttons in the header and footer keep their own content styles.
+        Classes.Add("semantic-scope-date-presenter");
+    }
+
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         DetachTemplate();

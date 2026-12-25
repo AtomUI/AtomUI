@@ -56,7 +56,7 @@ namespace AtomUI.Desktop.Controls;
 // It is created at runtime together with the panel presenter. RangeTimePickerPopupContainerStyle applies to it.
 [SemanticPart("popup.container",
     SelectorClass = "semantic-popup-container",
-    SelectorRoute = "/template/ .semantic-popup-root >> .semantic-popup-container",
+    SelectorRoute = "/template/ .semantic-popup-root > .semantic-scope-time-presenter /template/ .semantic-popup-container",
     CrossVisualRoot = true,
     RuntimeCreated = true,
     ContractType = typeof(DockPanel),
@@ -65,7 +65,7 @@ namespace AtomUI.Desktop.Controls;
 // RangeTimePickerPopupContentStyle applies to the grid.
 [SemanticPart("popup.content",
     SelectorClass = "semantic-time-content",
-    SelectorRoute = "/template/ .semantic-popup-root >> .semantic-time-content",
+    SelectorRoute = "/template/ .semantic-popup-root > .semantic-scope-time-presenter /template/ .semantic-scope-time-view /template/ .semantic-time-content",
     CrossVisualRoot = true,
     RuntimeCreated = true,
     ContractType = typeof(Grid),
@@ -74,7 +74,7 @@ namespace AtomUI.Desktop.Controls;
 // RangeTimePickerPopupColumnStyle applies to every column.
 [SemanticPart("popup.column",
     SelectorClass = "semantic-time-column",
-    SelectorRoute = "/template/ .semantic-popup-root >> .semantic-time-column",
+    SelectorRoute = "/template/ .semantic-popup-root > .semantic-scope-time-presenter /template/ .semantic-scope-time-view /template/ .semantic-time-column",
     CrossVisualRoot = true,
     RuntimeCreated = true,
     Cardinality = SemanticPartCardinality.Multiple,
@@ -84,7 +84,7 @@ namespace AtomUI.Desktop.Controls;
 // RangeTimePickerPopupItemStyle applies to every row.
 [SemanticPart("popup.item",
     SelectorClass = "semantic-time-item",
-    SelectorRoute = "/template/ .semantic-popup-root >> .semantic-time-item",
+    SelectorRoute = "/template/ .semantic-popup-root > .semantic-scope-time-presenter /template/ .semantic-scope-time-view /template/ .semantic-scope-time-selector > .semantic-time-item",
     CrossVisualRoot = true,
     RuntimeCreated = true,
     Cardinality = SemanticPartCardinality.Multiple,
@@ -95,7 +95,7 @@ namespace AtomUI.Desktop.Controls;
 // RangeTimePickerPopupFooterStyle applies to the bar.
 [SemanticPart("popup.footer",
     SelectorClass = "semantic-popup-footer",
-    SelectorRoute = "/template/ .semantic-popup-root >> .semantic-popup-footer",
+    SelectorRoute = "/template/ .semantic-popup-root > .semantic-scope-time-presenter /template/ .semantic-popup-footer",
     CrossVisualRoot = true,
     RuntimeCreated = true,
     ContractType = typeof(PixelAlignedBorder),

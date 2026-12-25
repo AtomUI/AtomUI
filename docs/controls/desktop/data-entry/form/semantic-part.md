@@ -259,7 +259,7 @@ selector 拥有；Semantic Style 服从 Avalonia 原生优先级，可以按需�
 
 以下区域明确不属于 Form 家族 Semantic Part：
 
-- 标签附属标记：冒号（`PART_Colon`）、必填星号（`PART_DefaultRequireMark`）、可选文案（`OptionalMark`）、
+- 标签附属标记：冒号（`PART_Colon`）、必填星号（`PART_DefaultRequireMark`）、可选或必填文案（`MarkText`）、
   tooltip 图标（`TooltipIconPresenter`）和自定义 mark presenter；由 `RequiredMark` 策略与 token 拥有。
 - `ContentFrame`、`PART_BodyLayout`、`PART_LabelLayout`、`PART_LabelContentLayout`、`PART_RootLayout`
   等布局容器；Grid 几何由布局算法拥有。

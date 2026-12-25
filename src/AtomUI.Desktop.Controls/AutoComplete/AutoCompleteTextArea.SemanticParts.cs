@@ -14,7 +14,7 @@ namespace AtomUI.Desktop.Controls;
     "prefix",
     SelectorClass = "semantic-prefix",
     CrossNestedOwners = true,
-    SelectorRoute = "/template/ .semantic-scope-input >> .semantic-scope-input-frame /template/ .semantic-scope-prefix > .semantic-prefix",
+    SelectorRoute = "/template/ .semantic-scope-input /template/ .semantic-scope-input-frame /template/ .semantic-scope-prefix > .semantic-prefix",
     ContractType = typeof(ContentPresenter),
     Since = "6.2.0")]
 // The area of the input that holds the text presenter and the placeholder.
@@ -45,14 +45,13 @@ namespace AtomUI.Desktop.Controls;
     SelectorRoute = "/template/ .semantic-scope-input /template/ .semantic-textarea",
     ContractType = typeof(TextPresenter),
     Since = "6.2.0")]
-// The button that clears the entered text. AutoCompleteTextAreaClearStyle applies to the button.
-// The node is in the template of the input frame of the nested text area, so the route crosses the input
-// scope and that frame template.
+// The button that clears the entered text belongs to the nested editor template.
+// AutoCompleteTextAreaClearStyle applies to the button.
 [SemanticPart(
     "clear",
     SelectorClass = "semantic-clear",
     CrossNestedOwners = true,
-    SelectorRoute = "/template/ .semantic-scope-input >> .semantic-scope-input-frame /template/ .semantic-scope-suffix > .semantic-suffix > .semantic-clear",
+    SelectorRoute = "/template/ .semantic-scope-input /template/ .semantic-clear",
     ContractType = typeof(AvaloniaButton),
     Since = "6.2.0")]
 // The root of the suggestion popup. It lives in a separate popup visual root, so the route crosses visual roots.
@@ -78,7 +77,7 @@ namespace AtomUI.Desktop.Controls;
     "popup.listItem",
     SelectorClass = "semantic-popup-list-item",
     CrossVisualRoot = true,
-    SelectorRoute = "/template/ .semantic-popup-list >> .semantic-popup-list-item",
+    SelectorRoute = "/template/ .semantic-popup-list > .semantic-popup-list-item",
     ContractType = typeof(AtomUICandidateListItem),
     Cardinality = SemanticPartCardinality.Multiple,
     RuntimeCreated = true,

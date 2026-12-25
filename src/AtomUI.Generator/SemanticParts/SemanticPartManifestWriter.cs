@@ -12,6 +12,7 @@ internal sealed class SemanticPartManifestWriter
     private readonly string _controlCatalog;
     private readonly IReadOnlyList<SemanticControlDeclaration> _controls;
     private readonly bool _emitXmlnsDefinition;
+    private readonly ILookup<string, SemanticPartDeclaration> _partsByClass;
 
     internal SemanticPartManifestWriter(
         GenerationOutput context,
@@ -29,6 +30,8 @@ internal sealed class SemanticPartManifestWriter
                                     GeneratorSymbolDisplay.FullyQualifiedType),
                                 StringComparer.Ordinal)
                             .ToArray();
+        _partsByClass = _controls.SelectMany(static control => control.Parts)
+                                 .ToLookup(static part => part.SelectorClass!, StringComparer.Ordinal);
     }
 
     internal void Write()
@@ -254,7 +257,7 @@ internal sealed class SemanticPartManifestWriter
             source.Append("    public ").Append(styleTypeName).AppendLine("()");
             source.AppendLine("        : base(static selector => selector");
             source.AppendLine("            .Nesting()");
-            AppendSelectorRoute(source, part.SelectorRoute!);
+            AppendSelectorRoute(source, part);
             source.AppendLine("            )");
             source.AppendLine("    {");
             source.AppendLine("    }");
@@ -279,11 +282,49 @@ internal sealed class SemanticPartManifestWriter
             GeneratedSourceText.From(source.ToString()));
     }
 
-    private static void AppendSelectorRoute(StringBuilder source, string selectorRoute)
+    // Avalonia tests :is against StyleKey before allocating a class listener. Restrict the
+    // filter to framework bases because a part can expose a different StyleKey from its CLR
+    // type, e.g. SkeletonTitle uses SkeletonLine. A general Control accepts arbitrary keys.
+    private INamedTypeSymbol? ResolveCandidateFamily(SemanticPartDeclaration part, bool isUnscopedDescendant)
     {
-        var tokens = selectorRoute.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-        foreach (var token in tokens)
+        var candidate = part.ContractType as INamedTypeSymbol;
+        if (isUnscopedDescendant)
         {
+            // A descendant selector can reach the same marker on another owner's popup.
+            foreach (var other in _partsByClass[part.SelectorClass!])
+            {
+                while (candidate is not null && !SemanticPartTypeResolver.IsAssignableTo(other.ContractType!, candidate))
+                {
+                    candidate = candidate.BaseType;
+                }
+            }
+        }
+
+        for (var type = candidate; type is not null; type = type.BaseType)
+        {
+            if (type.ContainingAssembly.Name != "Avalonia.Controls")
+            {
+                continue;
+            }
+            if (type.Name == "Control")
+            {
+                break;
+            }
+            if (!type.IsGenericType && type.DeclaredAccessibility == Accessibility.Public)
+            {
+                return type;
+            }
+        }
+        return null;
+    }
+
+    private void AppendSelectorRoute(StringBuilder source, SemanticPartDeclaration part)
+    {
+        var tokens = part.SelectorRoute!.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+        var family = ResolveCandidateFamily(part, tokens.Length == 2 && tokens[0] == ">>");
+        for (var index = 0; index < tokens.Length; index++)
+        {
+            var token = tokens[index];
             if (string.Equals(token, "/template/", StringComparison.Ordinal))
             {
                 source.AppendLine("            .Template()");
@@ -298,6 +339,12 @@ internal sealed class SemanticPartManifestWriter
             }
             else if (token.StartsWith(".", StringComparison.Ordinal))
             {
+                if (index == tokens.Length - 1 && family is not null)
+                {
+                    source.Append("            .Is<")
+                          .Append(family.ToDisplayString(GeneratorSymbolDisplay.FullyQualifiedType))
+                          .AppendLine(">()");
+                }
                 source.Append("            .Class(")
                       .Append(FormatStringLiteral(token.Substring(1)))
                       .AppendLine(")");

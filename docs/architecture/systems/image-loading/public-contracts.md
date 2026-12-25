@@ -271,7 +271,7 @@ public sealed record ImageCacheClearRequest
 }
 ```
 
-可空 `CachePartition` 选择全部或单个分区。清理递增目标 cache scope epoch，旧 operation 即使在取消竞态中成功，也不能把结果
+可空 `CachePartition` 选择全部或单个分区。清理使目标分区的旧请求失去写入资格，即使请求在取消竞态中成功，也不能把结果
 重新插入已清理分区。已有结果租约继续有效，最后一个租约释放时再销毁图片。控件不暴露清缓存 API，登录/注销、租户切换和
 运维入口通过应用级 `IImageLoader` 调用。
 

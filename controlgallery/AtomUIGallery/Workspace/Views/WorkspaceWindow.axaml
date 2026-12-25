@@ -21,6 +21,10 @@
              MinHeight="420"
              Width="1242">
     <atom:Window.Styles>
+        <Style Selector=":is(ContentControl)#RoutedViewHost">
+            <Setter Property="Focusable" Value="True" />
+            <Setter Property="IsTabStop" Value="False" />
+        </Style>
         <Style Selector="gallery|ShowCaseZoomOverlay">
             <Setter Property="Theme" Value="{DynamicResource ExampleZoom}" />
         </Style>

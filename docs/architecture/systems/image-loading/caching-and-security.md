@@ -15,6 +15,10 @@ SHA-256 产生 `ImageContentId`。只有此后才能形成 `ImageDecodeKey` 并�
 image 的捷径都违反一致性契约。相同字节即使来自不同路径或 URI，也可在同一 cache partition 下共享 encoded/decoded 内容；
 相同路径的不同字节一定得到不同 ContentId。
 
+内存中的来源快照按最近使用顺序独立淘汰，条目上限沿用 `EncodedMemoryCacheEntries`。即使不同路径指向相同内容，
+每个路径的快照也单独计数。淘汰快照不影响其他来源共享的图片。若同一来源还有在途读取，索引保留提交代次，
+防止迟到的旧结果恢复已淘汰的映射。最后一次读取结束时，没有快照的来源会从索引中移除。
+
 缓存同时受最大字节数和最大条目数约束，任一到达上限都触发 LRU 驱逐。单条目大于该层字节预算时可以返回给当前 waiter，
 但不得插入该层。容量统计使用实际 encoded buffer 大小；raster decoded 使用 codec 报告值，无法报告时按
 `pixelWidth * pixelHeight * 4` 的 checked 上界估算。SVG decoded 成本使用主文档字节、嵌入 raster decoded estimate、元素、
@@ -41,9 +45,10 @@ lock 外 retain。LRU 驱逐先原子地从 key map/LRU 移除 membership，使�
 取消、cache insert 拒绝或异常都释放该引用，不能遗留无 owner 的 decoded image。`new BorrowedImageSource(IImage)` 是 borrowed
 特例：cache 不获得 membership ownership，结果释放永远不 dispose 调用方对象。
 
-`ClearCacheAsync` 对目标分区/层递增 cache epoch，并默认取消相同 scope 的 encoded/decoded in-flight operation。operation
-完成写入前必须比较创建 epoch；旧 epoch 只能把结果交给仍允许完成的直接 waiter，不能重新污染已清理 cache。清理不强制
-销毁控件正在持有的租约。
+同一分区的并发加载共享一个 epoch。最后一个加载结束时移除该记录，清理空闲分区不会创建记录。
+`ClearCacheAsync` 使目标分区的 epoch 失效，并默认取消该范围的在途请求。后续加载使用新 epoch。
+写入前必须核对 epoch 的对象身份，旧请求即使获准返回结果，也不能回填已清理的缓存或移除新记录。
+清理不强制销毁控件正在持有的租约。
 
 encoded entry 的 byte owner 只属于 cache 或当前 pipeline。source snapshot 只有在所引用 encoded content 已成功写入后才能提交；
 每个 SourceKey 的单调 commit generation 阻止较早完成的刷新覆盖较新映射。file cache 读取必须先验证 metadata 格式、长度、

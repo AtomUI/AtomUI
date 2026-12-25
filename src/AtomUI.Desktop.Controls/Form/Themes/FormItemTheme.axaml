@@ -36,11 +36,9 @@
                                            DockPanel.Dock="Right"
                                            IsVisible="{TemplateBinding IsEffectiveColonVisible}"
                                            VerticalAlignment="Center" />
-                                <TextBlock Name="OptionalMark"
-                                           DockPanel.Dock="Right"
-                                           IsVisible="False"
-                                           VerticalAlignment="Center" />
-                                <TextBlock Name="RequiredTextMark"
+                                <!-- The optional and required texts belong to different RequiredMark values, so one text
+                                     block shows whichever applies. -->
+                                <TextBlock Name="MarkText"
                                            DockPanel.Dock="Right"
                                            IsVisible="False"
                                            VerticalAlignment="Center" />
@@ -51,11 +49,9 @@
                                                     Cursor="Hand"
                                                     atom:ToolTip.Tip="{TemplateBinding Tooltip}"
                                                     IsVisible="{TemplateBinding Tooltip, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                <ContentPresenter Name="CustomRequiredMarkPresenter"
-                                                  DockPanel.Dock="Left"
-                                                  IsVisible="False"
-                                                  VerticalAlignment="Center" />
-                                <ContentPresenter Name="CustomOptionalMarkPresenter"
+                                <!-- A custom mark is shown for required or for optional items, never both, so one
+                                     presenter carries either. -->
+                                <ContentPresenter Name="CustomMarkPresenter"
                                                   DockPanel.Dock="Left"
                                                   IsVisible="False"
                                                   VerticalAlignment="Center" />
@@ -252,7 +248,7 @@
         </Style>
 
         <Style Selector="^[RequiredMark=RequiredText][IsRequired=True][IsValueItem=True]">
-            <Style Selector="^ /template/ TextBlock#RequiredTextMark">
+            <Style Selector="^ /template/ TextBlock#MarkText">
                 <Setter Property="Text" Value="{atom:CommonLangResource Required}" />
                 <Setter Property="IsVisible" Value="True" />
                 <Setter Property="Foreground" Value="{atom:FormTokenResource ColorTextTertiary}" />
@@ -260,7 +256,7 @@
         </Style>
 
         <Style Selector="^[RequiredMark=Optional][IsRequired=False][IsValueItem=True]">
-            <Style Selector="^ /template/ TextBlock#OptionalMark">
+            <Style Selector="^ /template/ TextBlock#MarkText">
                 <Setter Property="Text" Value="{atom:CommonLangResource Optional}" />
                 <Setter Property="IsVisible" Value="True" />
             </Style>
@@ -274,7 +270,7 @@
         </Style>
 
         <Style Selector="^[RequiredMark=Customize][IsCustomRequireMarkSet=True][IsValueItem=True][IsRequired=True]">
-            <Style Selector="^ /template/ ContentPresenter#CustomRequiredMarkPresenter">
+            <Style Selector="^ /template/ ContentPresenter#CustomMarkPresenter">
                 <Setter Property="ContentTemplate" Value="{TemplateBinding CustomRequireMarkTemplate}" />
                 <Setter Property="Content" Value="{TemplateBinding CustomRequireMark}" />
                 <Setter Property="IsVisible" Value="True" />
@@ -282,7 +278,7 @@
         </Style>
 
         <Style Selector="^[RequiredMark=Customize][IsCustomOptionalMarkSet=True][IsValueItem=True][IsRequired=False]">
-            <Style Selector="^ /template/ ContentPresenter#CustomOptionalMarkPresenter">
+            <Style Selector="^ /template/ ContentPresenter#CustomMarkPresenter">
                 <Setter Property="ContentTemplate" Value="{TemplateBinding CustomOptionalMarkTemplate}" />
                 <Setter Property="Content" Value="{TemplateBinding CustomOptionalMark}" />
                 <Setter Property="IsVisible" Value="True" />

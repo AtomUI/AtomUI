@@ -194,7 +194,7 @@ Semantic owner：单值 `TimePicker` 与范围 `RangeTimePicker`（语义对齐�
 | Owner | `TimePicker` / `RangeTimePicker` |
 | Part | `popup.container` |
 | Selector | `.semantic-popup-container` |
-| SelectorRoute | `/template/ .semantic-popup-root >> .semantic-popup-container` |
+| SelectorRoute | `/template/ .semantic-popup-root > .semantic-scope-time-presenter /template/ .semantic-popup-container` |
 | Style Type | `TimePickerPopupContainerStyle` / `RangeTimePickerPopupContainerStyle` |
 | ContractType | `DockPanel` |
 | Cardinality | `Single` |
@@ -214,7 +214,7 @@ Semantic owner：单值 `TimePicker` 与范围 `RangeTimePicker`（语义对齐�
 | Owner | `TimePicker` / `RangeTimePicker` |
 | Part | `popup.content` |
 | Selector | `.semantic-time-content` |
-| SelectorRoute | `/template/ .semantic-popup-root >> .semantic-time-content` |
+| SelectorRoute | `/template/ .semantic-popup-root > .semantic-scope-time-presenter /template/ .semantic-scope-time-view /template/ .semantic-time-content` |
 | Style Type | `TimePickerPopupContentStyle` / `RangeTimePickerPopupContentStyle` |
 | ContractType | `Grid` |
 | Cardinality | `Single` |
@@ -234,7 +234,7 @@ Semantic owner：单值 `TimePicker` 与范围 `RangeTimePicker`（语义对齐�
 | Owner | `TimePicker` / `RangeTimePicker` |
 | Part | `popup.column` |
 | Selector | `.semantic-time-column` |
-| SelectorRoute | `/template/ .semantic-popup-root >> .semantic-time-column` |
+| SelectorRoute | `/template/ .semantic-popup-root > .semantic-scope-time-presenter /template/ .semantic-scope-time-view /template/ .semantic-time-column` |
 | Style Type | `TimePickerPopupColumnStyle` / `RangeTimePickerPopupColumnStyle` |
 | ContractType | `Panel` |
 | Cardinality | `Multiple` |
@@ -254,7 +254,7 @@ Semantic owner：单值 `TimePicker` 与范围 `RangeTimePicker`（语义对齐�
 | Owner | `TimePicker` / `RangeTimePicker` |
 | Part | `popup.item` |
 | Selector | `.semantic-time-item` |
-| SelectorRoute | `/template/ .semantic-popup-root >> .semantic-time-item` |
+| SelectorRoute | `/template/ .semantic-popup-root > .semantic-scope-time-presenter /template/ .semantic-scope-time-view /template/ .semantic-scope-time-selector > .semantic-time-item` |
 | Style Type | `TimePickerPopupItemStyle` / `RangeTimePickerPopupItemStyle` |
 | ContractType | `ListBoxItem` |
 | Cardinality | `Multiple` |
@@ -274,7 +274,7 @@ Semantic owner：单值 `TimePicker` 与范围 `RangeTimePicker`（语义对齐�
 | Owner | `TimePicker` / `RangeTimePicker` |
 | Part | `popup.footer` |
 | Selector | `.semantic-popup-footer` |
-| SelectorRoute | `/template/ .semantic-popup-root >> .semantic-popup-footer` |
+| SelectorRoute | `/template/ .semantic-popup-root > .semantic-scope-time-presenter /template/ .semantic-popup-footer` |
 | Style Type | `TimePickerPopupFooterStyle` / `RangeTimePickerPopupFooterStyle` |
 | ContractType | `PixelAlignedBorder` |
 | Cardinality | `Single` |
@@ -287,7 +287,7 @@ Semantic owner：单值 `TimePicker` 与范围 `RangeTimePicker`（语义对齐�
 | 相关 Token | TimePickerToken |
 | 稳定性 | stable since 6.2.0 |
 
-`ContractType` 不参与 selector 匹配，只约束生成 Style 的 `x:SetterTargetType` 与模板校验的类型兼容；internal
+`ContractType` 约束 `x:SetterTargetType` 与模板节点的类型兼容性，生成器可据此筛选候选样式键。internal
 实现类型（`InfoPickerTextBox`、`TimePickerPresenter`、`TimeView`、`TimePickerColumn`）统一承诺到最低 public
 基类或公开包装类型（`TextBox`、`ContentPresenter`、`DockPanel`、`Grid`、`Panel`、`ListBoxItem`、
 `PixelAlignedBorder`——footer 物理节点是 `PixelAlignedBorder`，它继承 `DashedBorder` 而非 Avalonia `Border`，

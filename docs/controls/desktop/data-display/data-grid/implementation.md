@@ -402,23 +402,25 @@ Owner 事实表：
 | `header.wrapper` | `DataGrid` | 模板静态节点 | `/template/ .semantic-header-wrapper` | Single | 否 |
 | `header.cell` | `DataGrid` | `DataGridColumnHeader`（internal） | `>> .semantic-header-cell` | Multiple | 是 |
 | `body.wrapper` | `DataGrid` | 模板静态节点 | `/template/ .semantic-body-wrapper` | Single | 否 |
-| `body.row` | `DataGrid` | `DataGridRow` / `DataGridRowGroupHeader`（public） | `>> .semantic-body-row` | Multiple | 是 |
-| `body.cell` | `DataGrid` | `DataGridCell`（public） | `>> .semantic-body-row >> .semantic-body-cell`（CrossNestedOwners） | Multiple | 是 |
+| `body.row` | `DataGrid` | `DataGridRow` / `DataGridRowGroupHeader`（public） | `/template/ .semantic-body-wrapper > .semantic-body-row` | Multiple | 是 |
+| `body.cell` | `DataGrid` | `DataGridCell`（public） | `/template/ .semantic-body-wrapper > .semantic-body-row /template/ .semantic-scope-cells > .semantic-body-cell` | Multiple | 是 |
 | `footer` | `DataGrid` | 模板静态节点 | `/template/ .semantic-footer` | Single | 否 |
 
 Marker 预算与注入方式：
 
 - 静态模板 marker 共 8 个（section/title/content/header.wrapper/body.wrapper/footer/pagination.root×2），在 `DataGridTheme.axaml` 模板节点上以 `Classes.semantic-*="True"` 一次性声明；内置主题默认视觉不消费 `.semantic-*` selector，继续使用 `^ /template/ Type#Name` 形态。
-- 运行时 marker 共 4 类：`DataGridColumnHeader`、`DataGridRow`、`DataGridRowGroupHeader` 与 `DataGridCell` 在模板根应用时用生成常量注入（构造或 ApplyTemplate 一次 `Classes.Add`，回收复用不重复注入）；`pagination.item` 复用 `Pagination` 模板既有的 `semantic-item` class，经 `>> .semantic-pagination-root >> .semantic-item` 跨根路由命中。
+- 运行时 marker 共 4 类：`DataGridColumnHeader`、`DataGridRow`、`DataGridRowGroupHeader` 与 `DataGridCell` 在模板根应用时用生成常量注入（构造或 ApplyTemplate 一次 `Classes.Add`，回收复用不重复注入）；`pagination.item` 复用 `Pagination` 模板既有的 `semantic-item` class，经 `/template/ .semantic-pagination-root /template/ .semantic-scope-nav > .semantic-item` 命中，与 `Pagination` 自身 `item` 部件的路由一致。
 - 分组头行（`DataGridRowGroupHeader`）同样注入 `semantic-body-row`：分组头在视觉上属于表体行，用户对 `body.row` 的定制应自然覆盖。
 - `header.row` 不声明：AtomUI 模板中表头 presenter 直接承载列头，不存在独立表头行节点，不为对齐上游而虚构结构。
-- `pagination.root` 指向模板内两处 `Pagination` 槽位（顶部/底部，`Multiple`）；`pagination.item` 经 `>> .semantic-pagination-root >> .semantic-item` 跨视觉根命中分页器内部页码项，与上游 Table 的 pagination 区域对齐。
+- `pagination.root` 指向模板内两处 `Pagination` 槽位（顶部/底部，`Multiple`）；`pagination.item` 经两处 `Pagination` 槽位进入分页器模板，命中页码项，与上游 Table 的 pagination 区域对齐。
 
 虚拟化 ownership 与性能边界：
 
 - `body.row` / `body.cell` 目标节点由 DisplayData slot 回收与 Range 管线在运行时创建/回收；marker 只在控件模板应用时注入一次，回收复用不产生额外 Classes 写入或 VisualTree 扫描。
 - 语义系统构造时不读 registry；descriptor 查询只发生在专用 Style 解析阶段。
 - 冻结列、分组模式、行详情与拖动指示器不改变上述 selector 命中拓扑。
+- `body.row`、`body.cell`、`pagination.item` 的每一步只检查一个父节点：行和分组头行是 `DataGridRowsPresenter` 的逻辑子节点，单元格是行模板中 `DataGridCellsPresenter` 的逻辑子节点，该 presenter 带作用域类 `semantic-scope-cells`。Avalonia 12.2.2 的 `>>` 会对候选节点的每层逻辑祖先求值，路由里的类名条件又始终是动态条件，所以只含类名的 `>>` 会让表格内每个节点都保留类激活器和 Style 实例。两段 `>>` 的路由在每个节点上还要按祖先层数再乘一次。改为逐层路由后，样式只停留在路由经过的父节点及其子节点上，单元格内部节点不再保留这些样式。行详情里嵌套的 DataGrid 也不再被外层表格的 `body.row`、`body.cell` 和 `pagination.item` 命中。
+- `header.cell` 仍保留 `>> .semantic-header-cell`：普通模式下列头是 `DataGridColumnHeadersPresenter` 的逻辑子节点，分组表头模式下列头是 `DataGridHeaderViewItem` 的内容，两种结构没有共同的单一父链。它每个节点只保留两个类激活器，不随深度增长。
 
 ## 7. 交互与事件处理
 

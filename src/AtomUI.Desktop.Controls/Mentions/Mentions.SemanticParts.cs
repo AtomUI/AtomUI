@@ -13,7 +13,7 @@ namespace AtomUI.Desktop.Controls;
     "prefix",
     SelectorClass = "semantic-prefix",
     CrossNestedOwners = true,
-    SelectorRoute = "/template/ .semantic-scope-input >> .semantic-scope-input-frame /template/ .semantic-scope-prefix > .semantic-prefix",
+    SelectorRoute = "/template/ .semantic-scope-input /template/ .semantic-scope-input-frame /template/ .semantic-scope-prefix > .semantic-prefix",
     ContractType = typeof(ContentPresenter),
     Since = "6.2.0")]
 // The content area of the input frame; it holds the placeholder and the editable text.
@@ -49,7 +49,7 @@ namespace AtomUI.Desktop.Controls;
     "clear",
     SelectorClass = "semantic-clear",
     CrossNestedOwners = true,
-    SelectorRoute = "/template/ .semantic-scope-input >> .semantic-scope-input-frame /template/ .semantic-scope-suffix > .semantic-suffix > .semantic-clear",
+    SelectorRoute = "/template/ .semantic-scope-input /template/ .semantic-clear",
     ContractType = typeof(AvaloniaButton),
     Since = "6.2.0")]
 // The root border of the candidate popup; it lives in the popup's own visual root while the popup is open.
@@ -66,7 +66,7 @@ namespace AtomUI.Desktop.Controls;
     "popup.list",
     SelectorClass = "semantic-popup-list",
     CrossVisualRoot = true,
-    SelectorRoute = "/template/ .semantic-popup-root >> .semantic-popup-list",
+    SelectorRoute = "/template/ .semantic-popup-list",
     ContractType = typeof(AtomUICandidateList),
     Since = "6.2.0")]
 // One row of the candidate list; the list creates one item at runtime for every candidate.
@@ -75,7 +75,7 @@ namespace AtomUI.Desktop.Controls;
     "popup.listItem",
     SelectorClass = "semantic-popup-list-item",
     CrossVisualRoot = true,
-    SelectorRoute = "/template/ .semantic-popup-list >> .semantic-popup-list-item",
+    SelectorRoute = "/template/ .semantic-popup-list > .semantic-popup-list-item",
     ContractType = typeof(AtomUICandidateListItem),
     Cardinality = SemanticPartCardinality.Multiple,
     RuntimeCreated = true,

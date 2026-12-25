@@ -2,6 +2,7 @@ using Acme.LocalizationComponent;
 using Acme.LocalizationComponent.Localization;
 using Acme.LocalizationConsumer.Localization;
 using AtomUI;
+using AtomUI.DesignLanguages.AntDesign;
 using AtomUI.Localization;
 using Avalonia;
 using Avalonia.Headless;
@@ -16,6 +17,7 @@ public static class Program
                   .UseHeadless(new AvaloniaHeadlessPlatformOptions())
                   .UseAtomUI(builder =>
                   {
+                      builder.UseAntDesign();
                       builder.UseLanguages(
                           LanguageTags.EnUS,
                           [LanguageTags.EnUS, LanguageTags.JaJP]);

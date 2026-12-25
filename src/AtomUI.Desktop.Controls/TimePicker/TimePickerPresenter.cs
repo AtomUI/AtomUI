@@ -170,6 +170,8 @@ internal partial class TimePickerPresenter : PickerPresenterBase
 
     public TimePickerPresenter()
     {
+        // The picker creates the presenter on demand, outside the AXAML template.
+        Classes.Add("semantic-scope-time-presenter");
         _ownerInputs = PartTokenBinder.Bind(this, null, typeof(TimePicker),
             s_ownerInputs ??= [new(ButtonsMarginProperty, "ButtonsMargin")], typeof(RangeTimePicker));
     }

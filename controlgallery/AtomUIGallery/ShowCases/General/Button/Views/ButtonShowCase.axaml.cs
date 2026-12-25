@@ -1,6 +1,7 @@
 using AtomUI;
 using AtomUI.Controls;
 using AtomUI.Desktop.Controls;
+using Avalonia.Data.Converters;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 
@@ -9,6 +10,13 @@ namespace AtomUIGallery.ShowCases.Button;
 public partial class ButtonShowCase : GalleryReactiveUserControl<ButtonViewModel>
 {
     public const string LanguageId = nameof(ButtonShowCase);
+
+    /// <summary>
+    /// Keeps the four size choices compact when their row is at most 380 units wide.
+    /// </summary>
+    public static IValueConverter OptionGroupSize { get; } =
+        new FuncValueConverter<double, CustomizableSizeType>(static width =>
+            width <= 380 ? CustomizableSizeType.Small : CustomizableSizeType.Middle);
 
     public ButtonShowCase()
     {

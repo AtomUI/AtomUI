@@ -26,14 +26,14 @@ AutoComplete 家族有三个 public owner：`AutoComplete`、`AutoCompleteSearch
 | Part | SelectorClass | SelectorRoute | ContractType | Cardinality | Since |
 | --- | --- | --- | --- | --- | --- |
 | `root` | 不适用（owner 本身，无 marker） | 不适用 | `AutoComplete` | Single | 6.0 |
-| `prefix` | `.semantic-prefix` | `/template/ .semantic-scope-input >> .semantic-scope-input-frame /template/ .semantic-scope-prefix > .semantic-prefix` | `ContentPresenter` | Single | 6.2.0 |
+| `prefix` | `.semantic-prefix` | `/template/ .semantic-scope-input /template/ .semantic-scope-input-frame /template/ .semantic-scope-prefix > .semantic-prefix` | `ContentPresenter` | Single | 6.2.0 |
 | `content` | `.semantic-content` | `/template/ .semantic-scope-input /template/ .semantic-content` | `Panel` | Single | 6.2.0 |
 | `placeholder` | `.semantic-placeholder` | `/template/ .semantic-scope-input /template/ .semantic-content > .semantic-placeholder` | `TextBlock` | Single | 6.2.0 |
 | `input` | `.semantic-input` | `/template/ .semantic-scope-input /template/ .semantic-input` | `TextPresenter` | Single | 6.2.0 |
-| `clear` | `.semantic-clear` | `/template/ .semantic-scope-input >> .semantic-scope-input-frame /template/ .semantic-scope-suffix > .semantic-suffix > .semantic-clear` | `Button` | Single | 6.2.0 |
+| `clear` | `.semantic-clear` | `/template/ .semantic-scope-input /template/ .semantic-clear` | `Button` | Single | 6.2.0 |
 | `popup.root` | `.semantic-popup-root` | `/template/ .semantic-popup-root` | `Border` | Single | 6.2.0 |
 | `popup.list` | `.semantic-popup-list` | `/template/ .semantic-popup-root > .semantic-popup-list` | `CandidateList` | Single | 6.2.0 |
-| `popup.listItem` | `.semantic-popup-list-item` | `/template/ .semantic-popup-list >> .semantic-popup-list-item` | `CandidateListItem` | Multiple | 6.2.0 |
+| `popup.listItem` | `.semantic-popup-list-item` | `/template/ .semantic-popup-list > .semantic-popup-list-item` | `CandidateListItem` | Multiple | 6.2.0 |
 
 `prefix`、`content`、`placeholder`、`input`、`clear` 均声明 `CrossNestedOwners=true`；`popup.listItem` 声明
 `RuntimeCreated=true`（候选条目运行时创建）。

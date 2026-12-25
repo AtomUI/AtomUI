@@ -89,7 +89,7 @@ PopupConfirm 的唯一 Semantic owner 是 `PopupConfirm`。`PopupConfirm` 继承
 | Owner | `PopupConfirm` |
 | Part | `popup.container` |
 | Selector | `.semantic-popup-container` |
-| SelectorRoute | `>> .semantic-popup-root >> .semantic-popup-container` |
+| SelectorRoute | `>> .semantic-popup-root /template/ .semantic-popup-container` |
 | Style Type | `PopupConfirmPopupContainerStyle` |
 | ContractType | `Border` |
 | Cardinality | `Single` |
@@ -109,7 +109,7 @@ PopupConfirm 的唯一 Semantic owner 是 `PopupConfirm`。`PopupConfirm` 继承
 | Owner | `PopupConfirm` |
 | Part | `popup.content` |
 | Selector | `.semantic-popup-content` |
-| SelectorRoute | `>> .semantic-popup-root >> .semantic-popup-content` |
+| SelectorRoute | `>> .semantic-popup-root /template/ .semantic-popup-content` |
 | Style Type | `PopupConfirmPopupContentStyle` |
 | ContractType | `ContentPresenter` |
 | Cardinality | `Single` |
@@ -129,7 +129,7 @@ PopupConfirm 的唯一 Semantic owner 是 `PopupConfirm`。`PopupConfirm` 继承
 | Owner | `PopupConfirm` |
 | Part | `popup.arrow` |
 | Selector | `.semantic-popup-arrow` |
-| SelectorRoute | `>> .semantic-popup-root >> .semantic-popup-arrow` |
+| SelectorRoute | `>> .semantic-popup-root /template/ .semantic-popup-arrow` |
 | Style Type | `PopupConfirmPopupArrowStyle` |
 | ContractType | `ArrowIndicator` |
 | Cardinality | `Single` |
@@ -149,7 +149,7 @@ PopupConfirm 的唯一 Semantic owner 是 `PopupConfirm`。`PopupConfirm` 继承
 | Owner | `PopupConfirm` |
 | Part | `popup.icon` |
 | Selector | `.semantic-popup-icon` |
-| SelectorRoute | `>> .semantic-popup-root >> .semantic-popup-icon` |
+| SelectorRoute | `>> .semantic-popup-root > .semantic-scope-confirm /template/ .semantic-popup-icon` |
 | Style Type | `PopupConfirmPopupIconStyle` |
 | ContractType | `IconPresenter` |
 | Cardinality | `Single` |
@@ -169,7 +169,7 @@ PopupConfirm 的唯一 Semantic owner 是 `PopupConfirm`。`PopupConfirm` 继承
 | Owner | `PopupConfirm` |
 | Part | `popup.title` |
 | Selector | `.semantic-popup-title` |
-| SelectorRoute | `>> .semantic-popup-root >> .semantic-popup-title` |
+| SelectorRoute | `>> .semantic-popup-root > .semantic-scope-confirm /template/ .semantic-popup-title` |
 | Style Type | `PopupConfirmPopupTitleStyle` |
 | ContractType | `Avalonia.Controls.Presenters.ContentPresenter` |
 | Cardinality | `Single` |
@@ -189,7 +189,7 @@ PopupConfirm 的唯一 Semantic owner 是 `PopupConfirm`。`PopupConfirm` 继承
 | Owner | `PopupConfirm` |
 | Part | `popup.description` |
 | Selector | `.semantic-popup-description` |
-| SelectorRoute | `>> .semantic-popup-root >> .semantic-popup-description` |
+| SelectorRoute | `>> .semantic-popup-root > .semantic-scope-confirm /template/ .semantic-popup-description` |
 | Style Type | `PopupConfirmPopupDescriptionStyle` |
 | ContractType | `ContentPresenter` |
 | Cardinality | `Single` |
@@ -209,7 +209,7 @@ PopupConfirm 的唯一 Semantic owner 是 `PopupConfirm`。`PopupConfirm` 继承
 | Owner | `PopupConfirm` |
 | Part | `popup.actions` |
 | Selector | `.semantic-popup-actions` |
-| SelectorRoute | `>> .semantic-popup-root >> .semantic-popup-actions` |
+| SelectorRoute | `>> .semantic-popup-root > .semantic-scope-confirm /template/ .semantic-popup-actions` |
 | Style Type | `PopupConfirmPopupActionsStyle` |
 | ContractType | `StackPanel` |
 | Cardinality | `Single` |
@@ -256,6 +256,11 @@ PopupConfirm 的唯一 Semantic owner 是 `PopupConfirm`。`PopupConfirm` 继承
 `SelectorRoute` 中的 `>>` 映射为 Avalonia `.Descendant()`）。弹层根是代码创建、视觉上挂在独立 Popup 根里的
 `FlyoutPresenter`，但它在**逻辑树**上仍是 `PopupConfirm` 的后代
 （`FlyoutPresenter → Popup → 锚点/Content → PopupConfirm`），因此 `>>` 后代路由能跨越视觉根命中弹层节点。
+只有 `popup.root` 这一步使用 `>>`，因为它要越过用户提供的触发内容和 Popup。其余部件逐级前进：`popup.container`、
+`popup.content`、`popup.arrow` 是 `FlyoutPresenter` 的模板节点（`/template/`）；四个确认体件是内部
+`PopupConfirmContainer` 的模板节点，该容器是 presenter 的内容（逻辑子节点），构造时带 `semantic-scope-confirm`
+路由锚点（`> .semantic-scope-confirm /template/`）。第二个 `>>` 会让弹层与触发内容中的每个节点为每个逻辑祖先
+保留 class activator。
 
 ```xml
 <Style Selector="atom|PopupConfirm.semantic-demo">
@@ -322,7 +327,7 @@ PopupConfirm 的唯一 Semantic owner 是 `PopupConfirm`。`PopupConfirm` 继承
   弹层 marker；两者默认主题均不消费 `.semantic-*` selector。
 - 运行时解析：钉住打开后 8 个 `popup.*` 各落在正确的跨视觉根节点（弹层框体件在 `FlyoutPresenter` 子树，
   确认体件在 `PopupConfirmContainer` 子树）。
-- 生成的 `PopupConfirmPopupXxxStyle` 可编译并实例化（`Style` 派生类型），且经 `>>` 后代路由命中代码创建的
+- 生成的 `PopupConfirmPopupXxxStyle` 可编译并实例化（`Style` 派生类型），且经 `popup.root` 的 `>>` 与其后逐级路由命中代码创建的
   跨视觉根弹层节点。
 - Gallery Semantic Parts Tab 延迟创建 Preview，弹层钉住常开，9 个 Part 均可解析高亮（跨视觉根弹层根由
   `SemanticPartPreview.AdditionalRoots` 显式注册）。

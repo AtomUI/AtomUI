@@ -8,13 +8,12 @@ using AtomUI.Fonts.AlibabaPuHuiTi;
 using AtomUI.Fonts.AlibabaSans;
 using AtomUI.Localization;
 using AtomUIGallery.Localization;
-using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Media;
 
 namespace AtomUIGallery.Browser;
 
-public partial class BrowserGalleryApplication : Application
+public partial class BrowserGalleryApplication : BaseGalleryApplication
 {
     /// <summary>
     /// The host registers the Browser Gallery AtomUI configuration on the AppBuilder chain.

@@ -81,6 +81,18 @@ internal sealed class SemanticPartContractValidator
                 "SelectorRoute must use owner-relative '/template/ .semantic-*' or '> .semantic-*' steps and end with SelectorClass");
             valid = false;
         }
+        else if (CountDescendantSteps(selectorRoute) > 1)
+        {
+            // A ">>" step keeps a class activator on every logical ancestor of every node it can reach, so a second one
+            // multiplies the cost by the depth of the subtree and also reaches the same part of nested owners. The
+            // first ">>" reaches the anchor across unknown depth or a visual root; the rest of the route can follow
+            // one TemplatedParent or logical parent at a time.
+            ReportInvalidDeclaration(
+                control,
+                part,
+                "SelectorRoute may use '>>' only once; after the first anchor, step with '/template/' or '>' through '.semantic-scope-*' anchors");
+            valid = false;
+        }
         else
         {
             validatedPart = part.WithSelectorRoute(selectorRoute);
@@ -436,6 +448,20 @@ internal sealed class SemanticPartContractValidator
         }
 
         return string.Equals(tokens[tokens.Length - 1], $".{part.SelectorClass}", StringComparison.Ordinal);
+    }
+
+    private static int CountDescendantSteps(string selectorRoute)
+    {
+        var count = 0;
+        foreach (var token in selectorRoute.Split(' '))
+        {
+            if (string.Equals(token, ">>", StringComparison.Ordinal))
+            {
+                count++;
+            }
+        }
+
+        return count;
     }
 
     private static bool IsRouteClassToken(string token)

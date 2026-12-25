@@ -25,5 +25,3 @@ internal sealed record ImageSourceSnapshot(
     internal bool IsFresh(DateTimeOffset now) =>
         !NoCache && FreshUntil is not null && FreshUntil.Value > now;
 }
-
-internal readonly record struct ImageCacheEpoch(long Global, long Partition);

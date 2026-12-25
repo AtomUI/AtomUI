@@ -39,7 +39,7 @@ owner，`item` 表示每个直接子项，`separator` 表示位于子项之间�
 ```
 
 `SpaceItemStyle` 和 `SpaceSeparatorStyle` 位于 `AtomUI.Theme.Styling` 命名空间，由语义生成器根据 `Space.SemanticParts.cs`
-生成。`ContractType` 只给出 Setter 所需的最低稳定类型，不参与 selector 匹配；如果分隔符模板是更具体的 control，应用
+生成。这两个部件的 `ContractType` 都是 `Control`，生成器保留纯 class 匹配。如果分隔符模板是更具体的 control，应用
 可以在自己的样式里把 `x:SetterTargetType` 收窄到更具体的公开类型。
 
 ## 4. 状态与数量语义

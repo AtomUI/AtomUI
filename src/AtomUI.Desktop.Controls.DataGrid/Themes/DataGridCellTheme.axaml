@@ -6,35 +6,26 @@
     <ControlTheme x:Key="{x:Type atom:DataGridCell}" TargetType="atom:DataGridCell">
         <Setter Property="Template">
             <ControlTemplate>
-                <Panel Name="RootFrame">
-                    <Border Name="Frame"
-                            Background="{TemplateBinding Background}">
-                        <Grid Name="RootLayout"
-                              ColumnDefinitions="*, Auto">
-                            <Grid Name="ContentLayout"
-                                  Grid.Column="0"
-                                  Margin="{TemplateBinding Padding}">
-                                <ContentPresenter Name="ContentPresenter"
-                                                  HorizontalAlignment="Stretch"
-                                                  VerticalAlignment="Stretch"
-                                                  ClipToBounds="{TemplateBinding IsClipContent}"
-                                                  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                                  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-                                                  Content="{TemplateBinding Content}"
-                                                  ContentTemplate="{TemplateBinding ContentTemplate}" />
-                                <Rectangle Name="InvalidVisualElement"
-                                           IsVisible="False"
-                                           HorizontalAlignment="Stretch"
-                                           VerticalAlignment="Stretch"
-                                           IsHitTestVisible="False"
-                                           StrokeThickness="{atom:DataGridTokenResource LineWidth}" />
-                            </Grid>
-                            <Rectangle Name="{x:Static atom:DataGridCellThemeConstants.RightGridLinePart}"
-                                       Grid.Column="1"
-                                       VerticalAlignment="Stretch" />
-                        </Grid>
-                    </Border>
-                </Panel>
+                <!-- Every displayed cell instantiates this template, so it keeps only the nodes with a role: the
+                     root paints the background, the presenter insets the content by the padding, and the grid line
+                     takes the trailing column. -->
+                <Grid Name="RootLayout"
+                      Background="{TemplateBinding Background}"
+                      ColumnDefinitions="*, Auto">
+                    <ContentPresenter Name="ContentPresenter"
+                                      Grid.Column="0"
+                                      Margin="{TemplateBinding Padding}"
+                                      HorizontalAlignment="Stretch"
+                                      VerticalAlignment="Stretch"
+                                      ClipToBounds="{TemplateBinding IsClipContent}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}" />
+                    <Rectangle Name="{x:Static atom:DataGridCellThemeConstants.RightGridLinePart}"
+                               Grid.Column="1"
+                               VerticalAlignment="Stretch" />
+                </Grid>
             </ControlTemplate>
         </Setter>
 

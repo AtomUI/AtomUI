@@ -44,7 +44,7 @@ Mentions 的输入表面整体委托给内部 `MentionTextArea : TextArea`，因
 | Owner | `Mentions` |
 | Part | `prefix` |
 | Selector | `.semantic-prefix` |
-| SelectorRoute | `/template/ .semantic-scope-input >> .semantic-scope-input-frame /template/ .semantic-scope-prefix > .semantic-prefix` |
+| SelectorRoute | `/template/ .semantic-scope-input /template/ .semantic-scope-input-frame /template/ .semantic-scope-prefix > .semantic-prefix` |
 | Style Type | `MentionsPrefixStyle` |
 | ContractType | `ContentPresenter` |
 | Cardinality | `Single` |
@@ -124,7 +124,7 @@ Mentions 的输入表面整体委托给内部 `MentionTextArea : TextArea`，因
 | Owner | `Mentions` |
 | Part | `clear` |
 | Selector | `.semantic-clear` |
-| SelectorRoute | `/template/ .semantic-scope-input >> .semantic-scope-input-frame /template/ .semantic-scope-suffix > .semantic-suffix > .semantic-clear` |
+| SelectorRoute | `/template/ .semantic-scope-input /template/ .semantic-clear` |
 | Style Type | `MentionsClearStyle` |
 | ContractType | `Button` |
 | Cardinality | `Single` |
@@ -164,7 +164,7 @@ Mentions 的输入表面整体委托给内部 `MentionTextArea : TextArea`，因
 | Owner | `Mentions` |
 | Part | `popup.list` |
 | Selector | `.semantic-popup-list` |
-| SelectorRoute | `/template/ .semantic-popup-root >> .semantic-popup-list` |
+| SelectorRoute | `/template/ .semantic-popup-list` |
 | Style Type | `MentionsPopupListStyle` |
 | ContractType | `CandidateList` |
 | Cardinality | `Single` |
@@ -184,7 +184,7 @@ Mentions 的输入表面整体委托给内部 `MentionTextArea : TextArea`，因
 | Owner | `Mentions` |
 | Part | `popup.listItem` |
 | Selector | `.semantic-popup-list-item` |
-| SelectorRoute | `/template/ .semantic-popup-list >> .semantic-popup-list-item` |
+| SelectorRoute | `/template/ .semantic-popup-list > .semantic-popup-list-item` |
 | Style Type | `MentionsPopupListItemStyle` |
 | ContractType | `CandidateListItem` |
 | Cardinality | `Multiple` |
@@ -197,7 +197,7 @@ Mentions 的输入表面整体委托给内部 `MentionTextArea : TextArea`，因
 | 相关 Token | SharedToken |
 | 稳定性 | stable since 6.2.0 |
 
-`ContractType` 不参与 selector 匹配，只约束 `x:SetterTargetType` 与兼容性下界；实现节点为 internal 类型时，
+`ContractType` 给出 `x:SetterTargetType` 的类型下界。生成器据此排除不兼容的样式键。实现节点为 internal 类型时，
 公共契约承诺到最低 public 基类（`input`→`TextPresenter`、`clear`→`Button`）。
 
 ## 2. 职责与存在条件

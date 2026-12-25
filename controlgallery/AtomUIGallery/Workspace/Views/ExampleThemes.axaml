@@ -82,8 +82,16 @@
         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" AutomationProperties.Name="{Binding Card.Title}">
             <TextBlock Text="{Binding Number, StringFormat={}{0:00}}" FontSize="11"
                        VerticalAlignment="Center" FontFamily="Menlo, Consolas, monospace" />
-            <TextBlock Grid.Column="1" Classes="index-title" Text="{Binding Card.Title}"
-                       FontSize="12" TextTrimming="CharacterEllipsis" />
+            <TextBlock Grid.Column="1" Text="{Binding Card.Title}"
+                       FontSize="12" TextTrimming="CharacterEllipsis">
+                <TextBlock.Styles>
+                    <ContainerQuery Name="Index" Query="max-width: 103">
+                        <Style Selector="TextBlock">
+                            <Setter Property="IsVisible" Value="False" />
+                        </Style>
+                    </ContainerQuery>
+                </TextBlock.Styles>
+            </TextBlock>
         </Grid>
     </DataTemplate>
     <ControlTheme x:Key="ExampleDirectory" TargetType="atom:ListBox" BasedOn="{StaticResource {x:Type atom:ListBox}}">
@@ -118,13 +126,6 @@
                                            CompactRevealWidth="44" RevealWidth="168" IsVisible="{TemplateBinding IsDirectoryVisible}">
                             <atom:AdaptivePane.CompactContent>
                                 <Border Margin="8,0,0,0" Container.Name="Index" Container.Sizing="Width">
-                                    <Border.Styles>
-                                        <ContainerQuery Name="Index" Query="max-width: 103">
-                                            <Style Selector="TextBlock.index-title">
-                                                <Setter Property="IsVisible" Value="False" />
-                                            </Style>
-                                        </ContainerQuery>
-                                    </Border.Styles>
                                     <atom:ListBox Name="CompactIndex" Theme="{StaticResource ExampleDirectory}"
                                                   ItemsSource="{Binding $parent[v:ExampleReader].Links}"
                                                   SelectedItem="{Binding $parent[v:ExampleReader].SelectedLink, Mode=TwoWay}" />

@@ -17,13 +17,6 @@
                 <Setter Property="Template">
                     <ControlTemplate>
                         <StackPanel Margin="28,14,28,10" Spacing="8" Container.Name="Head" Container.Sizing="Width">
-                            <StackPanel.Styles>
-                                <ContainerQuery Name="Head" Query="max-width: 504">
-                                    <Style Selector="TextBlock#PackageName">
-                                        <Setter Property="IsVisible" Value="False" />
-                                    </Style>
-                                </ContainerQuery>
-                            </StackPanel.Styles>
                             <Grid ColumnDefinitions="*,Auto,Auto">
                                 <StackPanel Orientation="Horizontal" Spacing="4" Margin="-7,0,0,0">
                                     <atom:Button ButtonType="Text" Classes="example-tool" Click="HandleCatalogClick"
@@ -36,7 +29,15 @@
                                              AutomationProperties.Name="{TemplateBinding Package}">
                                     <StackPanel Orientation="Horizontal" Spacing="6">
                                         <v:GalleryGlyph Data="{StaticResource Gallery.box}" Width="14" Height="14" />
-                                        <TextBlock Name="PackageName" Text="{TemplateBinding Package}" />
+                                        <TextBlock Name="PackageName" Text="{TemplateBinding Package}">
+                                            <TextBlock.Styles>
+                                                <ContainerQuery Name="Head" Query="max-width: 504">
+                                                    <Style Selector="TextBlock#PackageName">
+                                                        <Setter Property="IsVisible" Value="False" />
+                                                    </Style>
+                                                </ContainerQuery>
+                                            </TextBlock.Styles>
+                                        </TextBlock>
                                     </StackPanel>
                                     <atom:Button.Flyout>
                                         <atom:Flyout PopupHostMode="Overlay" Placement="BottomEdgeAlignedRight">
@@ -139,7 +140,16 @@
                                      AutomationProperties.Name="{gallery:GalleryReadingLangResource Index}" IsVisible="{Binding IsMenuVisible}">
                             <StackPanel Orientation="Horizontal" Spacing="5">
                                 <v:GalleryGlyph Data="{StaticResource Gallery.list}" Width="14" Height="14" />
-                                <TextBlock Name="IndexTitle" Text="{gallery:GalleryReadingLangResource Index}" />
+                                <TextBlock Name="IndexTitle" Text="{gallery:GalleryReadingLangResource Index}">
+                                    <!-- A page-wide query subscribes every demo descendant to size changes. -->
+                                    <TextBlock.Styles>
+                                        <ContainerQuery Name="PageWidth" Query="max-width: 600">
+                                            <Style Selector="TextBlock#IndexTitle">
+                                                <Setter Property="IsVisible" Value="False" />
+                                            </Style>
+                                        </ContainerQuery>
+                                    </TextBlock.Styles>
+                                </TextBlock>
                                 <v:GalleryGlyph Data="{StaticResource Gallery.chevron-down}" Width="13" Height="13" />
                             </StackPanel>
                             <atom:Button.Flyout>
@@ -247,10 +257,5 @@
         <Style Selector="gallery|ShowCasePanel[MaxColumns=1] gallery|ShowCaseItem /template/ TextBlock#Columns">
             <Setter Property="Text" Value="{product:CaseNavigationLangResource TwoColumns}" />
         </Style>
-        <ContainerQuery Name="PageWidth" Query="max-width: 600">
-            <Style Selector="TextBlock#IndexTitle">
-                <Setter Property="IsVisible" Value="False" />
-            </Style>
-        </ContainerQuery>
     </Grid.Styles>
 </Grid>

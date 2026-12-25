@@ -1151,57 +1151,33 @@ internal static class Program
         return "NavigateToCommand";
     }
 
-    // The Gallery navigates when a leaf of its sidebar SideNav raises ItemClick. The leaf is reached the way a user
-    // reaches it, by expanding its ancestors and scrolling its header into view; the returned point is then clicked
-    // with the headless pointer, whose press prepares the activation and whose release on the same header commits it.
-    // A collapsed sidebar, an unknown key or a header that the pointer cannot hit gives no point, and the navigation
-    // command runs instead; the trigger column of the report says which of the two ran.
+    // The Gallery navigates when a page row of its GalleryKit sidebar raises Click. The row is clicked where a user
+    // clicks it, once scrolled into view; the headless pointer's press and release on the row raise that Click. A row
+    // inside a collapsed group gives no point: a user expands the group with a click that also opens its category
+    // page, so before the first navigation of a process the command runs instead. The sidebar keeps the groups of the
+    // selected page expanded, so later navigations click the row. A hidden sidebar, an unknown key or a row that the
+    // pointer cannot hit gives no point either; the trigger column of the report says which of the two ran.
     private static Point? FindSidebarLeafClickPoint(WorkspaceWindow window, EntityKey key)
     {
-        var host = window.GetSelfAndVisualDescendants()
-                         .OfType<AtomUI.GalleryKit.Desktop.Shell.IGallerySidebarNavHost>()
-                         .FirstOrDefault();
-        if (host?.SidebarNav is not { IsCollapsed: false, IsEffectivelyVisible: true } nav ||
-            FindNavPath(nav.Items.OfType<INavEntry>(), key) is not { } path)
+        var row = window.GetSelfAndVisualDescendants()
+                        .OfType<AtomUI.GalleryKit.Desktop.Shell.GalleryNavigationView>()
+                        .FirstOrDefault()?
+                        .GetVisualDescendants()
+                        .OfType<Avalonia.Controls.Button>()
+                        .FirstOrDefault(button =>
+                            button.Tag is AtomUI.GalleryKit.Desktop.Navigation.GalleryNavigationNode node &&
+                            node.IsRoute && node.Key == key);
+        if (row is not { IsEffectivelyVisible: true })
         {
             return null;
         }
 
-        // The header is clicked once it is where the user would click it, so the ancestors expand without their
-        // motion here.
-        if (path.Take(path.Count - 1).Any(ancestor => !nav.IsNodeExpanded(ancestor)))
-        {
-            var isMotionEnabled = nav.IsMotionEnabled;
-            nav.SetCurrentValue(SideNav.IsMotionEnabledProperty, false);
-            foreach (var ancestor in path.Take(path.Count - 1))
-            {
-                nav.SetNodeExpanded(ancestor, true);
-            }
-            SettleLayout(window);
-            nav.SetCurrentValue(SideNav.IsMotionEnabledProperty, isMotionEnabled);
-        }
-
-        Control? container = nav;
-        foreach (var node in path)
-        {
-            container = container is ItemsControl owner ? FindNavContainer(owner, node) : null;
-        }
-
-        var header = container?.GetVisualDescendants()
-                               .OfType<Control>()
-                               .FirstOrDefault(control => control.Name == "PART_Header" &&
-                                                          ReferenceEquals(control.TemplatedParent, container));
-        if (header is null)
-        {
-            return null;
-        }
-
-        header.BringIntoView();
+        row.BringIntoView();
         SettleLayout(window);
-        var center = header.TranslatePoint(new Point(header.Bounds.Width / 2, header.Bounds.Height / 2), window);
+        var center = row.TranslatePoint(new Point(row.Bounds.Width / 2, row.Bounds.Height / 2), window);
         if (center is not { } point ||
             Avalonia.Input.InputExtensions.InputHitTest(window, point) is not Visual hit ||
-            !(ReferenceEquals(hit, header) || header.IsVisualAncestorOf(hit)))
+            !(ReferenceEquals(hit, row) || row.IsVisualAncestorOf(hit)))
         {
             return null;
         }
@@ -1219,25 +1195,6 @@ internal static class Program
         window.UpdateLayout();
         AvaloniaHeadlessPlatform.ForceRenderTimerTick();
         Dispatcher.UIThread.RunJobs();
-    }
-
-    private static List<INavNode>? FindNavPath(IEnumerable<INavEntry> entries, EntityKey key)
-    {
-        foreach (var entry in entries)
-        {
-            switch (entry)
-            {
-                case INavNode node when node.ItemKey.HasValue && node.ItemKey.Value == key && !node.Entries.Any():
-                    return [node];
-                case INavNode node when FindNavPath(node.Entries, key) is { } childPath:
-                    childPath.Insert(0, node);
-                    return childPath;
-                case NavGroup group when FindNavPath(group.Entries, key) is { } groupPath:
-                    return groupPath;
-            }
-        }
-
-        return null;
     }
 
     // The container of a node is a direct container of its owner, or the container inside one of the owner's group

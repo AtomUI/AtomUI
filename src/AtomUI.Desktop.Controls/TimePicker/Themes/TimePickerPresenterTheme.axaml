@@ -34,7 +34,7 @@
                                     Content="{atom:CommonLangResource Ok}" />
                             </Panel>
                         </atom:PixelAlignedBorder>
-                        <atom:TimeView Name="PART_TimeView"
+                        <atom:TimeView Name="PART_TimeView" Classes.semantic-scope-time-view="True"
                                        IsShowHeader="False"
                                        SelectorRowCount="8"
                                        IsMotionEnabled="{TemplateBinding IsMotionEnabled}"

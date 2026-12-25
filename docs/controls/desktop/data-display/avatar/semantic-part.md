@@ -189,7 +189,7 @@
 | Owner | `AvatarGroup` |
 | Part | `popup.list` |
 | Selector | `.semantic-popup-list` |
-| SelectorRoute | `>> .semantic-popup-root >> .semantic-popup-list` |
+| SelectorRoute | `>> .semantic-popup-root > .semantic-popup-list` |
 | ContractType | `StackPanel` |
 | Cardinality | `Optional` |
 | Customization | `Selector` |
@@ -208,7 +208,8 @@
 可见性只改变呈现内容，不改变部件数量。边框位于内容下方，外框在图片可见时按内沿裁剪。需要同时改变外框与裁剪形状时设置根控件的 `Shape` 和 `CornerRadius`。
 
 头像组有隐藏成员时才创建计数和面板。弹层打开后才能看到弹层根和成员列表。取消折叠或卸载组会释放这些对象。
-折叠头像的样式只针对计数本身，弹层内容通过逻辑祖先关联到组。
+折叠头像的样式只针对计数本身，弹层内容通过逻辑祖先关联到组。`popup.list` 是弹层根 presenter 的内容，路由从
+`popup.root` 经一个 `>` 到达；只有 `popup.root` 用 `>>` 越过折叠头像与 Popup。
 
 ## 3. Selector 用法
 

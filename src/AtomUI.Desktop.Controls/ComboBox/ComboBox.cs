@@ -1166,8 +1166,8 @@ public partial class ComboBox : AvaloniaComboBox,
     }
 
     /// <summary>
-    /// Keeps the base popup close handler from reclaiming focus already settled outside the control or
-    /// interrupting editing in the filter text box when the closing animation completes.
+    /// Prevents the base popup close handler from focusing a departing editor, reclaiming focus from
+    /// another control or interrupting editing in the filter text box.
     /// </summary>
     protected override void OnGettingFocus(FocusChangingEventArgs e)
     {
@@ -1175,6 +1175,14 @@ public partial class ComboBox : AvaloniaComboBox,
         if (_suppressBasePopupClosedFocusSteal)
         {
             _suppressBasePopupClosedFocusSteal = false;
+            // Layoutable has already unregistered viewport listeners. Focusing the editor during
+            // detach would register them again through the text selection handles.
+            if (_popupLifecycleCloseDepth > 0)
+            {
+                e.TryCancel();
+                return;
+            }
+
             if (IsEditable &&
                 e.NavigationMethod == NavigationMethod.Unspecified &&
                 e.OldFocusedElement is { } focusedElement &&

@@ -23,14 +23,12 @@ namespace AtomUI.Desktop.Controls;
     ContractType = typeof(ArrowDecoratedBox),
     Since = "6.2.0")]
 // The mask that dims the page and leaves the region around the target clear. It is the TourLayer shared by the
-// tours of a TopLevel, created at runtime outside every template; the marker class is added in code. The route
-// is a plain descendant selector: the open Tour sets itself as the logical parent of the layer, so the marker is
-// matched down the logical tree. The layer is not part of the visual tree of the Tour.
+// tours of a TopLevel. The open Tour is its direct logical parent even across visual roots.
 // TourPopupMaskStyle applies to the layer.
 [SemanticPart(
     "popup.mask",
     SelectorClass = "semantic-popup-mask",
-    SelectorRoute = ">> .semantic-popup-mask",
+    SelectorRoute = "> .semantic-popup-mask",
     CrossVisualRoot = true,
     CrossNestedOwners = true,
     RuntimeCreated = true,
@@ -55,7 +53,7 @@ namespace AtomUI.Desktop.Controls;
 [SemanticPart(
     "popup.cover",
     SelectorClass = "semantic-popup-cover",
-    SelectorRoute = "/template/ .semantic-popup-root >> .semantic-popup-cover",
+    SelectorRoute = "/template/ .semantic-scope-steps > .semantic-scope-step /template/ .semantic-popup-cover",
     CrossVisualRoot = true,
     CrossNestedOwners = true,
     RuntimeCreated = true,
@@ -68,7 +66,7 @@ namespace AtomUI.Desktop.Controls;
 [SemanticPart(
     "popup.close",
     SelectorClass = "semantic-popup-close",
-    SelectorRoute = "/template/ .semantic-popup-root >> .semantic-popup-close",
+    SelectorRoute = "/template/ .semantic-scope-steps > .semantic-scope-step /template/ .semantic-popup-close",
     CrossVisualRoot = true,
     CrossNestedOwners = true,
     RuntimeCreated = true,
@@ -80,7 +78,7 @@ namespace AtomUI.Desktop.Controls;
 [SemanticPart(
     "popup.header",
     SelectorClass = "semantic-popup-header",
-    SelectorRoute = "/template/ .semantic-popup-root >> .semantic-popup-header",
+    SelectorRoute = "/template/ .semantic-scope-steps > .semantic-scope-step /template/ .semantic-popup-header",
     CrossVisualRoot = true,
     CrossNestedOwners = true,
     RuntimeCreated = true,
@@ -92,7 +90,7 @@ namespace AtomUI.Desktop.Controls;
 [SemanticPart(
     "popup.title",
     SelectorClass = "semantic-popup-title",
-    SelectorRoute = "/template/ .semantic-popup-root >> .semantic-popup-title",
+    SelectorRoute = "/template/ .semantic-scope-steps > .semantic-scope-step /template/ .semantic-popup-title",
     CrossVisualRoot = true,
     CrossNestedOwners = true,
     RuntimeCreated = true,
@@ -105,7 +103,7 @@ namespace AtomUI.Desktop.Controls;
 [SemanticPart(
     "popup.description",
     SelectorClass = "semantic-popup-description",
-    SelectorRoute = "/template/ .semantic-popup-root >> .semantic-popup-description",
+    SelectorRoute = "/template/ .semantic-scope-steps > .semantic-scope-step /template/ .semantic-popup-description",
     CrossVisualRoot = true,
     CrossNestedOwners = true,
     RuntimeCreated = true,
@@ -117,7 +115,7 @@ namespace AtomUI.Desktop.Controls;
 [SemanticPart(
     "popup.footer",
     SelectorClass = "semantic-popup-footer",
-    SelectorRoute = "/template/ .semantic-popup-root >> .semantic-popup-footer",
+    SelectorRoute = "/template/ .semantic-scope-steps /template/ .semantic-popup-footer",
     CrossVisualRoot = true,
     CrossNestedOwners = true,
     RuntimeCreated = true,
@@ -129,7 +127,7 @@ namespace AtomUI.Desktop.Controls;
 [SemanticPart(
     "popup.actions",
     SelectorClass = "semantic-popup-actions",
-    SelectorRoute = "/template/ .semantic-popup-root >> .semantic-popup-actions",
+    SelectorRoute = "/template/ .semantic-scope-steps /template/ .semantic-popup-actions",
     CrossVisualRoot = true,
     CrossNestedOwners = true,
     RuntimeCreated = true,
@@ -141,7 +139,7 @@ namespace AtomUI.Desktop.Controls;
 [SemanticPart(
     "popup.indicators",
     SelectorClass = "semantic-popup-indicators",
-    SelectorRoute = "/template/ .semantic-popup-root >> .semantic-popup-indicators",
+    SelectorRoute = "/template/ .semantic-scope-steps /template/ .semantic-popup-indicators",
     CrossVisualRoot = true,
     CrossNestedOwners = true,
     RuntimeCreated = true,

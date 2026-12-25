@@ -7,70 +7,52 @@
     <ControlTheme x:Key="{x:Type atom:DataGridRow}" TargetType="atom:DataGridRow">
         <Setter Property="Template">
             <ControlTemplate>
-                <Border Name="{x:Static atom:DataGridRowThemeConstants.FramePart}"
-                        Background="{TemplateBinding Background}">
-                    <atom:DataGridFrozenGrid Name="{x:Static atom:DataGridRowThemeConstants.RootLayoutPart}"
-                                             RowDefinitions="*, Auto, Auto"
-                                             ColumnDefinitions="Auto, *">
-                        <Border
-                            Name="RowCellsFrame"
-                            Grid.Row="0"
-                            Grid.Column="0"
-                            Grid.RowSpan="2"
-                            Grid.ColumnSpan="2" />
-                        <Rectangle
-                            Name="InvalidVisualElement"
-                            Grid.Row="0"
-                            Grid.Column="0"
-                            Grid.ColumnSpan="2"
-                            Opacity="0" />
-                        <atom:DataGridRowHeader
-                            Name="{x:Static atom:DataGridRowThemeConstants.RowHeaderPart}"
-                            Grid.Row="0"
-                            Grid.Column="0"
-                            Grid.RowSpan="3"
-                            atom:DataGridFrozenGrid.IsFrozen="True"
-                            Background="{TemplateBinding Background}"
-                            SizeType="{TemplateBinding SizeType}"
-                            />
-                        <atom:DataGridCellsPresenter
-                            Name="{x:Static atom:DataGridRowThemeConstants.CellsPresenterPart}"
-                            Grid.Row="0"
-                            Grid.Column="1"
-                            atom:DataGridFrozenGrid.IsFrozen="True" />
-                        <Border
-                            Name="DetailsPresenterFrame"
-                            Grid.Row="1"
-                            Grid.Column="1"
-                            IsVisible="{TemplateBinding IsDetailsVisible}">
-                            <atom:DataGridDetailsPresenter
-                                Name="{x:Static atom:DataGridRowThemeConstants.DetailsPresenterPart}" />
-                        </Border>
-                        <atom:DataGridRowSeparator
-                            Name="{x:Static atom:DataGridRowThemeConstants.BottomGridLinePart}"
-                            HorizontalAlignment="Stretch"
-                            Grid.Row="2"
-                            Grid.Column="1" />
-                        <Rectangle
-                            Name="{x:Static atom:DataGridRowThemeConstants.DropBeforeIndicatorPart}"
-                            Grid.Row="0"
-                            Grid.Column="0"
-                            Grid.RowSpan="3"
-                            Grid.ColumnSpan="2"
-                            VerticalAlignment="Top"
-                            IsHitTestVisible="False"
-                            IsVisible="False" />
-                        <Rectangle
-                            Name="{x:Static atom:DataGridRowThemeConstants.DropAfterIndicatorPart}"
-                            Grid.Row="0"
-                            Grid.Column="0"
-                            Grid.RowSpan="3"
-                            Grid.ColumnSpan="2"
-                            VerticalAlignment="Bottom"
-                            IsHitTestVisible="False"
-                            IsVisible="False" />
-                    </atom:DataGridFrozenGrid>
-                </Border>
+                <atom:DataGridFrozenGrid Name="{x:Static atom:DataGridRowThemeConstants.RootLayoutPart}"
+                                         Background="{TemplateBinding Background}"
+                                         RowDefinitions="*, Auto, Auto"
+                                         ColumnDefinitions="Auto, *">
+                    <atom:DataGridRowHeader
+                        Name="{x:Static atom:DataGridRowThemeConstants.RowHeaderPart}"
+                        Grid.Row="0"
+                        Grid.Column="0"
+                        Grid.RowSpan="3"
+                        atom:DataGridFrozenGrid.IsFrozen="True"
+                        Background="{TemplateBinding Background}"
+                        SizeType="{TemplateBinding SizeType}"
+                        />
+                    <!-- semantic-scope-cells anchors the body.cell route of DataGrid: cells are logical children
+                         of this presenter. -->
+                    <atom:DataGridCellsPresenter
+                        Name="{x:Static atom:DataGridRowThemeConstants.CellsPresenterPart}"
+                        Classes.semantic-scope-cells="True"
+                        Grid.Row="0"
+                        Grid.Column="1"
+                        atom:DataGridFrozenGrid.IsFrozen="True" />
+                    <Border
+                        Name="DetailsPresenterFrame"
+                        Grid.Row="1"
+                        Grid.Column="1"
+                        IsVisible="{TemplateBinding IsDetailsVisible}">
+                        <atom:DataGridDetailsPresenter
+                            Name="{x:Static atom:DataGridRowThemeConstants.DetailsPresenterPart}" />
+                    </Border>
+                    <atom:DataGridRowSeparator
+                        Name="{x:Static atom:DataGridRowThemeConstants.BottomGridLinePart}"
+                        HorizontalAlignment="Stretch"
+                        Grid.Row="2"
+                        Grid.Column="1" />
+                    <!-- A row shows at most one drop position, so one indicator serves both edges; DropPosition
+                         selects the edge. -->
+                    <Rectangle
+                        Name="{x:Static atom:DataGridRowThemeConstants.DropIndicatorPart}"
+                        Grid.Row="0"
+                        Grid.Column="0"
+                        Grid.RowSpan="3"
+                        Grid.ColumnSpan="2"
+                        VerticalAlignment="Top"
+                        IsHitTestVisible="False"
+                        IsVisible="False" />
+                </atom:DataGridFrozenGrid>
             </ControlTemplate>
         </Setter>
 
@@ -79,15 +61,16 @@
             <Setter Property="Fill" Value="{atom:DataGridTokenResource TableBorderColor}" />
         </Style>
 
-        <Style Selector="^ /template/ Rectangle#PART_DropBeforeIndicator, ^ /template/ Rectangle#PART_DropAfterIndicator">
+        <Style Selector="^ /template/ Rectangle#PART_DropIndicator">
             <Setter Property="Fill" Value="{atom:DataGridTokenResource ColorPrimary}" />
             <Setter Property="Height" Value="{atom:DataGridTokenResource LineWidthBold}" />
         </Style>
-        <Style Selector="^[DropPosition=Before] /template/ Rectangle#PART_DropBeforeIndicator">
+        <Style Selector="^[DropPosition=Before] /template/ Rectangle#PART_DropIndicator">
             <Setter Property="IsVisible" Value="True" />
         </Style>
-        <Style Selector="^[DropPosition=After] /template/ Rectangle#PART_DropAfterIndicator">
+        <Style Selector="^[DropPosition=After] /template/ Rectangle#PART_DropIndicator">
             <Setter Property="IsVisible" Value="True" />
+            <Setter Property="VerticalAlignment" Value="Bottom" />
         </Style>
 
         <Style Selector="^[IsDragging=True]">
@@ -123,8 +106,8 @@
                             Value="{atom:DataGridTokenResource TableSelectedRowHoverBg}" />
                 </Style>
             </Style>
+            <!-- An unselected row keeps the TableBg set above; this style only carries its hover background. -->
             <Style Selector="^[IsSelected=False]">
-                <Setter Property="Background" Value="{atom:DataGridTokenResource TableBg}" />
                 <Style Selector="^:row-hover">
                     <Setter Property="Background"
                             Value="{atom:DataGridTokenResource TableRowHoverBg}" />
@@ -139,9 +122,6 @@
 
         <Style Selector="^ /template/ Border#DetailsPresenterFrame">
             <Setter Property="Background" Value="{atom:DataGridTokenResource TableExpandedRowBg}" />
-        </Style>
-
-        <Style Selector="^ /template/ Border#DetailsPresenterFrame">
             <Setter Property="Padding"
                     Value="{atom:DataGridTokenResource TablePaddingMiddle}" />
             <Setter Property="TextElement.FontSize"

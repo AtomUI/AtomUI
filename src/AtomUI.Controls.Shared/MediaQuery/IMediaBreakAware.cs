@@ -14,9 +14,7 @@ namespace AtomUI.Controls;
 public interface IMediaBreakAwareControl
 {
     /// <summary>
-    /// The container name that the breakpoint queries of the theme target. The queries test the width of the
-    /// container, so a control that relies on them sets <c>Container.Name</c> to this value on the element whose
-    /// width decides the breakpoint.
+    /// Name of the template panel whose width drives the breakpoint and application container queries.
     /// </summary>
     public const string GlobalQueryContainerName = "PART_GlobalQueryContainer";
     /// <summary>

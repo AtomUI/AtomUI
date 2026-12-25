@@ -13,58 +13,38 @@
     <Setter Property="BorderThickness" Value="{atom:DataGridTokenResource BorderThickness}" />
     <Setter Property="Template">
         <ControlTemplate TargetType="atom:DataGridColumnHeader">
-            <Panel Name="RootFrame">
-                <Border Name="PART_Frame" Background="{TemplateBinding Background}">
-                    <Panel Name="PART_RootLayout">
-                        <Border Name="PART_ContentFrame" Padding="{TemplateBinding Padding}">
-                            <DockPanel LastChildFill="True" Name="ContentLayout">
-                                <StackPanel Name="IndicatorsLayout"
-                                            Orientation="Horizontal"
-                                            DockPanel.Dock="Right"
-                                            IsVisible="{TemplateBinding IndicatorLayoutVisible}">
-                                    <atom:DataGridSortIndicator
-                                        Name="{x:Static atom:DataGridColumnHeaderThemeConstants.SortIndicatorPart}"
-                                        Margin="{atom:DataGridTokenResource SortIndicatorLayoutMargin}"
-                                        VerticalAlignment="Center"
-                                        IsVisible="{TemplateBinding IsUserSortingEnabled}"
-                                        SupportedSortDirections="{TemplateBinding SupportedSortDirections}" />
-                                    <atom:DataGridFilterIndicator
-                                        Name="{x:Static atom:DataGridColumnHeaderThemeConstants.FilterIndicatorPart}"
-                                        VerticalAlignment="Center"
-                                        IsPopupPinnedOpen="{TemplateBinding IsPopupPinnedOpen}"
-                                        IsVisible="{TemplateBinding FilterIndicatorVisible}" />
-                                </StackPanel>
-                                <ContentPresenter
-                                    Name="ContentPresenter"
-                                    HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                    VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-                                    Content="{TemplateBinding Content}"
-                                    ContentTemplate="{TemplateBinding ContentTemplate}" />
-                            </DockPanel>
-                        </Border>
-                        <atom:PixelAlignedBorder Name="PART_VerticalSeparator"
-                                                 BorderThickness="{TemplateBinding BorderThickness, Converter={StaticResource RightSeparatorThicknessConverter}}"
-                                                 Width="{atom:DataGridTokenResource LineWidth}"
-                                                 HorizontalAlignment="Right"
-                                                 IsVisible="{TemplateBinding IsSeparatorsVisible}" />
-                        <Panel Name="PART_FocusVisual"
-                               IsVisible="False"
-                               IsHitTestVisible="False">
-                            <Rectangle Name="FocusVisualPrimary"
-                                       HorizontalAlignment="Stretch"
-                                       VerticalAlignment="Stretch"
-                                       Fill="Transparent"
-                                       IsHitTestVisible="False"
-                                       StrokeThickness="{atom:DataGridTokenResource LineWidthBold}" />
-                            <Rectangle Name="FocusVisualSecondary"
-                                       HorizontalAlignment="Stretch"
-                                       VerticalAlignment="Stretch"
-                                       Fill="Transparent"
-                                       IsHitTestVisible="False"
-                                       StrokeThickness="{atom:DataGridTokenResource LineWidth}" />
-                        </Panel>
-                    </Panel>
-                </Border>
+            <!-- The frame paints the header background and hosts the content and the separator directly. -->
+            <Panel Name="PART_Frame" Background="{TemplateBinding Background}">
+                <!-- The margin insets the header content by the padding; no wrapping frame is needed for it. -->
+                <DockPanel LastChildFill="True" Name="ContentLayout" Margin="{TemplateBinding Padding}">
+                    <StackPanel Name="IndicatorsLayout"
+                                Orientation="Horizontal"
+                                DockPanel.Dock="Right"
+                                IsVisible="{TemplateBinding IndicatorLayoutVisible}">
+                        <atom:DataGridSortIndicator
+                            Name="{x:Static atom:DataGridColumnHeaderThemeConstants.SortIndicatorPart}"
+                            Margin="{atom:DataGridTokenResource SortIndicatorLayoutMargin}"
+                            VerticalAlignment="Center"
+                            IsVisible="{TemplateBinding IsUserSortingEnabled}"
+                            SupportedSortDirections="{TemplateBinding SupportedSortDirections}" />
+                        <atom:DataGridFilterIndicator
+                            Name="{x:Static atom:DataGridColumnHeaderThemeConstants.FilterIndicatorPart}"
+                            VerticalAlignment="Center"
+                            IsPopupPinnedOpen="{TemplateBinding IsPopupPinnedOpen}"
+                            IsVisible="{TemplateBinding FilterIndicatorVisible}" />
+                    </StackPanel>
+                    <ContentPresenter
+                        Name="ContentPresenter"
+                        HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                        VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                        Content="{TemplateBinding Content}"
+                        ContentTemplate="{TemplateBinding ContentTemplate}" />
+                </DockPanel>
+                <atom:PixelAlignedBorder Name="PART_VerticalSeparator"
+                                         BorderThickness="{TemplateBinding BorderThickness, Converter={StaticResource RightSeparatorThicknessConverter}}"
+                                         Width="{atom:DataGridTokenResource LineWidth}"
+                                         HorizontalAlignment="Right"
+                                         IsVisible="{TemplateBinding IsSeparatorsVisible}" />
             </Panel>
         </ControlTemplate>
     </Setter>
@@ -149,7 +129,7 @@
                         Value="{atom:DataGridTokenResource TableHeaderSortBg}" />
             </Style>
 
-            <Style Selector="^ /template/ Border#PART_Frame">
+            <Style Selector="^ /template/ Panel#PART_Frame">
                 <Setter Property="Cursor" Value="Hand" />
             </Style>
 

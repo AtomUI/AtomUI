@@ -20,8 +20,8 @@ XML namespace 映射、包级注册和构建期诊断。
 - 向文档和 Gallery 工具提供稳定静态输入。
 
 生成器保持 `SelectorClass`、`SelectorRoute` 与 `ContractType` 正交：class 表达 `.semantic-*` Part 身份，route 表达从 public
-owner 到目标的完整静态路径，type 验证 marker 节点类型并供文档工具读取为 `x:SetterTargetType`。生成器不得把
-`ContractType` 拼接成类型限定 Semantic selector。
+owner 到目标的完整静态路径，type 验证 marker 节点类型并供文档工具读取为 `x:SetterTargetType`。生成器可从类型下界推导候选范围，
+不得把部件的 CLR 类型作为精确匹配条件。
 
 生成器不负责：
 
@@ -208,6 +208,7 @@ public sealed class DescriptionsLabelStyle : Style
             .Child()
             .Class("semantic-scope-item")
             .Template()
+            .Is<global::Avalonia.Controls.Presenters.ContentPresenter>()
             .Class("semantic-label"))
     {
     }
@@ -218,12 +219,19 @@ public sealed class DescriptionsLabelStyle : Style
 
 1. `Nesting()` 把生成 Style 绑定到外层普通 Style 的匹配对象。
 2. 外层普通 Style 的 selector 负责 Semantic owner、业务 class 和状态作用域；生成 Style 不重复匹配 owner 类型。
-3. `SelectorRoute` 的 `/template/`、`>` 和 class token 按受限语法静态转换为 Avalonia Fluent Selector 调用。
+3. `SelectorRoute` 的 `/template/`、`>`、`>>` 和 class token 按受限语法静态转换为 Avalonia Fluent Selector 调用。
 4. 最后一个 class 必须是 Part 自身的 `SelectorClass`；生成器不把 route 降级为普通 descendant。
 5. `root` 不生成 Style type；root Setter 由外层普通 Style 或 owner API 承担。
 6. 生成 Style 不包含 Setter，不缓存 Style 实例，不解析 AXAML，不持有 Control 或 VisualTree 引用。
 
-`ContractType` 不进入生成 Selector。用户在使用生成 Style 时必须显式声明 `x:SetterTargetType`，例如：
+生成器在末端 class 前使用可选的 `Is<T>()`，让 Avalonia 在订阅 class 变化之前先检查 `StyleKey`。
+
+- 沿声明类型的基类链选取 `Avalonia.Controls` 程序集中可公开引用的非泛型控件类型。禁止用 `OfType<T>()` 精确匹配。
+- 直接使用 `>> .semantic-*` 时，嵌套 owner 可能共用标记。先取当前程序集同名标记所有声明的公共基类。
+- 只剩 `Control` 或没有合适基类时保留原 class 匹配。例如 Button 的加载图标与普通图标属于不同类型。
+- 新模板或 `StyleKeyOverride` 必须同时验证原始 route 和专用 Style 的命中集合，尤其要覆盖运行时创建和复用的节点。
+
+筛选范围不决定 Setter 可用的属性。用户在使用生成 Style 时必须显式声明 `x:SetterTargetType`。
 
 ```xml
 <Style Selector="atom|Descriptions.semantic-demo">
@@ -313,7 +321,10 @@ typed `BasedOn` 按 Avalonia 12 的应用顺序展开：派生 Theme 携带任�
 `CrossNestedOwners=true` 部件的）`>>` 开始，并由“combinator + `.semantic-*` class”成对组成；禁止空格 descendant、
 类型、Name、`PART_*`、属性 selector 和其他 token；最后一个 class 必须等于该 Part 的 `SelectorClass`。`>>` 开头的
 路由服务于锚点节点位于 owner 模板属性值子树（无 `TemplatedParent` 传播）的场景，运行时由 Descendant 步进从 owner
-到达锚点后再进入嵌套控件模板。这项验证只处理公开 route 元数据，不解析任意 AXAML Selector。
+到达锚点后再进入嵌套控件模板。一条 route 至多包含一个 `>>`，否则报 `ATOMUIGEN027`：`>>` 会在它能到达的每个
+节点上为每个逻辑祖先保留 class activator，第二个 `>>` 按子树深度放大这项成本，并会命中嵌套 owner 的同名 Part；
+锚点之后的路径应经 `.semantic-scope-*` 锚点用 `/template/` 或 `>` 逐级前进。这项验证只处理公开 route 元数据，
+不解析任意 AXAML Selector。
 
 `BasedOn` 支持属性语法的 `{StaticResource {x:Type ...}}` 与元素语法的
 `<ControlTheme.BasedOn><themes:X TargetType="..."/></ControlTheme.BasedOn>` 两种 typed 形式；元素语法按子元素的
@@ -470,6 +481,6 @@ public VisualTree API 查找已实例化 `.semantic-*` marker；该查找只属�
 8. 旧 Core 引用下保持四参数 package registration 的兼容路径。
 9. 包级注册、生成 Style、XML namespace 映射、生成顺序与 NativeAOT 友好输出。
 10. 静态 class property marker、字面量兼容 marker，以及 false/dynamic marker 的 `ATOMUIGEN036` 诊断。
-11. 静态 Part 默认 route、RuntimeCreated 缺失 route、非法 route token 和 route 末尾 class 不一致的 `ATOMUIGEN027` 诊断。
+11. 静态 Part 默认 route、RuntimeCreated 缺失 route、非法 route token、route 末尾 class 不一致和多个 `>>` 的 `ATOMUIGEN027` 诊断。
 12. `Nesting()`、多段 `/template/`、`Child()` 的 Fluent Selector 生成结果，以及 owner selector 由外层 Style 提供的约束。
 13. `x:SetterTargetType` 显式保留、StyleType identity 冲突和 canonical XML namespace 去重。

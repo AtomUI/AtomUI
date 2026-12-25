@@ -10,15 +10,15 @@ public partial class WindowShowCase : GalleryReactiveUserControl<WindowViewModel
 {
     public const string LanguageId = nameof(WindowShowCase);
 
-    private readonly Dictionary<Type, AtomUIWindow> _openDemoWindows = new();
+    // The desktop lifetime keeps visible windows alive. A Closed handler capturing this page
+    // would keep the entire showcase alive after navigation.
+    private readonly Dictionary<Type, WeakReference<AtomUIWindow>> _openDemoWindows = new();
 
     public WindowShowCase()
     {
         InitializeComponent();
     }
 
-    // An open demo window of the same kind is only activated, not created again; closing removes it from
-    // the registry so that it can be opened again.
     private void ShowDemoWindow<TDemoWindow>(Func<TDemoWindow> factory)
         where TDemoWindow : AtomUIWindow
     {
@@ -28,15 +28,15 @@ public partial class WindowShowCase : GalleryReactiveUserControl<WindowViewModel
     private void ShowDemoWindow<TDemoWindow>(Func<TDemoWindow> factory, AvaloniaWindow? owner)
         where TDemoWindow : AtomUIWindow
     {
-        if (_openDemoWindows.TryGetValue(typeof(TDemoWindow), out var opened) && opened.IsVisible)
+        if (_openDemoWindows.TryGetValue(typeof(TDemoWindow), out var reference) &&
+            reference.TryGetTarget(out var opened) && opened.IsVisible)
         {
             opened.Activate();
             return;
         }
 
         var window = factory();
-        window.Closed += (_, _) => _openDemoWindows.Remove(typeof(TDemoWindow));
-        _openDemoWindows[typeof(TDemoWindow)] = window;
+        _openDemoWindows[typeof(TDemoWindow)] = new WeakReference<AtomUIWindow>(window);
         if (owner is not null)
         {
             window.Show(owner);

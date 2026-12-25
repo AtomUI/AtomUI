@@ -53,8 +53,13 @@ internal sealed class PopupConfirmContainer : TemplatedControl
             static (container, args) => container.HandleButtonClick(args));
     }
 
+    // Anchors the popup.icon, popup.title, popup.description and popup.actions routes of PopupConfirm: this container is
+    // the content of the flyout presenter that carries semantic-popup-root.
+    private const string ScopeClass = "semantic-scope-confirm";
+
     public PopupConfirmContainer()
     {
+        Classes.Add(ScopeClass);
         PseudoClasses.Set(PopupConfirmPseudoClass.EmptyContent, true);
     }
 

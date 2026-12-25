@@ -19,7 +19,7 @@
                                             Classes.semantic-popup-root="True"
                                             IsArrowVisible="{TemplateBinding CurrentArrowVisible}"
                                             ArrowPosition="{TemplateBinding ArrowPosition}">
-                        <atom:TourStepsView Name="StepsView"
+                        <atom:TourStepsView Name="StepsView" Classes.semantic-scope-steps="True"
                                             ItemsSource="{Binding Steps, RelativeSource={RelativeSource TemplatedParent}}"
                                             StyleType="{TemplateBinding CurrentStyleType}"
                                             Indicator="{TemplateBinding Indicator}"/>

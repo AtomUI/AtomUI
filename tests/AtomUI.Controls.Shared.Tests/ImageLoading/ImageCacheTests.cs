@@ -107,17 +107,30 @@ public class ImageCacheTests
     [Fact]
     public void Snapshot_Index_Rejects_An_Older_Completion()
     {
-        var index = new ImageSourceSnapshotIndex();
+        var index = new ImageSourceSnapshotIndex(maxEntries: 2);
         var sourceKey = new ImageSourceKey("source", "partition");
-        var olderGeneration = index.BeginResolution(sourceKey);
-        var newerGeneration = index.BeginResolution(sourceKey);
-        var older = CreateSnapshot(sourceKey, "old", olderGeneration);
-        var newer = CreateSnapshot(sourceKey, "new", newerGeneration);
+        using var olderRead = index.BeginResolution(sourceKey);
+        var older = CreateSnapshot(sourceKey, "old", olderRead.Generation);
+        ImageSourceSnapshot newer;
+        using (var newerRead = index.BeginResolution(sourceKey))
+        {
+            newer = CreateSnapshot(sourceKey, "new", newerRead.Generation);
+            index.TryCommit(newer).ShouldBeTrue();
+        }
 
-        index.TryCommit(newer).ShouldBeTrue();
         index.TryCommit(older).ShouldBeFalse();
         index.TryGet(sourceKey, out var current).ShouldBeTrue();
         current.ShouldBe(newer);
+
+        var other = new ImageSourceKey("other", "partition");
+        index.TryCommit(CreateSnapshot(other, "other", 10)).ShouldBeTrue();
+        index.TryGet(sourceKey, out _).ShouldBeTrue();
+        index.TryCommit(CreateSnapshot(new ImageSourceKey("third", "p2"), "third", 11)).ShouldBeTrue();
+        index.TryGet(other, out _).ShouldBeFalse();
+        index.TryCommit(CreateSnapshot(new ImageSourceKey("fourth", "p2"), "fourth", 12)).ShouldBeTrue();
+        index.TryGet(sourceKey, out _).ShouldBeFalse();
+        index.TryCommit(older).ShouldBeFalse();
+        index.RemoveIfNotNewer(sourceKey, olderRead.Generation).ShouldBeFalse();
     }
 
     [Fact]

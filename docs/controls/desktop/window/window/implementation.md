@@ -18,7 +18,7 @@
 - `src/AtomUI.Desktop.Controls/Window/Chrome/WindowsWindowChromeManager.cs`
 - `src/AtomUI.Desktop.Controls/Window/Chrome/MacOSWindowChromeManager.cs`
 - `src/AtomUI.Desktop.Controls/Window/MacStandardWindowButtons.cs`
-- `src/AtomUI.Desktop.Controls/Window/MediaBreakPointThemeBootstrapper.cs`
+- `src/AtomUI.Controls/MediaQuery/MediaBreakPointIndicator.cs`
 - `src/AtomUI.Desktop.Controls/Window/ReactiveWindow.cs`
 - `src/AtomUI.Desktop.Controls/Window/FullScreenTitleBarMode.cs`
 - `src/AtomUI.Desktop.Controls/Window/Themes/FullScreenTitleBarHostTheme.axaml`
@@ -55,6 +55,7 @@
 - `Window/Utils` 承载 Window 模板内部视觉 helper 和 Desktop drawn decorations 反射边界，例如 visible frame clip、managed resize grip、全屏标题栏宿主及其显隐状态机与 `DynamicDependency` 标注；这些类型是 internal 协作对象，不是用户 API。
 - `AtomUI.Native` 只执行已经确定后端之后的底层平台调用，例如 XCB input region、Xlib geometry、Wayland `wl_surface.set_input_region`。X11 shadow 输入区订阅策略和 resize band 仍属于 `X11WindowChromeManager`，不下沉到 Native。
 - Theme 文件负责静态视觉结构、template part、selector 和资源绑定。
+- 三套窗口模板都把 `MediaBreakPointIndicator` 放在全局查询面板的第一项。面板把同一可用宽度交给指示器，指示器在测量时按主题快照的 Screen 最小值与最大值计算断点。主题资源变化后即使宽度不变也重新测量。保留面板的 `Container.Name` 与 `Container.Sizing` 供应用查询，窗口主题本身不注入全树查询。
 - Token 文件只提供组件视觉变量，不保存实例状态。
 - Gallery 文件只展示用法和示例，不作为运行时逻辑 owner。
 

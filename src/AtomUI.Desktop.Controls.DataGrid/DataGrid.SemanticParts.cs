@@ -24,7 +24,9 @@ namespace AtomUI.Desktop.Controls;
     ContractType = typeof(Border),
     Since = "6.2.0")]
 // A column header cell in the column header row. One per column, created at runtime.
-// DataGridHeaderCellStyle applies to every column header cell.
+// DataGridHeaderCellStyle applies to every column header cell. The route keeps ">>": a header cell is a logical
+// child of the column headers presenter, but in group header mode it is the content of a DataGridHeaderViewItem,
+// so no single parent chain reaches both.
 [SemanticPart(
     "header.cell",
     SelectorClass = "semantic-header-cell",
@@ -50,21 +52,24 @@ namespace AtomUI.Desktop.Controls;
     ContractType = typeof(DataGridRowsPresenter),
     Since = "6.2.0")]
 // A data row in the body. One per displayed row, created at runtime.
-// DataGridBodyRowStyle applies to every data row.
+// DataGridBodyRowStyle applies to every data row. Rows and row group headers are logical children of the rows
+// presenter, so the route steps through it with ">" and does not reach the rows of a DataGrid nested in a row.
 [SemanticPart(
     "body.row",
     SelectorClass = "semantic-body-row",
-    SelectorRoute = ">> .semantic-body-row",
+    SelectorRoute = "/template/ .semantic-body-wrapper > .semantic-body-row",
     ContractType = typeof(TemplatedControl),
     Cardinality = SemanticPartCardinality.Multiple,
     RuntimeCreated = true,
     Since = "6.2.0")]
 // A data cell of a row. One per column in every displayed row, created at runtime.
-// DataGridBodyCellStyle applies to every data cell.
+// DataGridBodyCellStyle applies to every data cell. Cells are logical children of the cells presenter in the row
+// template, which carries semantic-scope-cells. Every step names one parent: a ">>" step would keep a class
+// activator for every ancestor of every node in the grid.
 [SemanticPart(
     "body.cell",
     SelectorClass = "semantic-body-cell",
-    SelectorRoute = ">> .semantic-body-row >> .semantic-body-cell",
+    SelectorRoute = "/template/ .semantic-body-wrapper > .semantic-body-row /template/ .semantic-scope-cells > .semantic-body-cell",
     ContractType = typeof(DataGridCell),
     Cardinality = SemanticPartCardinality.Multiple,
     RuntimeCreated = true,
@@ -94,11 +99,11 @@ namespace AtomUI.Desktop.Controls;
     Cardinality = SemanticPartCardinality.Multiple,
     Since = "6.2.0")]
 // A page item inside a Pagination control, created at runtime.
-// DataGridPaginationItemStyle applies to every page item.
+// DataGridPaginationItemStyle applies to every page item. The route follows the item route of Pagination itself.
 [SemanticPart(
     "pagination.item",
     SelectorClass = "semantic-item",
-    SelectorRoute = ">> .semantic-pagination-root >> .semantic-item",
+    SelectorRoute = "/template/ .semantic-pagination-root /template/ .semantic-scope-nav > .semantic-item",
     ContractType = typeof(ContentControl),
     Cardinality = SemanticPartCardinality.Multiple,
     RuntimeCreated = true,

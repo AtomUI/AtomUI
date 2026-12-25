@@ -191,7 +191,7 @@ Select 是唯一 Semantic owner，公开 13 个 Semantic Part（语义对齐：`
 | Owner | `Select` |
 | Part | `item` |
 | Selector | `.semantic-item` |
-| SelectorRoute | `>> .semantic-scope-tags >> .semantic-item` |
+| SelectorRoute | `/template/ .semantic-scope-tags /template/ .semantic-scope-tag-panel > .semantic-item` |
 | Style Type | `SelectItemStyle` |
 | ContractType | `Tag` |
 | Cardinality | `Multiple` |
@@ -211,7 +211,7 @@ Select 是唯一 Semantic owner，公开 13 个 Semantic Part（语义对齐：`
 | Owner | `Select` |
 | Part | `itemContent` |
 | Selector | `.semantic-item-content` |
-| SelectorRoute | `>> .semantic-scope-tags >> .semantic-item /template/ .semantic-item-content` |
+| SelectorRoute | `/template/ .semantic-scope-tags /template/ .semantic-scope-tag-panel > .semantic-item /template/ .semantic-item-content` |
 | Style Type | `SelectItemContentStyle` |
 | ContractType | `TextBlock` |
 | Cardinality | `Single` |
@@ -231,7 +231,7 @@ Select 是唯一 Semantic owner，公开 13 个 Semantic Part（语义对齐：`
 | Owner | `Select` |
 | Part | `itemRemove` |
 | Selector | `.semantic-item-remove` |
-| SelectorRoute | `>> .semantic-scope-tags >> .semantic-item /template/ .semantic-item-remove` |
+| SelectorRoute | `/template/ .semantic-scope-tags /template/ .semantic-scope-tag-panel > .semantic-item /template/ .semantic-item-remove` |
 | Style Type | `SelectItemRemoveStyle` |
 | ContractType | `IconButton` |
 | Cardinality | `Single` |
@@ -271,7 +271,7 @@ Select 是唯一 Semantic owner，公开 13 个 Semantic Part（语义对齐：`
 | Owner | `Select` |
 | Part | `popup.list` |
 | Selector | `.semantic-popup-list` |
-| SelectorRoute | `/template/ .semantic-popup-root >> .semantic-popup-list` |
+| SelectorRoute | `/template/ .semantic-popup-root > .semantic-popup-list` |
 | Style Type | `SelectPopupListStyle` |
 | ContractType | `Control` |
 | Cardinality | `Single` |
@@ -291,7 +291,7 @@ Select 是唯一 Semantic owner，公开 13 个 Semantic Part（语义对齐：`
 | Owner | `Select` |
 | Part | `popup.listItem` |
 | Selector | `.semantic-popup-list-item` |
-| SelectorRoute | `/template/ .semantic-popup-root >> .semantic-popup-list-item` |
+| SelectorRoute | `/template/ .semantic-popup-root > .semantic-popup-list > .semantic-popup-list-item` |
 | Style Type | `SelectPopupListItemStyle` |
 | ContractType | `TemplatedControl` |
 | Cardinality | `Multiple` |
@@ -304,7 +304,7 @@ Select 是唯一 Semantic owner，公开 13 个 Semantic Part（语义对齐：`
 | 相关 Token | SelectToken（OptionPadding、HeaderHeight、OptionSelectedBg） |
 | 稳定性 | stable since 6.2.0 |
 
-`ContractType` 不参与 selector 匹配，只约束 `x:SetterTargetType` 与兼容性下界；实现节点为 internal 类型时，
+`ContractType` 给出 `x:SetterTargetType` 的类型下界。生成器据此排除不兼容的样式键。实现节点为 internal 类型时，
 公共契约承诺到最低 public 基类（`input`→`TextBox`、`item`→`Tag`、`popup.list`→`Control`、
 `popup.listItem`→`TemplatedControl`）。
 
@@ -320,7 +320,11 @@ Select 是唯一 Semantic owner，公开 13 个 Semantic Part（语义对齐：`
   注入，生成器豁免宿主模板 marker 校验，由控件行为测试兜底。
 - `itemContent` / `itemRemove` 的路由经中间跳步 `.semantic-item` 承转：该跳步是同控件已声明的
   RuntimeCreated 部件 `item`（ContractType=`Tag`），生成器以 sibling 部件的 ContractType 继续解析主题链
-  至 `TagTheme` 完成静态校验；运行时按 descendant + `/template/` 命中标签实例的模板节点。
+  至 `TagTheme` 完成静态校验；运行时按 `/template/` 命中标签实例的模板节点。
+- 标签路由逐级前进，不使用 `>>`：标签框（`.semantic-scope-tags`）在 owner 模板内，标签面板
+  （`.semantic-scope-tag-panel`，`SelectWrapPanel` 与响应式模式的 `SelectMaxTagAwarePanel` 两处）在标签框模板内，
+  标签是面板的逻辑子节点。`>>` 会让 owner 子树中每个节点为每个逻辑祖先保留 class activator，并命中嵌套在
+  owner 内容中的同类控件的标签；逐级路由只在这条链上的节点保留 activator，也不进入嵌套 owner。
 - `popup.root` 是 `PART_Popup` 的静态直接子节点，承载弹层内容根视觉；`popup.list` 由代码在
   `EnsurePopupContent` 中装入该根节点，其 `TemplatedParent` 显式设为 Select，保证跨视觉根路由可达。
 

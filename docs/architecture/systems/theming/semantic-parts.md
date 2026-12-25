@@ -135,7 +135,8 @@ public sealed class DescriptionsContentStyle : Style
 - `> .semantic-*`：当前节点的直接 logical parent 必须匹配前一段。
 - `>> .semantic-*`：沿逻辑祖先链的后代匹配。既用于 `CrossNestedOwners=true` 的跨嵌套部件（跨入嵌套控件的可视子树，
   见 3.3.1），也用于 `CrossVisualRoot=true` 且目标节点经 Popup `PlacementTarget` 挂在 owner 逻辑树上的独立宿主弹层
-  （见 9.2）。
+  （见 9.2）。一条路由至多一个 `>>`（生成器报 `ATOMUIGEN027`），只用于越过未知深度或视觉根到达首个锚点；锚点之后
+  用 `.semantic-scope-*` 标记中间节点并以 `/template/`、`>` 逐级前进（成本见第 12 节）。
 
 不允许普通空格 descendant、类型、`:is(...)`、Name、`PART_*`、属性 selector 或非 `.semantic-*` class。路由最后一段
 必须是 Part 自身的 `SelectorClass`。只用于路由、不单独发布为 Part 的中间 marker 统一使用 `.semantic-scope-*`；它们是稳定
@@ -188,13 +189,14 @@ Avalonia Setter 依赖目标 AvaloniaProperty 的 owner 类型。每个 Part 因
 - 允许完整替换的 public 子 Control 使用自身 public 类型。
 - Popup frame 如果公开 Border 能力，可以承诺 `Border`。
 
-`ContractType` 具有三个职责：
+`ContractType` 定义部件类型下界，供以下场景使用。
 
 1. 作为用户 Semantic Style 的 `x:SetterTargetType`，供 AXAML 编译器解析 Setter property。
 2. 作为生成器验证 marker 节点类型兼容性的下界。
 3. 作为文档、Gallery 和工具描述 Part 可稳定设置属性范围的类型元数据。
+4. 为生成器提供候选类型的约束，过滤与该部件不兼容的 Avalonia 样式类型。
 
-`ContractType` **不参与 Part selector 匹配**，不得作为 `.semantic-*` 前缀。完整用法为：
+用户声明专用 Style 时，部件身份仍由 class 和 route 决定。不要手写类型限定的 `.semantic-*` 选择器。
 
 ```xml
 <Style Selector="atom|Button.semantic-demo">
@@ -204,11 +206,13 @@ Avalonia Setter 依赖目标 AvaloniaProperty 的 owner 类型。每个 Part 因
 </Style>
 ```
 
-Avalonia 的裸类型 selector 是精确 `StyleKey` 匹配，因此 `Control.semantic-icon` 不表示“任意 Control 派生类型”，
-无法稳定命中 `Icon`、`IconPresenter` 等不同实现。`:is(Control).semantic-icon` 可以匹配派生类型，但会把 Setter
-类型上下文编码进 Part 身份，也不能消除 class selector 的动态激活成本，因此不作为 AtomUI 公共 Semantic Part 写法。
+Avalonia 的裸类型 selector 精确匹配 `StyleKey`。`Control.semantic-icon` 会漏掉不同的图标实现。
+只用 class 时，Avalonia 会给当前没有该 class 的候选节点也安装动态监听。生成器在最后一个 class 前可插入
+`:is(...)`，让 Avalonia 在分配监听前剔除无关类型。选择的范围必须覆盖该部件所有实现使用的 `StyleKey`。
+例如 `SkeletonTitle` 以 `SkeletonLine` 为样式键，两者都属于 `TemplatedControl`。详见
+[生成器规则](../../../modules/generator/semantic-part-generator.md#33-生成-semantic-style)。
 
-生成 Style 的 Selector 末端仍是 class-only selector，没有可供 Setter 推断的目标类型；包含 Setter 的 Semantic Style
+筛选范围可能比 Setter 的目标类型更宽，也可能完全省略。包含 Setter 的 Semantic Style
 必须显式声明 `x:SetterTargetType`。该指令是用户 AXAML 中可见的编译期契约，只参与 Setter property 解析，不参与 Selector
 匹配，不是 Part identity，不改变样式优先级。AtomUI 不修改 Avalonia 12 编译器，也不对该指令做 lowering、自动注入或隐藏。
 
@@ -248,7 +252,7 @@ namespace 只是合法别名，引用程序集的等价映射也不能替代当�
 另一生成候选、当前程序集已有类型，或 canonical XML namespace 下可见的引用程序集 public 类型占用同一 identity 时，
 生成器以 generation-blocking diagnostic 拒绝受影响 Control，不能静默改名或选择任一候选。
 
-生成 Style 只封装 `Nesting()` 和完整 `SelectorRoute`；owner 类型由外层普通 Style 的 selector 负责，不保存 Setter、不创建 Style 实例缓存，也不隐藏
+生成 Style 封装 `Nesting()`、完整 `SelectorRoute` 和可选的候选类型筛选；owner 类型由外层普通 Style 的 selector 负责，不保存 Setter、不创建 Style 实例缓存，也不隐藏
 `x:SetterTargetType`。生成类型名称或 CLR namespace 是公共 AXAML API。
 
 ### 3.6 Cardinality
@@ -364,8 +368,7 @@ Nesting()
   + compiled SelectorRoute
 ```
 
-Owner 类型由外层普通 Style 的 selector 保护，不把 `ContractType` 编码进生成 selector。生成器将 route 的
-`/template/`、`>` 和 class token 静态转换为 Avalonia Fluent Selector 调用；运行时不解析 route 字符串。
+Owner 类型由外层普通 Style 的 selector 保护。生成器把 route 的 `/template/`、`>`、`>>`、class token 和可选的类型筛选静态转换为 Avalonia Fluent Selector 调用。运行时不解析 route 字符串。
 
 ### 5.2 全局、局部与实例作用域
 
@@ -634,7 +637,7 @@ marker 声明在动态创建的 View 模板内，也不得为此引入运行时 
 - `popup.root`——弹层框体（模板内 `PopupFrame`，marker 直接标注在宿主模板上）；
 - `popup.list`——候选列表区（模板内的列表 Control）；
 - `popup.listItem`——候选项，`Multiple` + `RuntimeCreated`，marker 由列表控件在容器创建时注入（见 8.3），
-  并以 `popup.list` 的 SelectorClass 作为路由锚点（如 `/template/ .semantic-popup-list >> .semantic-popup-list-item`）。
+  并以 `popup.list` 的 SelectorClass 作为路由锚点（如 `/template/ .semantic-popup-list > .semantic-popup-list-item`）。
 
 Gallery 语义预览需要钉住弹层常开（如 AutoComplete 的 `IsDropDownOpen=true` + `IsPopupPinnedOpen=true`）才能解析
 `popup.*`。产品控件在首次打开前 relay pin 请求，light-dismiss 的有效值及对应注册由共享 Popup 维护：
@@ -775,6 +778,10 @@ Semantic Part 的默认固定成本是确保公开节点和必要路由节点具
 - AtomUI 内置 ControlTheme 不使用 `.semantic-*` 实现默认视觉，继续使用内部精确 selector、属性和 Token。
 - semantic marker 使用静态 `Classes.semantic-*="True"` 在模板创建时设置，运行期间不根据状态动态增删。
 - 一个 Part 的多个 Setter 合并在同一个 Style 中，避免重复 class activator。
+- 路由优先使用 `/template/` 与 `>`：它们只检查一个 `TemplatedParent` 或 logical parent，只有链上的节点保留 activator。
+  `>>` 在其左侧部分能到达的每个节点上，为每个逻辑祖先各保留一个 class activator；`/template/ X >> Y` 让 owner
+  子树中每个节点保留 1 + 2 ×（owner 模板祖先数）个 activator。因此一条路由至多一个 `>>`，且只在必须越过未知深度
+  或视觉根时使用，并在声明旁写明原因。
 - Application 与大范围 StyleHost 的 Semantic Style 必须使用 owner scope；高密度场景优先缩小 StyleHost 范围。
 - 虚拟化 ItemContainer、DataGrid cell 等高频实例在开放或使用 Semantic Style 前必须验证 marker 数量、候选节点数、
   class listener 数量和回收释放。

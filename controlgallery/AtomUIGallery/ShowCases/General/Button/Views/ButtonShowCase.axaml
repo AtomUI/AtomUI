@@ -152,16 +152,10 @@
                                     <DockPanel>
                                         <atom:FlexPanel Wrap="Wrap" JustifyContent="Center" AlignItems="Center"
                                                 ColumnSpacing="5" RowSpacing="8" DockPanel.Dock="Top"
-                                                Container.Name="SizeOptions" Container.Sizing="Width">
-                                            <atom:FlexPanel.Styles>
-                                                <ContainerQuery Name="SizeOptions" Query="max-width: 380">
-                                                    <Style Selector="atom|OptionButtonGroup">
-                                                        <Setter Property="SizeType" Value="Small" />
-                                                    </Style>
-                                                </ContainerQuery>
-                                            </atom:FlexPanel.Styles>
+                                                Name="SizeOptions">
                                             <atom:TextBlock VerticalAlignment="Center" Text="{product:ButtonShowCaseLangResource P2TextExpandDirection}" />
                                             <atom:OptionButtonGroup ButtonStyle="Outline"
+                                                    SizeType="{Binding #SizeOptions.Bounds.Width, Converter={x:Static viewModels:ButtonShowCase.OptionGroupSize}}"
                                                     OptionChecked="HandleButtonSizeTypeOptionChecked">
                                                 <atom:OptionButton IsChecked="True" Content="{product:ButtonShowCaseLangResource P2ContentLarge}" />
                                                 <atom:OptionButton Content="{product:ButtonShowCaseLangResource P2ContentDefault}" />

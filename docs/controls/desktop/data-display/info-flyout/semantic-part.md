@@ -83,7 +83,7 @@ owner 的 `FlyoutHostTheme` 模板内。marker 的注入策略如下：
 | Owner | `FlyoutHost` |
 | Part | `popup.container` |
 | Selector | `.semantic-popup-container` |
-| SelectorRoute | `>> .semantic-popup-root >> .semantic-popup-container` |
+| SelectorRoute | `>> .semantic-popup-root /template/ .semantic-popup-container` |
 | Style Type | `FlyoutHostPopupContainerStyle` |
 | ContractType | `Border` |
 | Cardinality | `Single` |
@@ -103,7 +103,7 @@ owner 的 `FlyoutHostTheme` 模板内。marker 的注入策略如下：
 | Owner | `FlyoutHost` |
 | Part | `popup.content` |
 | Selector | `.semantic-popup-content` |
-| SelectorRoute | `>> .semantic-popup-root >> .semantic-popup-content` |
+| SelectorRoute | `>> .semantic-popup-root /template/ .semantic-popup-content` |
 | Style Type | `FlyoutHostPopupContentStyle` |
 | ContractType | `ContentPresenter` |
 | Cardinality | `Single` |
@@ -123,7 +123,7 @@ owner 的 `FlyoutHostTheme` 模板内。marker 的注入策略如下：
 | Owner | `FlyoutHost` |
 | Part | `popup.arrow` |
 | Selector | `.semantic-popup-arrow` |
-| SelectorRoute | `>> .semantic-popup-root >> .semantic-popup-arrow` |
+| SelectorRoute | `>> .semantic-popup-root /template/ .semantic-popup-arrow` |
 | Style Type | `FlyoutHostPopupArrowStyle` |
 | ContractType | `ArrowIndicator` |
 | Cardinality | `Single` |
@@ -170,7 +170,9 @@ owner 的 `FlyoutHostTheme` 模板内。marker 的注入策略如下：
 Popup 根里的 `FlyoutPresenter`，但它在**逻辑树**上仍是 `FlyoutHost` 的后代
 （`FlyoutPresenter → Popup → 锚点/Content → FlyoutHost`），因此 `>>` 后代路由能跨越视觉根命中弹层
 节点。这是与 DatePicker / TimePicker / TreeSelect 等把弹层静态放进 owner 模板、用 `/template/`
-锚点的控件不同的地方——InfoFlyout 因此选择后代路由而非模板路由。
+锚点的控件不同的地方——InfoFlyout 因此选择后代路由而非模板路由。只有 `popup.root` 这一步使用 `>>`；
+`popup.container`、`popup.content`、`popup.arrow` 是 `FlyoutPresenter` 的模板节点，路由从 `popup.root` 经一个
+`/template/` 到达，避免弹层与触发内容中的每个节点为每个逻辑祖先保留 class activator。
 
 Gallery 的 StyleClass 示例即用此契约：在外层普通 Style 上限定宿主类，内嵌生成的
 `FlyoutHostPopupXxxStyle` 定制对应槽位：
@@ -238,7 +240,7 @@ Gallery 的 StyleClass 示例即用此契约：在外层普通 Style 上限定�
 - 默认主题不消费 `.semantic-*` selector。
 - 运行时解析：钉住打开后 `popup.root` / `popup.container` / `popup.content` / `popup.arrow` 各落在
   正确的跨视觉根节点。
-- 生成的 `FlyoutHostPopupXxxStyle` 可编译并实例化（`Style` 派生类型），且经 `>>` 后代路由命中代码创建的
+- 生成的 `FlyoutHostPopupXxxStyle` 可编译并实例化（`Style` 派生类型），且经 `popup.root` 的 `>>` 与其后的 `/template/` 命中代码创建的
   跨视觉根弹层节点（§4）。
 - Gallery Semantic Parts Tab 延迟创建 Preview，弹层钉住常开，5 个 Part 均可解析高亮（跨视觉根弹层根由
   `SemanticPartPreview.AdditionalRoots` 显式注册）。

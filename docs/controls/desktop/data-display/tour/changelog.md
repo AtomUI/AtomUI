@@ -2,6 +2,10 @@
 
 本文档记录 Tour 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-25
+
+- 遮罩按 Tour 的逻辑子节点匹配，步骤部件通过步骤视图、步骤容器和各自的模板定位。容器清理时移除步骤标记，避免复用后残留。
+
 ## 2026-12-18
 
 - `IsTargetInteractionEnabled` 和 `IsScrollIntoViewEnabled` 分别改名为 `IsInteractive`、`IsAutoScrollEnabled`。遮罩显隐仍使用 `IsMaskVisible`。

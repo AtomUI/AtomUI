@@ -92,7 +92,8 @@ def build(args):
     untracked = subprocess.check_output(['git', 'ls-files', '--others', '--exclude-standard', '--', *checked_paths], cwd=source, text=True).splitlines()
     if any(path.endswith(('.cs', '.props', '.targets')) for path in untracked):
         raise RuntimeError('Untracked source could enter the managed compiler build')
-    reader_names = ['ConditionalRegistrationManifest.cs', 'ConditionalRegistrationMetadata.cs', 'RegistrationContractJson.cs', 'ConditionalRegistrationSnapshot.cs']
+    reader_names = ['ConditionalRegistrationManifest.cs', 'ConditionalRegistrationMetadata.cs', 'RegistrationContractJson.cs',
+                    'ConditionalRegistrationSnapshot.cs', 'Native8Exports.cs']
     recipe_files = [pathlib.Path(__file__).resolve(), MODULE / 'upstream.json', *sorted((MODULE / 'Adapter').glob('*.cs')),
         *(REGISTRATION / name for name in reader_names), REGISTRATION / 'Native8Invocation.cs']
     recipe = dict(sourceCommit=commit, sourceRoot=str(source), hostRid=host_rid, managedOnly=args.managed_only,
@@ -111,7 +112,14 @@ def build(args):
     host_os, host_arch = ('', '') if args.managed_only else args.host_rid.rsplit('-', 1)
     suffix = '.dll' if host_os == 'win' else '.dylib' if host_os == 'osx' else '.so'
     prefix = '' if host_os == 'win' else 'lib'
-    for name in ([] if args.managed_only else [prefix + 'jitinterface_' + host_arch + suffix, prefix + 'objwriter' + suffix]):
+    helpers = []
+    if not args.managed_only:
+        # On Windows the SDK's managed compiler and its native helpers share the same extension.
+        helpers = [prefix + 'jitinterface_' + host_arch + suffix, prefix + 'objwriter' + suffix]
+        helpers.extend(path.name for path in native.glob(prefix + 'clrjit_*_' + host_arch + suffix))
+        if host_os in ('linux', 'linux-musl'):
+            helpers.extend(['libc++.so.1', 'libc++abi.so.1'])
+    for name in helpers:
         if not (native / name).is_file():
             raise RuntimeError('Missing matching native compiler dependency: ' + name)
     generated = output / 'build'
@@ -207,7 +215,11 @@ def build(args):
         {""")
     modified = replace_once(modified,
         '        private static int Main(string[] args) =>',
-        '        private static int Main(string[] args) =>\n            RegistrationInputBootstrap.TryCleanup(args, out int cleanupExit) ? cleanupExit :')
+        '''        private static int Main(string[] args) =>
+            RegistrationInputBootstrap.TryCleanup(args, out int cleanupExit) ? cleanupExit :
+            RunCompiler(RegistrationInputBootstrap.ReadArguments(args));
+
+        private static int RunCompiler(string[] args) =>''')
     (generated / 'Program.cs').write_text(modified)
     (generated / 'driver.patch').write_text(''.join(difflib.unified_diff(original.splitlines(True), modified.splitlines(True), fromfile='a/src/coreclr/tools/aot/ILCompiler/Program.cs', tofile='b/src/coreclr/tools/aot/ILCompiler/Program.cs')))
     (generated / 'SharedStrings.cs').write_text('''namespace ILLink.Shared
@@ -270,16 +282,16 @@ def build(args):
     if result.returncode:
         print((output / 'build-host.log').read_text()[-16000:])
         return result.returncode
-    for path in ([] if args.managed_only else native.glob('*' + suffix)):
-        shutil.copy2(path, host / path.name)
     resolved_dotnet = shutil.which(args.dotnet) or args.dotnet
     if not args.managed_only:
+        for name in helpers:
+            shutil.copy2(native / name, host / name)
         if host_os == 'win':
-            launcher = '@echo off\r\n"' + str(resolved_dotnet) + '" "' + str(host / 'ilc.dll') + '" %*\r\n'
-            (tools / 'ilc.cmd').write_text(launcher)
+            launcher = '@echo off\r\n"' + str(resolved_dotnet) + '" exec --roll-forward Major "' + str(host / 'ilc.dll') + '" %*\r\n'
+            (tools / 'ilc.cmd').write_bytes(launcher.encode())
         else:
             import shlex
-            launcher = '#!/bin/sh\nexec ' + shlex.quote(resolved_dotnet) + ' ' + shlex.quote(str(host / 'ilc.dll')) + ' "$@"\n'
+            launcher = '#!/bin/sh\nexec ' + shlex.quote(resolved_dotnet) + ' exec --roll-forward Major ' + shlex.quote(str(host / 'ilc.dll')) + ' "$@"\n'
             (tools / 'ilc').write_text(launcher)
             (tools / 'ilc').chmod(0o755)
     hashes = {}

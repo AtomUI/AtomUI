@@ -19,6 +19,17 @@ internal sealed record RegistrationInputPlan(IReadOnlyDictionary<string, string>
 internal static class RegistrationInputBootstrap
 {
     internal static Native8Invocation Invocation { get; private set; }
+
+    internal static string[] ReadArguments(string[] arguments)
+    {
+        if (arguments.Length != 0 || Environment.GetEnvironmentVariable("ATOMUI_ILC8_FROZEN_CHILD") != "1")
+        {
+            return arguments;
+        }
+        return JsonSerializer.Deserialize<string[]>(Console.OpenStandardInput()) ??
+            throw new InvalidDataException("Missing frozen compiler arguments.");
+    }
+
     internal static bool TryCleanup(string[] arguments, out int exitCode)
     {
         exitCode = 0;
@@ -189,16 +200,22 @@ internal static class RegistrationInputBootstrap
             }
             // The initial process is only a parser/copier. All analysis and code generation
             // execute in the frozen bundle with official matching native helpers.
-            var start = new ProcessStartInfo(Environment.ProcessPath) { UseShellExecute = false };
+            var start = new ProcessStartInfo(Environment.ProcessPath) { UseShellExecute = false, RedirectStandardInput = true };
+            // A new dotnet process does not inherit the launcher's runtime selection on SDK-only hosts.
+            start.ArgumentList.Add("exec");
+            start.ArgumentList.Add("--roll-forward");
+            start.ArgumentList.Add("Major");
             start.ArgumentList.Add(frozenHost);
-            foreach (string argument in effectiveArguments)
-            {
-                start.ArgumentList.Add(argument);
-            }
             start.Environment.Remove("ATOMUI_ILC8_PREPARE_ROOT");
             start.Environment["ATOMUI_ILC8_INPUTS"] = Path.GetFullPath(supplied);
             start.Environment["ATOMUI_ILC8_FROZEN_CHILD"] = "1";
             using Process child = Process.Start(start) ?? throw new InvalidOperationException("Cannot start frozen compiler host");
+            // Expanded SDK arguments can exceed the Windows command line limit. Pass the exact parsed tokens
+            // through a private pipe so the frozen child never reads a mutable response file a second time.
+            using (var input = child.StandardInput.BaseStream)
+            {
+                JsonSerializer.Serialize(input, effectiveArguments);
+            }
             child.WaitForExit();
             Environment.Exit(child.ExitCode);
         }

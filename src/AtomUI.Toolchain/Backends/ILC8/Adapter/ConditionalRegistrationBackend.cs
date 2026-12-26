@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text.Json;
+using AtomUI.Build.Tasks.Registration;
 using ILCompiler.DependencyAnalysis;
 using ILCompiler.DependencyAnalysisFramework;
 using Internal.IL;
@@ -21,9 +22,11 @@ internal sealed class ConditionalRegistrationBackend : ILProvider, ICompilationR
     private readonly string _inputPath;
     private readonly MethodDesc _trimmedGetter;
     private readonly string _receiptSymbol;
-    private readonly AtomUI.Build.Tasks.Registration.Native8Invocation _invocation;
+    private readonly Native8Format _format;
+    private readonly Native8Invocation _invocation;
     private string _objectFile;
-    public IEnumerable<string> ExportSymbols(IEnumerable<string> symbols) => (symbols ?? Array.Empty<string>()).Append(_receiptSymbol);
+    public IEnumerable<string> ExportSymbols(IEnumerable<string> symbols) =>
+        (symbols ?? Array.Empty<string>()).Append(_format == Native8Format.Pe ? _receiptSymbol + ",DATA" : _receiptSymbol);
 
 
     public ILProvider PreinitializationView { get; }
@@ -42,6 +45,13 @@ internal sealed class ConditionalRegistrationBackend : ILProvider, ICompilationR
         _invocation = RegistrationInputBootstrap.Invocation ?? throw new InvalidDataException("Missing caller invocation");
         _invocation.RequireExact(binding.ReportPath, "analysis.json");
         _receiptSymbol = "__atomui_compile_" + _invocation.Id;
+        _format = context.Target.OperatingSystem switch
+        {
+            TargetOS.Linux => Native8Format.Elf,
+            TargetOS.OSX => Native8Format.MachO,
+            TargetOS.Windows => Native8Format.Pe,
+            _ => throw new InvalidDataException($"Unsupported Native8 target OS {context.Target.OperatingSystem}.")
+        };
         foreach (RegistrationDefinitions.Group group in _groups)
         {
             group.Table = new RegistrationTableNode(group);
@@ -161,7 +171,7 @@ internal sealed class ConditionalRegistrationBackend : ILProvider, ICompilationR
     public void CompleteCompilation(string exportsFile)
     {
         if (string.IsNullOrEmpty(exportsFile) || !File.Exists(exportsFile) ||
-            !File.ReadAllLines(exportsFile).Contains("_" + _receiptSymbol, StringComparer.Ordinal))
+            !Native8Exports.HasSingleReceipt(File.ReadAllLines(exportsFile), _receiptSymbol, _format))
         {
             throw new InvalidDataException("Controlled native compilation requires its receipt in the exports list");
         }

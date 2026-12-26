@@ -10,14 +10,17 @@
 正式包包含 net8.0、net10.0 与 net11.0（需 SDK 11 或更高版本构建）。普通非裁剪程序使用完整注册；裁剪程序必须由实际
 ILLink/ILC 依赖图选择注册片段。禁止全包保留、源代码使用清单、独立近似调用图和 ILLink 预分析替代 ILC。
 
-实现仍处于完整平台交付验收前。net8 发布按目标框架自动选择兼容后端，非官方或主版本不符的引擎立即失败。
+net8 发布按目标框架自动选择兼容后端，非官方或主版本不符的引擎立即失败。
 不设置 SDK 或补丁版本白名单：托管裁剪接受 SDK 选择的官方 ILLink 8.x（Tasks 与引擎须同一补丁），原生发布接受 SDK
 恢复的官方 ILC 8.x native helper；8.0.27→8.0.34 的 ILC/ILLink 源码与 JIT-EE 接口未变。工具宿主按 Major 前滚，
-只装 .NET 11 运行时也可执行。原生接线仍限定 macOS arm64 工具宿主，以及 osx-arm64 / osx-x64 完整应用目标。
+只装 .NET 11 运行时也可执行。原生发布适用于 .NET 8 NativeAOT 正式支持的桌面单模块可执行程序。
+Windows、macOS、Linux（glibc 和 musl）均覆盖 x64 与 arm64。宿主 RID 决定 SDK 工具包，目标架构决定要加载的 JIT。
+跨架构编译要求同一操作系统上已安装目标链接器和原生库。
 已验证：SDK 11.0.100 / 10.0.403 下 osx-arm64 的 net8 托管裁剪（ILLink 8.0.34 / 8.0.33）与 Native8（8.0.27 托管编译器配
 ILC 8.0.34 / 8.0.33 native helper）均发布并运行。生成的 `PackageMetadata` 不带静态构造器，包定义等静态
 状态位于嵌套 `PackageState`（见[条件注册契约](../../reference/aot/conditional-registration-contract.md)）。
-Windows/Linux 原生消费和这些平台上的维护者编译器构建尚无验收证据，不能据本机成功宣布支持。
+[Native8 独立验证](../../../.github/workflows/verify-native8.yml)用同一批包逐一检查八个 RID 的原生发布和运行结果。
+同架构消费验证不覆盖交叉编译。
 Browser 仍采用 .NET 10；不新增 net8 Browser 宿主。
 
 ## 定义与依赖闭包
@@ -50,7 +53,7 @@ ILC8 的按需机制专项也使用实际 ConditionalRecord、输入格式 2 和
 
 托管裁剪与原生发布按框架及 `PublishTrimmed` / `PublishAot` 自动分流，不再需要 net8 专用选择开关。
 现代框架只能选择官方引擎；完整规则见[框架分流](../../modules/toolchain/framework-routing.md)。
-消费者使用包内工具，无需下载或构建 runtime 源码；工具宿主要求 .NET 10，最终应用仍使用官方 .NET 8 runtime。
+消费者使用包内工具，无需下载或构建 runtime 源码；工具宿主面向 .NET 10，允许主版本前滚。最终应用仍使用官方 .NET 8 runtime。
 
 发布输入格式 2 冻结最终实现 DLL、PDB、根规则、引用、自定义步骤及其声明的依赖、配置和工具。
 实际引擎参数重定向到这些副本；记录 hash 后继续读取原路径不构成冻结。内容缓存可以共享，每次发布的报告、
@@ -62,7 +65,8 @@ ReadyToRun 和单文件路径分别记录编译/封装输入与输出；单文�
 
 原生编译器的托管 bundle 与 SDK 恢复的官方 native helper 合成受控工具域；runtime、CoreLib 和 native helper
 保持官方版本。每次调用由 SDK 生成 GUID，object、exports、输入报告和 executable 放入该调用独立目录。
-linked 阶段固定首次验证 hash，published 阶段核对调用身份、原始回执身份和实际发布副本，不能重新认证被改写的副本。
+linked 阶段核对目标架构，从 ELF 动态符号表、Mach-O 导出树或 PE 导出目录解析本次编译的符号，核对该地址的数据并保存首次验证的哈希。
+published 阶段核对目标 RID、调用身份、原始回执身份和实际发布副本，不能重新认证被改写的副本。
 清理只处理本次拥有的路径，拒绝越界与符号链接跳转。当前每次启用后端的 publish 都重新编译，避免 SDK 时间戳漏算额外输入。
 
 ## .NET 10 消费 net8-only 包

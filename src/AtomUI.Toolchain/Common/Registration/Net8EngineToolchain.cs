@@ -9,7 +9,6 @@ internal static class Net8EngineToolchain
     internal const int EngineMajor = 8;
     internal const string BackendCapability = "atomui-illink8-v1";
     private const string MicrosoftPublicKeyToken = "31BF3856AD364E35";
-    private const string NativeCompilerPackageId = "runtime.osx-arm64.microsoft.dotnet.ilcompiler";
 
     internal static bool IsSupportedLinker(string identity, string informationalVersion)
     {
@@ -35,10 +34,11 @@ internal static class Net8EngineToolchain
         OfficialTypeMapToolchain.TryParseVersion(linkerInformationalVersion, out var linker) &&
         tasks == linker;
 
-    internal static bool IsSupportedNativeCompilerPackage(string packageDirectory)
+    internal static bool IsSupportedNativeCompilerPackage(string packageDirectory, string hostRid)
     {
         var package = new DirectoryInfo(Path.TrimEndingDirectorySeparator(packageDirectory));
-        return string.Equals(package.Parent?.Name, NativeCompilerPackageId, StringComparison.OrdinalIgnoreCase) && IsEngineVersion(package.Name);
+        return string.Equals(package.Parent?.Name, $"runtime.{hostRid}.microsoft.dotnet.ilcompiler", StringComparison.OrdinalIgnoreCase) &&
+               IsEngineVersion(package.Name);
     }
 
     internal static bool IsEngineVersion(string informationalVersion) =>

@@ -20,6 +20,8 @@ All notable changes to AtomUI are documented in this file.
 - Performance
   - Reduce style subscriptions for Semantic Parts and window breakpoints. Simplify DataGrid and FormItem templates.
   - Limit image source snapshots to `EncodedMemoryCacheEntries` and release tracking data for idle cache partitions.
+- NativeAOT
+  - Fix `ATOMUIREG008` when publishing .NET 8 desktop applications outside macOS Arm64. AtomUI now selects the SDK tools for the build host and verifies the native executable for the target architecture.
 - Building from source
   - Command-line Debug builds target .NET 11 with SDK 11 and .NET 10 with SDK 10. Release packages still support .NET 8, 10 and 11.
   - The desktop Gallery runs on .NET 11 and ships separately from the NuGet packages.

@@ -1,0 +1,117 @@
+name: Verify .NET 8 NativeAOT
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['fix/toolchain-*']
+    paths:
+      - .github/workflows/verify-native8.yml
+      - build/AtomUI.Registration.Native8.targets
+      - build/AtomUI.Build.Tasks.Process.cs
+      - src/AtomUI.Toolchain/Backends/ILC8/**
+      - src/AtomUI.Toolchain/Common/Registration/**
+      - src/AtomUI.Toolchain/Tasks/Native8*.cs
+      - tests/AtomUI.Registration.Fixtures/verify_package_diagnostics.py
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+  PYTHONUTF8: '1'
+
+jobs:
+  pack:
+    name: Build one package set
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - name: Build local packages
+        shell: pwsh
+        run: ./scripts/BuildNuGetPackages.ps1 -BuildType Release -PackageOutputDir "$env:RUNNER_TEMP/packages"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Native8-packages
+          path: ${{ runner.temp }}/packages/*.nupkg
+          if-no-files-found: error
+          retention-days: 3
+
+  verify:
+    needs: pack
+    name: Publish and run ${{ matrix.rid }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { rid: linux-x64, runner: ubuntu-latest }
+          - { rid: linux-arm64, runner: ubuntu-24.04-arm }
+          - { rid: linux-musl-x64, runner: ubuntu-latest }
+          - { rid: linux-musl-arm64, runner: ubuntu-24.04-arm }
+          - { rid: osx-x64, runner: macos-26-intel }
+          - { rid: osx-arm64, runner: macos-latest }
+          - { rid: win-x64, runner: windows-latest }
+          - { rid: win-arm64, runner: windows-11-arm }
+    env:
+      EXPECTED_RID: ${{ matrix.rid }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: Native8-packages
+          path: ${{ runner.temp }}/packages
+      - uses: actions/setup-dotnet@v5
+        if: "!startsWith(matrix.rid, 'linux-musl-')"
+        with:
+          dotnet-version: 11.0.x
+      - name: Verify on the native runner
+        if: "!startsWith(matrix.rid, 'linux-musl-')"
+        shell: pwsh
+        run: |
+          if ($IsMacOS) {
+            $env:LIBRARY_PATH = "$(brew --prefix openssl@3)/lib:$(brew --prefix)/lib"
+          }
+          $python = if ($IsWindows) { 'python' } else { 'python3' }
+          & $python tests/AtomUI.Registration.Fixtures/verify_package_diagnostics.py `
+            --packages "$env:RUNNER_TEMP/packages" --expected-rid $env:EXPECTED_RID `
+            --framework net8.0 --mode aot --output "$env:RUNNER_TEMP/n8"
+      - name: Verify on Alpine with the runner's CPU architecture
+        if: startsWith(matrix.rid, 'linux-musl-')
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH=tests/AtomUI.Registration.Fixtures
+          python3 -c 'import json, verify_package_diagnostics as d; print(json.dumps(d.package_contract()))' > "$RUNNER_TEMP/contract.json"
+          mkdir "$RUNNER_TEMP/alpine"
+          docker run --rm -e EXPECTED_RID -e DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=0 \
+            -v "$GITHUB_WORKSPACE:/repo:ro" -v "$RUNNER_TEMP/packages:/packages:ro" \
+            -v "$RUNNER_TEMP/contract.json:/contract.json:ro" -v "$RUNNER_TEMP/alpine:/results" \
+            -w /repo mcr.microsoft.com/dotnet/sdk:11.0-alpine sh -ec '
+              apk add --no-cache clang build-base zlib-dev file python3 icu-libs icu-data-full
+              python3 tests/AtomUI.Registration.Fixtures/verify_package_diagnostics.py \
+                --packages /packages --package-contract /contract.json --expected-rid "$EXPECTED_RID" \
+                --framework net8.0 --mode aot --output /results/n8'
+      - name: Retain consumer results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: Native8-${{ matrix.rid }}
+          path: |
+            ${{ runner.temp }}/n8/*.log
+            ${{ runner.temp }}/n8/results.json
+            ${{ runner.temp }}/alpine/n8/*.log
+            ${{ runner.temp }}/alpine/n8/results.json
+          if-no-files-found: error
+          retention-days: 7

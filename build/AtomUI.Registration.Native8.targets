@@ -36,7 +36,7 @@
     <Target Name="AtomUIPrepareNative8Registration" BeforeTargets="IlcCompile"
             Condition="'$(_AtomUINative8Registration)' == 'true'">
         <!-- SDK and servicing versions are not gated; PrepareNative8RegistrationTask admits the official ILC 8.x helpers. -->
-        <Error Condition="'$(TargetFramework)' != 'net8.0' or '$(TrimMode)' != 'full'"
+        <Error Condition="'$(_AtomUIRegistrationFrameworkFamily)' != 'Net8Compatibility' or '$(TrimMode)' != 'full'"
                Code="ATOMUIREG008" Text="Native8 registration requires net8.0 and full trimming." />
         <Error Condition="'$(NativeLib)' != '' or '$(IlcMultiModule)' == 'true' or '$(ExportsFile)' == ''"
                Code="ATOMUIREG008" Text="Native8 registration currently verifies whole-program executables with the SDK exports file." />
@@ -73,7 +73,7 @@
         <PropertyGroup><CppLinker>$(_AtomUINative8OriginalLinker)</CppLinker></PropertyGroup>
         <AtomUI.Build.Tasks.VerifyNative8RegistrationTask TaskAssembly="$(AtomUIBuildTasksAssembly)" DotNetPath="$(DOTNET_HOST_PATH)"
             ReceiptPointer="$(_AtomUINative8ReceiptPointer)" NativeObject="$(NativeObject)"
-            ExportsFile="$(ExportsFile)" NativeBinary="$(NativeBinary)" Phase="linked"
+            ExportsFile="$(ExportsFile)" NativeBinary="$(NativeBinary)" Phase="linked" TargetRid="$(RuntimeIdentifier)"
             InvocationId="$(_AtomUINative8InvocationId)" OwnedRoot="$(_AtomUINative8OwnedRoot)">
             <Output TaskParameter="LinkedReceiptHash" PropertyName="_AtomUINative8LinkedReceiptHash" />
             <Output TaskParameter="VerifiedReceipt" PropertyName="AtomUINative8VerifiedReceipt" />
@@ -82,7 +82,7 @@
     <Target Name="AtomUIVerifyPublishedNative8Registration" AfterTargets="CopyNativeBinary" Condition="'$(_AtomUINative8Registration)' == 'true'">
         <AtomUI.Build.Tasks.VerifyNative8RegistrationTask TaskAssembly="$(AtomUIBuildTasksAssembly)" DotNetPath="$(DOTNET_HOST_PATH)"
             ReceiptPointer="$(_AtomUINative8ReceiptPointer)" NativeObject="$(NativeObject)"
-            ExportsFile="$(ExportsFile)" NativeBinary="$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(PublishDir)', '$(TargetName)$(NativeBinaryExt)'))" Phase="published"
+            ExportsFile="$(ExportsFile)" NativeBinary="$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(PublishDir)', '$(TargetName)$(NativeBinaryExt)'))" Phase="published" TargetRid="$(RuntimeIdentifier)"
             InvocationId="$(_AtomUINative8InvocationId)" OwnedRoot="$(_AtomUINative8OwnedRoot)" ExpectedLinkedReceiptHash="$(_AtomUINative8LinkedReceiptHash)">
             <Output TaskParameter="VerifiedReceipt" PropertyName="AtomUINative8VerifiedReceipt" />
         </AtomUI.Build.Tasks.VerifyNative8RegistrationTask>

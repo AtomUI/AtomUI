@@ -13,6 +13,10 @@ namespace AtomUI.Build.Tasks;
 public sealed class VerifyNative8RegistrationTask : RegistrationBuildTask
 {
     /// <summary>
+    /// Target runtime identifier used to check the export format and the linked executable.
+    /// </summary>
+    [Required] public string TargetRid { get; set; } = string.Empty;
+    /// <summary>
     /// Identifier of the native compilation invocation: a caller-generated lowercase GUID of 32 hex digits. The
     /// compilation receipt, the analysis report, the linked proof and the exported compilation symbol must all
     /// carry it.
@@ -46,13 +50,13 @@ public sealed class VerifyNative8RegistrationTask : RegistrationBuildTask
     /// </summary>
     [Required] public string NativeObject { get; set; } = string.Empty;
     /// <summary>
-    /// Export list of the native compilation, one symbol per line. It must lie under <see cref="OwnedRoot" /> and
+    /// Export list or linker version script. It must lie under <see cref="OwnedRoot" /> and
     /// match the path and hash in the analysis report, and contain the compilation export exactly once.
     /// </summary>
     [Required] public string ExportsFile { get; set; } = string.Empty;
     /// <summary>
     /// The native executable to verify. In the <c>linked</c> phase it is the image the SDK just linked: it must be
-    /// under <see cref="OwnedRoot" />, be a thin 64-bit Mach-O executable and export the receipt symbol with the
+    /// under <see cref="OwnedRoot" />, be a 64-bit Mach-O, ELF or PE executable and export the receipt symbol with the
     /// symbol's own name stored at the exported address. In the <c>published</c> phase it is the published copy,
     /// given as an absolute path that contains no link and byte-identical to the verified linked image.
     /// </summary>
@@ -163,7 +167,9 @@ public sealed class VerifyNative8RegistrationTask : RegistrationBuildTask
                 throw new InvalidDataException("Native object or export list does not match this invocation.");
             }
             string symbol = result.GetProperty("ReceiptSymbol").GetString()!;
-            if (symbol != "__atomui_compile_" + InvocationId || System.IO.File.ReadAllLines(ExportsFile).Count(line => line == "_" + symbol) != 1)
+            var target = Native8Platform.FromRid(TargetRid);
+            if (symbol != "__atomui_compile_" + InvocationId ||
+                !Native8Exports.HasSingleReceipt(System.IO.File.ReadAllLines(ExportsFile), symbol, target.Format))
             {
                 throw new InvalidDataException("Missing caller-bound compilation export.");
             }
@@ -182,6 +188,7 @@ public sealed class VerifyNative8RegistrationTask : RegistrationBuildTask
                 using var linked = JsonDocument.Parse(System.IO.File.ReadAllBytes(linkedPath));
                 var proof = linked.RootElement;
                 if (proof.GetProperty("invocationId").GetString() != InvocationId || proof.GetProperty("stage").GetString() != "sdk-link-verified" ||
+                    proof.GetProperty("targetRid").GetString() != TargetRid ||
                     proof.GetProperty("binaryHash").GetString() != binaryHash || proof.GetProperty("reportHash").GetString() != Hash(reportPath) ||
                     proof.GetProperty("objectHash").GetString() != Hash(NativeObject) || proof.GetProperty("exportsHash").GetString() != Hash(ExportsFile))
                 {
@@ -209,15 +216,28 @@ public sealed class VerifyNative8RegistrationTask : RegistrationBuildTask
                 throw new InvalidDataException("Published copy has no independently verified linked image.");
             }
             byte[] native = System.IO.File.ReadAllBytes(NativeBinary);
-            MachOReceipt.Verify(native, "_" + symbol, Encoding.ASCII.GetBytes(symbol));
-            RegistrationFiles.CreateJson(linkedPath, new { format = 2, invocationId = InvocationId, backend = "AtomUI.Registration.ILC8", stage = "sdk-link-verified",
+            switch (target.Format)
+            {
+                case Native8Format.Elf:
+                    Native8ElfReceipt.Verify(native, target, symbol);
+                    break;
+                case Native8Format.Pe:
+                    Native8PeReceipt.Verify(native, target, symbol);
+                    break;
+                case Native8Format.MachO:
+                    MachOReceipt.Verify(native, target, "_" + symbol, Encoding.ASCII.GetBytes(symbol));
+                    break;
+                default:
+                    throw new InvalidDataException("Unsupported Native8 image format.");
+            }
+            RegistrationFiles.CreateJson(linkedPath, new { format = 2, invocationId = InvocationId, targetRid = TargetRid, backend = "AtomUI.Registration.ILC8", stage = "sdk-link-verified",
                 reportPath, reportHash = Hash(reportPath), inputPath = inputsPath, objectPath = NativeObject, objectHash = Hash(NativeObject),
                 exportsPath = ExportsFile, exportsHash = Hash(ExportsFile), binaryPath = NativeBinary, binaryHash, receiptSymbol = symbol });
             VerifiedReceipt = linkedPath;
             LinkedReceiptHash = Hash(linkedPath);
             return true;
         }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or InvalidDataException or JsonException or InvalidOperationException or KeyNotFoundException or OverflowException)
+        catch (Exception error) when (error is BadImageFormatException or IOException or UnauthorizedAccessException or ArgumentException or InvalidDataException or JsonException or InvalidOperationException or KeyNotFoundException or OverflowException)
         {
             invocation?.DeleteOwned(ownedCleanup);
             VerifiedReceipt = LinkedReceiptHash = string.Empty;
@@ -230,11 +250,12 @@ public sealed class VerifyNative8RegistrationTask : RegistrationBuildTask
 
 internal static class MachOReceipt
 {
-    internal static void Verify(byte[] bytes, string symbol, byte[] payload)
+    internal static void Verify(byte[] bytes, Native8Platform target, string symbol, byte[] payload)
     {
         uint U32(int offset) => BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(offset, 4));
         ulong U64(int offset) => BinaryPrimitives.ReadUInt64LittleEndian(bytes.AsSpan(offset, 8));
-        if (bytes.Length < 32 || U32(0) != 0xfeedfacf || U32(12) != 2)
+        var cpuType = target.Architecture == "arm64" ? 0x0100000cu : 0x01000007u;
+        if (bytes.Length < 32 || U32(0) != 0xfeedfacf || U32(4) != cpuType || U32(12) != 2)
         {
             throw new InvalidDataException("Native8 delivery requires a thin 64-bit Mach-O executable.");
         }

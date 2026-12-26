@@ -22,6 +22,8 @@ AtomUI 的重要变更记录在此文件中。
 - 性能
   - 减少语义部件样式和窗口断点的监听开销，精简 DataGrid 与 FormItem 模板。
   - 图片来源快照数受 `EncodedMemoryCacheEntries` 限制，空闲缓存分区的跟踪记录会及时释放。
+- NativeAOT
+  - 修复在 macOS Arm64 以外的主机上发布 .NET 8 桌面应用时出现的 `ATOMUIREG008`。AtomUI 现在按构建主机选择 SDK 工具，按目标架构校验原生可执行文件。
 - 源码构建
   - 命令行 Debug 构建在 SDK 11 下默认使用 .NET 11，在 SDK 10 下使用 .NET 10。正式包仍支持 .NET 8、10 和 11。
   - 桌面 Gallery 使用 .NET 11，与 NuGet 包独立发布。

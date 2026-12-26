@@ -26,20 +26,19 @@ public sealed class PrepareNative8RegistrationTask : RegistrationBuildTask
     /// </summary>
     [Required] public string ManagedCompilerBundle { get; set; } = string.Empty;
     /// <summary>
-    /// Directory of the SDK-restored <c>runtime.osx-arm64.microsoft.dotnet.ilcompiler</c> 8.x package. The native
+    /// Directory of the SDK-restored ILCompiler 8.x package for <see cref="HostRid" />. The native
     /// helpers <c>libjitinterface</c>, <c>libobjwriter</c> and the JIT for <see cref="TargetRid" /> are read from
     /// its <c>tools</c> subdirectory.
     /// </summary>
     [Required] public string IlcHostPackagePath { get; set; } = string.Empty;
     /// <summary>
-    /// Runtime identifier of the build host. It must be <c>osx-arm64</c>, and the process must run on macOS ARM64;
-    /// any other host or target fails the task. It is part of <see cref="HostFingerprint" />.
+    /// Runtime identifier of the build host. It must match the process running this task and is part of
+    /// <see cref="HostFingerprint" />.
     /// </summary>
     [Required] public string HostRid { get; set; } = string.Empty;
     /// <summary>
-    /// Runtime identifier that the native compilation targets, <c>osx-arm64</c> or <c>osx-x64</c>. It selects the
-    /// JIT helper that is copied from <see cref="IlcHostPackagePath" /> and is part of
-    /// <see cref="HostFingerprint" />.
+    /// Selects the target JIT from <see cref="IlcHostPackagePath" />. The host and target must use the same
+    /// operating system, with a native linker and libraries for the target architecture.
     /// </summary>
     [Required] public string TargetRid { get; set; } = string.Empty;
     /// <summary>
@@ -73,7 +72,7 @@ public sealed class PrepareNative8RegistrationTask : RegistrationBuildTask
     /// </summary>
     [Required] public string NativeObject { get; set; } = string.Empty;
     /// <summary>
-    /// Path of the export list that the native compilation produces, one symbol per line. It must lie under
+    /// Path of the export list or linker version script that the native compilation produces. It must lie under
     /// <see cref="OwnedRoot" /> and is passed to the cleanup command that the launchers run after a failure.
     /// </summary>
     [Required] public string ExportsFile { get; set; } = string.Empty;
@@ -140,11 +139,11 @@ public sealed class PrepareNative8RegistrationTask : RegistrationBuildTask
                 created.Add(invocationFile);
                 JsonSerializer.Serialize(stream, new { format = 2, invocationId = InvocationId, ownedRoot = invocation.Root });
             }
-            if (!OperatingSystem.IsMacOS() || RuntimeInformation.ProcessArchitecture != Architecture.Arm64 ||
-                HostRid != "osx-arm64" || TargetRid is not ("osx-arm64" or "osx-x64"))
+            if (HostRid != RuntimeInformation.RuntimeIdentifier)
             {
-                throw new InvalidDataException("Native8 opt-in is verified only on osx-arm64 hosts targeting osx-arm64 or osx-x64.");
+                throw new InvalidDataException($"Native8 host {HostRid} differs from the build process {RuntimeInformation.RuntimeIdentifier}.");
             }
+            var helpers = Native8Platform.GetNativeHelpers(HostRid, TargetRid);
             var bundle = Path.GetFullPath(ManagedCompilerBundle);
             var nativePackage = Path.TrimEndingDirectorySeparator(Path.GetFullPath(IlcHostPackagePath));
             var expectedNames = ManagedFiles.Append("atomui-ilc8-capability.json").ToHashSet(StringComparer.Ordinal);
@@ -164,9 +163,9 @@ public sealed class PrepareNative8RegistrationTask : RegistrationBuildTask
             {
                 throw new InvalidDataException("Unknown native compiler capability or upstream version.");
             }
-            if (!Net8EngineToolchain.IsSupportedNativeCompilerPackage(nativePackage))
+            if (!Net8EngineToolchain.IsSupportedNativeCompilerPackage(nativePackage, HostRid))
             {
-                throw new InvalidDataException($"Native8 requires SDK-restored runtime.osx-arm64.microsoft.dotnet.ilcompiler 8.x; found {nativePackage}.");
+                throw new InvalidDataException($"Native8 requires SDK-restored runtime.{HostRid}.microsoft.dotnet.ilcompiler 8.x; found {nativePackage}.");
             }
             var files = new SortedDictionary<string, byte[]>(StringComparer.Ordinal);
             foreach (string name in expectedNames)
@@ -183,8 +182,7 @@ public sealed class PrepareNative8RegistrationTask : RegistrationBuildTask
                 }
                 files.Add("host/" + name, bytes);
             }
-            foreach (string name in new[] { "libjitinterface_arm64.dylib", "libobjwriter.dylib",
-                         TargetRid == "osx-arm64" ? "libclrjit_universal_arm64_arm64.dylib" : "libclrjit_unix_x64_arm64.dylib" })
+            foreach (string name in helpers)
             {
                 files.Add("host/" + name, File.ReadAllBytes(Path.Combine(nativePackage, "tools", name)));
             }
@@ -192,9 +190,19 @@ public sealed class PrepareNative8RegistrationTask : RegistrationBuildTask
             PrepareInputsRoot = Path.Combine(root, "inputs");
             ReceiptPointer = invocation.File("receipt.json");
             string[] cleanupArguments = [invocation.Root, InvocationId, NativeObject, ExportsFile, NativeBinary];
-            string failed = FailureCleanup(Path.GetFullPath(DotNetHostPath), cleanupArguments);
-            files.Add("tools/ilc", Encoding.UTF8.GetBytes(CreateCompilerLauncher(Path.GetFullPath(DotNetHostPath), cleanupArguments)));
-            files.Add("tools/native-linker", Encoding.UTF8.GetBytes(LauncherPrologue + Quote(NativeLinker) + " \"$@\"" + failed));
+            var dotnet = Path.GetFullPath(DotNetHostPath);
+            var linker = OperatingSystem.IsWindows() ? "native-linker.cmd" : "native-linker";
+            if (OperatingSystem.IsWindows())
+            {
+                files.Add("tools/ilc.cmd", Encoding.UTF8.GetBytes(CreateWindowsLauncher(dotnet, cleanupArguments)));
+                files.Add("tools/" + linker, Encoding.UTF8.GetBytes(CreateWindowsLauncher(dotnet, cleanupArguments, NativeLinker)));
+            }
+            else
+            {
+                string failed = FailureCleanup(dotnet, cleanupArguments);
+                files.Add("tools/ilc", Encoding.UTF8.GetBytes(CreateCompilerLauncher(dotnet, cleanupArguments)));
+                files.Add("tools/" + linker, Encoding.UTF8.GetBytes(LauncherPrologue + Quote(NativeLinker) + " \"$@\"" + failed));
+            }
             var state = JsonSerializer.Serialize(new { format = 1, HostRid, TargetRid,
                 files = files.Select(file => new { path = file.Key, sha256 = Hash(file.Value) }).ToArray() });
             HostFingerprint = Hash(Encoding.UTF8.GetBytes(state));
@@ -211,7 +219,7 @@ public sealed class PrepareNative8RegistrationTask : RegistrationBuildTask
                     }
                 });
             ScopedIlcToolsPath = Path.Combine(destination, "tools") + Path.DirectorySeparatorChar;
-            ScopedNativeLinkerPath = Path.Combine(destination, "tools", "native-linker");
+            ScopedNativeLinkerPath = Path.Combine(destination, "tools", linker);
             return true;
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or InvalidDataException or JsonException or InvalidOperationException or KeyNotFoundException)
@@ -220,6 +228,25 @@ public sealed class PrepareNative8RegistrationTask : RegistrationBuildTask
             ScopedIlcToolsPath = ScopedNativeLinkerPath = PrepareInputsRoot = ReceiptPointer = HostFingerprint = string.Empty;
             return Fail("ATOMUIREG008", error);
         }
+    }
+
+    // The SDK invokes ilc without a suffix through cmd.exe. Preserve the tool's exit status across cleanup.
+    internal static string CreateWindowsLauncher(string dotnet, IEnumerable<string> cleanupArguments, string? linker = null)
+    {
+        static string Argument(string value)
+        {
+            if (value.IndexOfAny(['"', '\r', '\n']) >= 0)
+            {
+                throw new InvalidDataException("Invalid Windows tool path.");
+            }
+            return "\"" + value.Replace("%", "%%") + "\"";
+        }
+        var compiler = Argument(dotnet) + " exec --roll-forward Major \"%~dp0..\\host\\ilc.dll\"";
+        var command = linker is null ? compiler : Argument(linker);
+        return "@echo off\r\nsetlocal DisableDelayedExpansion\r\n" + command + " %*\r\n" +
+               "set \"status=%errorlevel%\"\r\nif \"%status%\"==\"0\" exit /b 0\r\n" +
+               compiler + " --atomui-cleanup-invocation " + string.Join(" ", cleanupArguments.Select(Argument)) +
+               "\r\nexit /b %status%\r\n";
     }
 
     private const string LauncherPrologue = "#!/bin/sh\nbase=$(CDPATH= cd -- \"$(dirname -- \"$0\")/..\" && pwd)\n";

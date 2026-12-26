@@ -629,20 +629,18 @@ namespace AtomUI.Build.Tasks
         /// </summary>
         public string ManagedCompilerBundle { get; set; } = string.Empty;
         /// <summary>
-        /// Directory of the SDK-restored <c>runtime.osx-arm64.microsoft.dotnet.ilcompiler</c> 8.x package. The
+        /// Directory of the SDK-restored ILCompiler 8.x package for <see cref="HostRid" />. The
         /// native helpers <c>libjitinterface</c>, <c>libobjwriter</c> and the JIT for
         /// <see cref="TargetRid" /> are read from its <c>tools</c> subdirectory.
         /// </summary>
         public string IlcHostPackagePath { get; set; } = string.Empty;
         /// <summary>
-        /// Runtime identifier of the build host. It must be <c>osx-arm64</c>, and the process must run on macOS
-        /// ARM64; any other host or target fails the task. It is part of <see cref="HostFingerprint" />.
+        /// Runtime identifier of the build host. It must match the worker process and is part of <see cref="HostFingerprint" />.
         /// </summary>
         public string HostRid { get; set; } = string.Empty;
         /// <summary>
-        /// Runtime identifier that the native compilation targets, <c>osx-arm64</c> or <c>osx-x64</c>. It
-        /// selects the JIT helper that is copied from <see cref="IlcHostPackagePath" /> and is part of
-        /// <see cref="HostFingerprint" />.
+        /// Selects the target JIT from <see cref="IlcHostPackagePath" />. The host and target must use the same
+        /// operating system, with a native linker and libraries for the target architecture.
         /// </summary>
         public string TargetRid { get; set; } = string.Empty;
         /// <summary>
@@ -663,7 +661,7 @@ namespace AtomUI.Build.Tasks
         /// </summary>
         public string NativeObject { get; set; } = string.Empty;
         /// <summary>
-        /// Path of the export list that the native compilation produces, one symbol per line. It must lie under
+        /// Path of the export list or linker version script that the native compilation produces. It must lie under
         /// <see cref="OwnedRoot" /> and is passed to the cleanup command that the launchers run after a failure.
         /// </summary>
         public string ExportsFile { get; set; } = string.Empty;
@@ -727,6 +725,10 @@ namespace AtomUI.Build.Tasks
     public sealed class VerifyNative8RegistrationTask : IsolatedBuildTask
     {
         /// <summary>
+        /// Target runtime identifier used to check the export format and the linked executable.
+        /// </summary>
+        public string TargetRid { get; set; } = string.Empty;
+        /// <summary>
         /// Path of the compilation receipt, the invocation's <c>receipt.json</c>. The native compilation task
         /// wrote it for this invocation: it must carry the invocation's identifier and name the analysis report
         /// with its hash.
@@ -738,7 +740,7 @@ namespace AtomUI.Build.Tasks
         /// </summary>
         public string NativeObject { get; set; } = string.Empty;
         /// <summary>
-        /// Export list of the native compilation, one symbol per line. It must lie under
+        /// Export list or linker version script of the native compilation. It must lie under
         /// <see cref="OwnedRoot" /> and match the path and hash in the analysis report, and contain the
         /// compilation export exactly once.
         /// </summary>

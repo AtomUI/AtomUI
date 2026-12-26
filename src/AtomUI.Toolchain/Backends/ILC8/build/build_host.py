@@ -220,8 +220,19 @@ def build(args):
             RunCompiler(RegistrationInputBootstrap.ReadArguments(args));
 
         private static int RunCompiler(string[] args) =>''')
-    (generated / 'Program.cs').write_text(modified)
-    (generated / 'driver.patch').write_text(''.join(difflib.unified_diff(original.splitlines(True), modified.splitlines(True), fromfile='a/src/coreclr/tools/aot/ILCompiler/Program.cs', tofile='b/src/coreclr/tools/aot/ILCompiler/Program.cs')))
+    # On Windows a default-size view spans the last virtual memory page. The resolver must expose only
+    # the actual file bytes to PEReader so both input hash checks cover exactly the frozen assembly.
+    context = source / 'src/coreclr/tools/Common/Compiler/CompilerTypeSystemContext.cs'
+    upstream_context = context.read_text(encoding='utf-8-sig')
+    bounded_context = replace_once(upstream_context,
+        'mappedFile.CreateViewAccessor(0, 0, MemoryMappedFileAccess.Read)',
+        'mappedFile.CreateViewAccessor(0, fileStream.Length, MemoryMappedFileAccess.Read)')
+    with (generated / 'driver.patch').open('w', encoding='utf-8') as patch:
+        for path, before, after in [(driver, original, modified), (context, upstream_context, bounded_context)]:
+            (generated / path.name).write_text(after, encoding='utf-8')
+            relative = path.relative_to(source).as_posix()
+            patch.writelines(difflib.unified_diff(before.splitlines(True), after.splitlines(True),
+                                                  fromfile='a/' + relative, tofile='b/' + relative))
     (generated / 'SharedStrings.cs').write_text('''namespace ILLink.Shared
 {
     internal static class SharedStrings
@@ -250,6 +261,8 @@ def build(args):
     (generated / 'tool.props').write_text(props)
     (generated / 'tool.targets').write_text(f'''<Project>
 <ItemGroup Condition="'$(MSBuildProjectName)' == 'ILCompiler.Compiler'">
+<Compile Remove="../../Common/Compiler/CompilerTypeSystemContext.cs" />
+<Compile Include="{xml(generated)}/CompilerTypeSystemContext.cs" />
 <Compile Include="{xml(generated)}/SharedStrings.cs" />
 <EmbeddedResource Include="{xml(source)}/src/tools/illink/src/ILLink.Shared/SharedStrings.resx" Condition="false" />
 <EmbeddedResource Update="{xml(source)}/src/tools/illink/src/ILLink.Shared/SharedStrings.resx"><LogicalName>ILLink.Shared.SharedStrings.resources</LogicalName></EmbeddedResource>

@@ -39,6 +39,21 @@
         <Style Selector="^:vertical /template/ Track#PART_Track">
             <Setter Property="IsDirectionReversed" Value="True" />
         </Style>
+        <!-- Reserve the resting thickness even when Track hides the thumb for an empty range. -->
+        <Style Selector="^[AllowAutoHide=False]">
+            <Style Selector="^:vertical[IsLiteMode=False] /template/ Track#PART_Track">
+                <Setter Property="MinWidth" Value="{atom:ScrollViewerTokenResource NormalModeThumbThickness}" />
+            </Style>
+            <Style Selector="^:horizontal[IsLiteMode=False] /template/ Track#PART_Track">
+                <Setter Property="MinHeight" Value="{atom:ScrollViewerTokenResource NormalModeThumbThickness}" />
+            </Style>
+            <Style Selector="^:vertical[IsLiteMode=True] /template/ Track#PART_Track">
+                <Setter Property="MinWidth" Value="{atom:ScrollViewerTokenResource LiteModeThumbThickness}" />
+            </Style>
+            <Style Selector="^:horizontal[IsLiteMode=True] /template/ Track#PART_Track">
+                <Setter Property="MinHeight" Value="{atom:ScrollViewerTokenResource LiteModeThumbThickness}" />
+            </Style>
+        </Style>
         <Style Selector="^:vertical /template/ Border#Frame">
             <Setter Property="Margin" Value="{atom:ScrollViewerTokenResource ScrollBarContentVPadding}" />
         </Style>

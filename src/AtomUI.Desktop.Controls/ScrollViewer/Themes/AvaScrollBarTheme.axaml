@@ -34,6 +34,15 @@
         <Style Selector="^:vertical /template/ Track#PART_Track">
             <Setter Property="IsDirectionReversed" Value="True" />
         </Style>
+        <!-- Track measures only the thumb, which it hides when the scroll range is empty. -->
+        <Style Selector="^[AllowAutoHide=False]">
+            <Style Selector="^:vertical /template/ Track#PART_Track">
+                <Setter Property="MinWidth" Value="{atom:ScrollViewerTokenResource NormalModeThumbThickness}" />
+            </Style>
+            <Style Selector="^:horizontal /template/ Track#PART_Track">
+                <Setter Property="MinHeight" Value="{atom:ScrollViewerTokenResource NormalModeThumbThickness}" />
+            </Style>
+        </Style>
         <Style Selector="^:vertical /template/ Border#Frame">
             <Setter Property="Margin" Value="{atom:ScrollViewerTokenResource ScrollBarContentVPadding}" />
         </Style>

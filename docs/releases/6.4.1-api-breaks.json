@@ -1,0 +1,47 @@
+{
+  "baselines": {
+    "6.4.0": {
+      "control-templates": {
+        "package": "AtomUI.Desktop.Controls",
+        "verify": [
+          "partStyles",
+          "formMarks"
+        ]
+      },
+      "generated-groups": {
+        "review": {
+          "T:AtomUI.Generated.AtomUIControls.ControlPackageGroup_50147663B8F9D632": "T:AtomUI.Generated.AtomUIControls.ControlPackageGroup_92CC8BBCE32EDE45",
+          "T:AtomUI.Generated.AtomUIDesktopControls.ControlPackageGroup_48680DBCB13E19E8": "T:AtomUI.Generated.AtomUIDesktopControls.ControlPackageGroup_1F437747862949F3",
+          "T:AtomUI.Generated.AtomUIDesktopControlsColorPicker.ControlPackageGroup_15F545CA91E48925": "T:AtomUI.Generated.AtomUIDesktopControlsColorPicker.ControlPackageGroup_57E24C89FED31892",
+          "T:AtomUI.Generated.AtomUIDesktopControlsDataGrid.ControlPackageGroup_C84BBB12597CB47E": "T:AtomUI.Generated.AtomUIDesktopControlsDataGrid.ControlPackageGroup_41F13337B8573BA1",
+          "T:AtomUI.Generated.AtomUIDesktopControlsThemesShadcn.ControlPackageGroup_1452BFB5263147DB": "T:AtomUI.Generated.AtomUIDesktopControlsThemesShadcn.ControlPackageGroup_284E72C45A85EB90"
+        },
+        "verify": [
+          "rebuildRegistrations"
+        ]
+      },
+      "grid-templates": {
+        "package": "AtomUI.Desktop.Controls.DataGrid",
+        "verify": [
+          "nestedGrids",
+          "rowDropIndicator"
+        ]
+      },
+      "semantic-routes": {
+        "package": "AtomUI.Generator",
+        "verify": [
+          "compilePartStyles"
+        ]
+      },
+      "window-breakpoints": {
+        "package": "AtomUI.Controls",
+        "verify": [
+          "windowResize",
+          "themeSwitch"
+        ]
+      }
+    }
+  },
+  "schema": 1,
+  "target": "6.4.1"
+}

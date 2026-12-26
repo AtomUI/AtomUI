@@ -8,16 +8,14 @@ internal static class LocalizationStateVerification
     {
         try
         {
-            using var runtime = LocalizationScenarios.BuildRuntime(2, 8, 3);
+            const int catalogCount = 2;
+            const int unitCount = 8;
+            const int languageCount = 3;
+            using var runtime = LocalizationScenarios.BuildRuntime(catalogCount, unitCount, languageCount);
             var manager = runtime.LanguageManager;
-            var expectedSlots = manager.SupportedLanguages.Count * runtime.Registry.Catalogs.Sum(
-                static catalog => catalog.Units.Count);
-            var actualSlots = runtime.Snapshots.Count * runtime.Registry.Catalogs.Sum(
-                static catalog => catalog.Units.Count);
-
-            if (actualSlots != expectedSlots)
+            if (runtime.Snapshots.Count != 1 || !runtime.Snapshots.ContainsKey(LanguageTags.EnUS))
             {
-                Console.Error.WriteLine($"Localization verification failed: expected {expectedSlots} snapshot slots, got {actualSlots}.");
+                Console.Error.WriteLine("Localization verification failed: startup must cache only the en-US snapshot.");
                 return false;
             }
 
@@ -61,10 +59,23 @@ internal static class LocalizationStateVerification
                         $"Localization verification failed: manager state does not match the committed '{language.Value}' revision.");
                     return false;
                 }
+                if (runtime.Snapshots.Count != transitions + 1 || !runtime.Snapshots.ContainsKey(language))
+                {
+                    Console.Error.WriteLine($"Localization verification failed: unexpected snapshot cache after switching to '{language.Value}'.");
+                    return false;
+                }
                 if (!VerifyResolvedValue(runtime, $"{language.Value}:0:0", $"language '{language.Value}'"))
                 {
                     return false;
                 }
+            }
+
+            const int expectedSlots = catalogCount * unitCount * languageCount;
+            var actualSlots = runtime.Snapshots.Count * runtime.Registry.Catalogs.Sum(static catalog => catalog.Units.Count);
+            if (actualSlots != expectedSlots)
+            {
+                Console.Error.WriteLine($"Localization verification failed: expected {expectedSlots} snapshot slots, got {actualSlots}.");
+                return false;
             }
 
             if (resourceNotifications != transitions || languageEvents != transitions)
@@ -86,7 +97,7 @@ internal static class LocalizationStateVerification
     }
 
     private static bool VerifyResolvedValue(
-        LocalizationRuntime runtime,
+        LocalizationHost runtime,
         string expected,
         string context)
     {

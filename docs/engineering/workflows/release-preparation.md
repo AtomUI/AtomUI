@@ -4,8 +4,8 @@
 候选包的验收范围和放行条件由 [NuGet 发布质量门禁规范](release-quality-gates.md)统一规定。
 使用 `project-version-release` 技能时，须按两份规范核对本次发布的实际证据。
 
-**常规发布默认跳过独立演练。** 用户授权正式发布后，只触发一次 Release 工作流，在同一次运行中完成打包、
-六道门禁验收和推送。只有用户明确要求演练，或需要验证首次接入、门禁放行条件变更时，才另行演练。
+**正式发布只触发一次 Release 工作流。** 用户授权后，在同一次运行中完成打包、六道门禁验收、审批和推送。
+仅在用户明确要求时单独演练。
 
 ## 适用范围
 
@@ -178,9 +178,8 @@ NuGet 包到 nuget.org 的入口。推包使用 GitHub OIDC 换取临时 NuGet �
 
 ### 切换验收与失败重试
 
-1. 首次接入可信发布或更改门禁放行条件时，静态检查 workflow，然后以 `PublishToNuget=false` 演练一次。
-   核对完整包清单和 artifact，确认推送 Job 跳过。
-   验证从其他 ref 启动的发布、指向其他提交的 `TargetRef` 以及 `Debug` 发布均被拒绝。
+1. 首次接入可信发布或更改门禁放行条件时，静态检查 workflow，并验证从其他 ref 启动的发布、
+   指向其他提交的 `TargetRef` 以及 `Debug` 发布均被拒绝。
 2. 首次正式 OIDC 发布使用下一个已批准的新版本。推送前逐个核对目标包 ID 和版本，确认该版本尚未发布。
    推送后由工作流按清单向 [NuGet 包内容接口](https://learn.microsoft.com/en-us/nuget/api/package-base-address-resource)
    发送 HTTP HEAD 请求，确认各版本可用，并记录 Actions 运行及提交 SHA。

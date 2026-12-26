@@ -1,7 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+    <Import Project="../Performance.props" />
+
     <PropertyGroup>
-        <TargetFrameworks>$(AtomUIDevelopTargetFramework)</TargetFrameworks>
         <OutputType>WinExe</OutputType>
         <RootNamespace>AtomUI.StartupPerformance</RootNamespace>
         <AssemblyName>AtomUI.StartupPerformance</AssemblyName>

@@ -535,6 +535,7 @@
       "changes": [
         ".github/workflows/release-nuget-packages.yml",
         "scripts/verification/PackageBaseline.ps1",
+        "scripts/verification/PackageFrameworks.ps1",
         "scripts/verification/verify-package-layout*",
         "scripts/verification/package-layout-allowlist.json",
         "scripts/verification/verify-build-task-isolation.ps1"
@@ -677,6 +678,7 @@
         "scripts/NuGetPackageProjects.ps1",
         "scripts/verification/api-breaks/**",
         "scripts/verification/PackageBaseline.ps1",
+        "scripts/verification/PackageFrameworks.ps1",
         "scripts/verification/verify-package-layout*",
         "scripts/verification/package-layout-allowlist.json",
         "scripts/verification/verify-build-task-isolation.ps1",
@@ -990,7 +992,7 @@
           ],
           "sha256": [
             "efdce888966971e2ce36876fe019e2c5e7ded616a1b00d06a358d3661c610827",
-            "59823045e169842d8e03ac98c5742ec98d97985ba53b71ade55140410912c29b",
+            "d0036d415ab0b0871d8758aced2e66b59b821793eb8bc74233796b673932068d",
             "10e18895169eaebccc89f7c0ef277c718797895b3afcc20a33f1e8355b85c29c"
           ]
         },

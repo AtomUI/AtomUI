@@ -5,7 +5,7 @@
         <GalleryAtomUIVersion>6.4.0</GalleryAtomUIVersion>
         <GalleryKitVersion>6.4.0</GalleryKitVersion>
         <!-- The Desktop host and the tools that host it run on .NET 11, whose regions GC compacts around the
-             font tables Avalonia pins. The shared Gallery library and its tests stay on the development framework. -->
+             font tables Avalonia pins. The shared Gallery library and its tests stay on .NET 10 for Browser. -->
         <AtomUIGalleryTargetFramework>net11.0</AtomUIGalleryTargetFramework>
         <!-- Must stay on the major version of AtomUIGalleryTargetFramework. -->
         <AtomUIGalleryRuntimeVersion>11.0.1</AtomUIGalleryRuntimeVersion>

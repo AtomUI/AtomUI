@@ -12,6 +12,18 @@
 | [AtomUI.ControlBaseline](AtomUI.ControlBaseline/AtomUI.ControlBaseline.csproj) | 单控件成本普查 | 对每个可默认构造的控件类型测单实例的构造、挂载、套模板和布局成本，可切换 AtomUI 主题或 Avalonia 原生 Fluent 主题 | 同一套代码分两个进程跑，用来判断控件本身相对原生控件的轻重；不代表页面体验 |
 | [AtomUI.StartupPerformance](AtomUI.StartupPerformance/README.md) | 启动基准 | 冷启动进程：平台初始化、AtomUI 初始化、窗口首帧与渲染批次、UI 线程最长阻塞 | 独立进程交错采样；单次运行只作 smoke |
 
+## 选择测量框架
+
+多目标工具的命令行 Debug 构建默认跟随 `AtomUIDevelopTargetFramework`。SDK 11 可以同时还原
+`net11.0` 和 `net10.0`，SDK 10 只还原 `net10.0`。使用 `--no-build` 前先构建所选框架。
+历史对照以 [专项配置](../../scripts/verification/test-policy.json) 的 `framework` 为准，两侧运行时必须相同。
+NumericUpDown 和 Notification 与 Gallery 一起测量，使用 `net11.0`。
+
+```bash
+dotnet build tools/performances/AtomUI.Performance/AtomUI.Performance.csproj -c Debug -f net11.0
+dotnet build tools/performances/AtomUI.Performance/AtomUI.Performance.csproj -c Debug -f net10.0
+```
+
 ## AtomUI.Performance 结构
 
 `AtomUI.Performance` 按职责和控件体系拆分：
@@ -78,9 +90,9 @@ PrimeNG → Ant Design 的冷切换和缓存命中、Ant Design 两种 idiom 冷
 离屏循环允许零更新，且必须通过真实viewport几何断言，不用隐藏控件模拟离屏。
 
 ```bash
-dotnet build tools/performances/AtomUI.GalleryPerformance/AtomUI.GalleryPerformance.csproj -c Release --framework net10.0
+dotnet build tools/performances/AtomUI.GalleryPerformance/AtomUI.GalleryPerformance.csproj -c Release --framework net11.0
 python3 tools/performances/run_native_motion.py \
-  --binary .artifacts/bin/Release/net10.0/AtomUI.GalleryPerformance \
+  --binary .artifacts/bin/Release/net11.0/AtomUI.GalleryPerformance \
   --output-dir /tmp/atomui-motion-baseline --label baseline --scenario sidebar \
   --processes 3 --warmup 5 --iterations 30 --sample-ms 450 --refresh-rate 60
 # 修改后使用相同参数和新的输出目录，可追加：
@@ -261,7 +273,7 @@ dotnet run --project tools/performances/AtomUI.Localization.Performance/AtomUI.L
 
 该工具直接使用编译后的 Catalog descriptor 和字符串表，不初始化控件主题，也不解析 XLIFF。指标口径如下：
 
-- `Snapshot startup build`: 使用预先构造的 descriptor/翻译表输入，构建 Registry 和所有支持语言 Snapshot 的耗时与当前线程分配。
+- `Snapshot startup build` 测量使用预先构造的 descriptor 和翻译表建立 Registry 与初始语言索引的耗时和当前线程分配。切换与内存测量前会预热所有语言和目录。
 - `ILocalizer.Get`: 预热后的强类型查询吞吐与分配；`--count` 会换算为至少 1,000 次调用。
 - `Language switch commit`: 已预构建 Snapshot 之间切换的提交耗时、分配、资源通知和语言事件数量。
 - `Snapshot memory`: 单轴 Catalog、unit、language 扫描及组合规模下的保留内存粗测、逻辑文本字节和 Snapshot slot 数量。`Retained KiB` 是 16 个同时存活 runtime 的平均值，仍受 GC 与进程噪声影响；线性规模判断以 `Logical text KiB` 和 `Snapshot slots` 为稳定信号。
@@ -271,7 +283,7 @@ Gallery 真实 `LineEditShowCase` 导航基准：
 
 ```bash
 dotnet run --project tools/performances/AtomUI.GalleryPerformance/AtomUI.GalleryPerformance.csproj \
-  -c Debug --framework net10.0 --no-build -- \
+  -c Debug --framework net11.0 --no-build -- \
   --showcase lineedit --label optimized --cold-iterations 10 --iterations 30 --warmup 5 --timeout-ms 30000 \
   --markdown /tmp/lineedit-showcase-navigation-optimized.md
 ```
@@ -280,7 +292,7 @@ Gallery 真实 `IconShowCase` 导航基准：
 
 ```bash
 dotnet run --project tools/performances/AtomUI.GalleryPerformance/AtomUI.GalleryPerformance.csproj \
-  -c Debug --framework net10.0 --no-build -- \
+  -c Debug --framework net11.0 --no-build -- \
   --showcase icon --label icon-baseline --cold-iterations 10 \
   --iterations 10 --warmup 5 --timeout-ms 30000 \
   --markdown /tmp/icon-showcase-navigation-baseline.md
@@ -290,7 +302,7 @@ Gallery 真实 `ImagePreviewerShowCase` 导航基准：
 
 ```bash
 dotnet run --project tools/performances/AtomUI.GalleryPerformance/AtomUI.GalleryPerformance.csproj \
-  -c Debug --framework net10.0 --no-build -- \
+  -c Debug --framework net11.0 --no-build -- \
   --showcase imagepreviewer --label imagepreviewer \
   --cold-iterations 10 --iterations 40 --warmup 6 --timeout-ms 45000 \
   --markdown /tmp/atomui-imagepreviewer-gallery.md
@@ -304,7 +316,7 @@ Gallery 工具支持多个真实 ShowCase，常用例子包括 `lineedit`、`ico
 
 ```bash
 dotnet run --project tools/performances/AtomUI.GalleryPerformance/AtomUI.GalleryPerformance.csproj \
-  -c Debug --framework net10.0 --no-build -- \
+  -c Debug --framework net11.0 --no-build -- \
   --showcase select --label phase4-icon-slots \
   --iterations 10 --warmup 2 --timeout-ms 30000 \
   --markdown /tmp/select-showcase-navigation-phase4.md
@@ -322,8 +334,8 @@ dotnet run --project tools/performances/AtomUI.GalleryPerformance/AtomUI.Gallery
 - `--json` / `--markdown`：输出每页的 visual 数、类型分布、首次与稳态耗时、分配量。
 
 ```bash
-dotnet build tools/performances/AtomUI.GalleryPerformance/AtomUI.GalleryPerformance.csproj -c Release --framework net10.0
-dotnet .artifacts/bin/Release/net10.0/AtomUI.GalleryPerformance.dll --audit --audit-loose-ready \
+dotnet build tools/performances/AtomUI.GalleryPerformance/AtomUI.GalleryPerformance.csproj -c Release --framework net11.0
+dotnet .artifacts/bin/Release/net11.0/AtomUI.GalleryPerformance.dll --audit --audit-loose-ready \
   --iterations 12 --warmup 2 --timeout-ms 40000 \
   --json /tmp/atomui-audit.json --markdown /tmp/atomui-audit.md
 ```
@@ -340,9 +352,9 @@ visual 数、耗时和分配量。`ContentControl` 填入字符串内容，`Item
 `--frame-matrix <文件>` 对每个输入宿主，按 4 种 variant × 3 种 status × 8 种交互状态（以及 Large / Small 尺寸），输出内部输入 frame 与附加区的边框、背景、阴影、内边距、圆角和可见性。每种组合一行，两份构建的输出可直接 `diff`。
 
 ```bash
-dotnet build tools/performances/AtomUI.ControlBaseline/AtomUI.ControlBaseline.csproj -c Release --framework net10.0
-dotnet .artifacts/bin/Release/net10.0/AtomUI.ControlBaseline.dll --mode fluent --json /tmp/baseline-fluent.json
-dotnet .artifacts/bin/Release/net10.0/AtomUI.ControlBaseline.dll --mode atomui --json /tmp/baseline-atomui.json
+dotnet build tools/performances/AtomUI.ControlBaseline/AtomUI.ControlBaseline.csproj -c Release --framework net11.0
+dotnet .artifacts/bin/Release/net11.0/AtomUI.ControlBaseline.dll --mode fluent --json /tmp/baseline-fluent.json
+dotnet .artifacts/bin/Release/net11.0/AtomUI.ControlBaseline.dll --mode atomui --json /tmp/baseline-atomui.json
 ```
 
 ### 性能改动的视觉与泄漏守卫
@@ -350,7 +362,7 @@ dotnet .artifacts/bin/Release/net10.0/AtomUI.ControlBaseline.dll --mode atomui -
 性能改动必须视觉零差异、无资源泄漏。`run_perf_guards.sh` 把未优化构建（例如基点提交的 worktree）与当前构建放在一起检查：
 
 ```bash
-tools/performances/run_perf_guards.sh <未优化构建的 Release 输出目录> .artifacts/bin/Release/net10.0 /tmp/perf-guard
+tools/performances/run_perf_guards.sh <未优化构建的 Release 输出目录> .artifacts/bin/Release/net11.0 /tmp/perf-guard
 ```
 
 - 页面视觉：`AtomUI.GalleryPerformance --audit --audit-full --snapshot-dir` 物化全部 ShowCaseItem，按整页高度截图；两侧各截两次。
@@ -381,7 +393,7 @@ tools/performances/run_perf_guards.sh <未优化构建的 Release 输出目录> 
 设计语言重构期间，用 `run_design_language_guards.sh` 对每个设计语言变体跑一遍上面的守卫，并比对全部编译后的 Token 取值：
 
 ```bash
-tools/performances/run_design_language_guards.sh <基线构建的 Release 输出目录> .artifacts/bin/Release/net10.0 /tmp/dl-guard \
+tools/performances/run_design_language_guards.sh <基线构建的 Release 输出目录> .artifacts/bin/Release/net11.0 /tmp/dl-guard \
   [页面列表] [变体正则]
 ```
 

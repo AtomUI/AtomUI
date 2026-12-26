@@ -1,0 +1,8 @@
+<Project>
+    <PropertyGroup Condition="'$(TargetFrameworks)' == ''">
+        <!-- Restore the development target and the runtime used by historical comparisons together. -->
+        <TargetFrameworks>$(AtomUIDevelopTargetFramework)</TargetFrameworks>
+        <TargetFrameworks Condition="'$(AtomUIDevelopTargetFramework)' != '$(AtomUINet10TargetFramework)'">$(TargetFrameworks);$(AtomUINet10TargetFramework)</TargetFrameworks>
+        <IsAtomUIPerformanceProject>true</IsAtomUIPerformanceProject>
+    </PropertyGroup>
+</Project>

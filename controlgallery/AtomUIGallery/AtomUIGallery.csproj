@@ -1,7 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>$(AtomUIDevelopTargetFramework)</TargetFramework>
+        <!-- The Browser host and Gallery tests must be able to reference these shared views. -->
+        <TargetFramework>$(AtomUINet10TargetFramework)</TargetFramework>
         <Nullable>enable</Nullable>
         <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
         <CompilerGeneratedFilesOutputPath>GeneratedFiles</CompilerGeneratedFilesOutputPath>

@@ -255,7 +255,7 @@ internal static class Program
         builder.AppendLine("# Tab Overflow Interaction Benchmark");
         builder.AppendLine();
         builder.AppendLine($"- Date: {DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss zzz}");
-        builder.AppendLine($"- Configuration: {typeof(Program).Assembly.GetCustomAttribute<AssemblyConfigurationAttribute>()?.Configuration} / net10.0");
+        builder.AppendLine($"- Configuration: {typeof(Program).Assembly.GetCustomAttribute<AssemblyConfigurationAttribute>()?.Configuration} / {AppContext.TargetFrameworkName}");
         builder.AppendLine("- Runner: `tools/performances/AtomUI.TabOverflowPerformance`");
         builder.AppendLine($"- Warmup: {options.WarmupCount} complete open/close cycles per control");
         builder.AppendLine("- Operation: realized overflowing control -> click more indicator -> ordinary close (legacy lifecycle fallback when no ordinary close method exists), with layout and a compositor frame at both boundaries");
@@ -290,7 +290,7 @@ internal static class Program
         builder.AppendLine("# Tab Never-open Creation/Layout Benchmark");
         builder.AppendLine();
         builder.AppendLine($"- Date: {DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss zzz}");
-        builder.AppendLine($"- Configuration: {typeof(Program).Assembly.GetCustomAttribute<AssemblyConfigurationAttribute>()?.Configuration} / net10.0");
+        builder.AppendLine($"- Configuration: {typeof(Program).Assembly.GetCustomAttribute<AssemblyConfigurationAttribute>()?.Configuration} / {AppContext.TargetFrameworkName}");
         builder.AppendLine("- Runner: `tools/performances/AtomUI.TabOverflowPerformance --creation-only`");
         builder.AppendLine($"- Controls per scenario: {options.Count}");
         builder.AppendLine("- Operation: construct overflowing tab owners -> attach -> measure/arrange/update layout without opening the overflow popup");

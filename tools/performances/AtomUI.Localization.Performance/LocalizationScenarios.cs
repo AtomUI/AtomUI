@@ -66,7 +66,7 @@ internal static class LocalizationScenarios
         return 0;
     }
 
-    internal static LocalizationRuntime BuildRuntime(
+    internal static LocalizationHost BuildRuntime(
         int catalogCount,
         int unitCount,
         int languageCount)
@@ -100,7 +100,7 @@ internal static class LocalizationScenarios
             var catalogId = $"Perf:AtomUI.Performance.LocalizationCatalog{catalogIndex}";
             var units = Enumerable.Range(0, unitCount)
                                    .Select(static unitIndex =>
-                                       new LanguageCatalogUnitDescriptor(unitIndex + 1, $"Unit{unitIndex}"))
+                                       new LanguageCatalogUnitDescriptor($"Unit{unitIndex}"))
                                    .ToArray();
             catalogs[catalogIndex] = CreateCatalog(catalogIndex, catalogId, units);
 
@@ -113,7 +113,6 @@ internal static class LocalizationScenarios
                                         .ToArray();
                 bundles.Add(new TranslationBundleDescriptor(
                     catalogId,
-                    1,
                     language,
                     TranslationSourceKind.ModuleBuiltIn,
                     $"LocalizationPerf.Catalog{catalogIndex}.{language.Value}",
@@ -124,7 +123,7 @@ internal static class LocalizationScenarios
         return new LocalizationFixture(catalogs, bundles, languages);
     }
 
-    private static LocalizationRuntime BuildRuntime(LocalizationFixture fixture)
+    private static LocalizationHost BuildRuntime(LocalizationFixture fixture)
     {
         var builder = new LocalizationBuilder();
         foreach (var catalog in fixture.Catalogs)
@@ -181,6 +180,7 @@ internal static class LocalizationScenarios
     private static LocalizationSwitchResult MeasureLanguageSwitching(int operationCount)
     {
         using var runtime = BuildRuntime(catalogCount: 4, unitCount: 32, languageCount: 4);
+        WarmSnapshots(runtime);
         var host = new Border();
         host.Resources.MergedDictionaries.Add(runtime.ResourceProvider);
         var resourceNotifications = 0;
@@ -206,6 +206,23 @@ internal static class LocalizationScenarios
             operationCount,
             resourceNotifications,
             languageEvents);
+    }
+
+    private static void WarmSnapshots(LocalizationHost runtime)
+    {
+        // Language indexes and catalog rows are both lazy. Populate them before measuring cached switches or retained memory.
+        var manager = runtime.LanguageManager;
+        var initialLanguage = manager.Current.CurrentLanguage;
+        foreach (var language in manager.SupportedLanguages)
+        {
+            manager.ChangeLanguage(language.Tag);
+            var snapshot = runtime.Snapshots[language.Tag];
+            for (var slot = 0; slot < runtime.Registry.Catalogs.Count; slot++)
+            {
+                _ = snapshot.GetEntry(slot, 0);
+            }
+        }
+        manager.ChangeLanguage(initialLanguage);
     }
 
     private static IReadOnlyList<LocalizationMemoryPoint> MeasureSnapshotMemory()
@@ -235,7 +252,7 @@ internal static class LocalizationScenarios
     private static LocalizationMemoryPoint MeasureSnapshotMemoryPoint(
         (int Catalogs, int Units, int Languages) dimensions)
     {
-        var runtimes = new LocalizationRuntime[MemoryRetentionSampleCount];
+        var runtimes = new LocalizationHost[MemoryRetentionSampleCount];
         GC.Collect();
         GC.WaitForPendingFinalizers();
         GC.Collect();
@@ -248,6 +265,7 @@ internal static class LocalizationScenarios
                     dimensions.Catalogs,
                     dimensions.Units,
                     dimensions.Languages);
+                WarmSnapshots(runtimes[index]);
             }
 
             var after = GC.GetTotalMemory(forceFullCollection: true);
@@ -272,7 +290,7 @@ internal static class LocalizationScenarios
         }
     }
 
-    private static long CountSnapshotTextBytes(LocalizationRuntime runtime)
+    private static long CountSnapshotTextBytes(LocalizationHost runtime)
     {
         long total = 0;
         for (var snapshotIndex = 0; snapshotIndex < runtime.Snapshots.Count; snapshotIndex++)
@@ -298,14 +316,14 @@ internal static class LocalizationScenarios
     {
         return catalogIndex switch
         {
-            0 => new LanguageCatalogDescriptor<Catalog0ResourceKind>(catalogId, 1, units, static _ => 0),
-            1 => new LanguageCatalogDescriptor<Catalog1ResourceKind>(catalogId, 1, units, static _ => 0),
-            2 => new LanguageCatalogDescriptor<Catalog2ResourceKind>(catalogId, 1, units, static _ => 0),
-            3 => new LanguageCatalogDescriptor<Catalog3ResourceKind>(catalogId, 1, units, static _ => 0),
-            4 => new LanguageCatalogDescriptor<Catalog4ResourceKind>(catalogId, 1, units, static _ => 0),
-            5 => new LanguageCatalogDescriptor<Catalog5ResourceKind>(catalogId, 1, units, static _ => 0),
-            6 => new LanguageCatalogDescriptor<Catalog6ResourceKind>(catalogId, 1, units, static _ => 0),
-            7 => new LanguageCatalogDescriptor<Catalog7ResourceKind>(catalogId, 1, units, static _ => 0),
+            0 => new LanguageCatalogDescriptor<Catalog0ResourceKind>(catalogId, units, static _ => 0),
+            1 => new LanguageCatalogDescriptor<Catalog1ResourceKind>(catalogId, units, static _ => 0),
+            2 => new LanguageCatalogDescriptor<Catalog2ResourceKind>(catalogId, units, static _ => 0),
+            3 => new LanguageCatalogDescriptor<Catalog3ResourceKind>(catalogId, units, static _ => 0),
+            4 => new LanguageCatalogDescriptor<Catalog4ResourceKind>(catalogId, units, static _ => 0),
+            5 => new LanguageCatalogDescriptor<Catalog5ResourceKind>(catalogId, units, static _ => 0),
+            6 => new LanguageCatalogDescriptor<Catalog6ResourceKind>(catalogId, units, static _ => 0),
+            7 => new LanguageCatalogDescriptor<Catalog7ResourceKind>(catalogId, units, static _ => 0),
             _ => throw new ArgumentOutOfRangeException(nameof(catalogIndex))
         };
     }

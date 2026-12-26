@@ -3,6 +3,12 @@
 本目录按版本维护公共 API 变化和迁移示例。正式发布摘要继续由仓库根目录的 `CHANGELOG.md` 与
 `CHANGELOG.zh-CN.md` 维护。
 
+## 6.4.1
+
+[Migration guide](6.4.1-api-changes.md) · [迁移指南](6.4.1-api-changes.zh-CN.md) · [API Breaks · 机器清单](6.4.1-api-breaks.json)
+
+从 6.4.0 升级时，需重新生成并编译注册代码。自定义控件作者需检查语义部件路由，替换模板的应用需核对部件层级和窗口断点。更早版本先按 6.4.0 的指南迁移。
+
 ## 6.4.0
 
 [Migration guide](6.4.0-api-changes.md) · [迁移指南](6.4.0-api-changes.zh-CN.md) · [API Breaks · 机器清单](6.4.0-api-breaks.json)

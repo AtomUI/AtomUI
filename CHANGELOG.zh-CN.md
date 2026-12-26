@@ -6,6 +6,26 @@ AtomUI 的重要变更记录在此文件中。
 
 英文版本见 [CHANGELOG.md](CHANGELOG.md)。
 
+## 6.4.1
+
+`2026-12-26`
+
+- Breaking Changes
+  - 生成的 `ControlPackageGroup_*` 类型名已变化。重新编译引用这些类型的应用和扩展，重新发布裁剪和 NativeAOT 应用。[生成的注册类型](docs/releases/6.4.1-api-changes.zh-CN.md#generated-groups)
+  - 自定义控件的每条语义部件路由最多可用一次 `>>`。改写超限路由并重新生成样式，解决 `ATOMUIGEN027` 编译错误。[选择器路由](docs/releases/6.4.1-api-changes.zh-CN.md#semantic-routes)
+  - 检查替换模板，以及依赖外层样式命中嵌套控件部件的用法。[标签、弹层与表单标记](docs/releases/6.4.1-api-changes.zh-CN.md#control-templates) · [DataGrid 行、单元格与分页](docs/releases/6.4.1-api-changes.zh-CN.md#grid-templates)
+  - 在自定义 Window 模板中，将断点指示器放在查询面板的直接子级。[窗口断点](docs/releases/6.4.1-api-changes.zh-CN.md#window-breakpoints)
+- 控件
+  - 禁用自动隐藏后，即使滚动范围变为空，滚动条轨道也会保持主题指定的厚度，避免相邻内容移位。#586
+  - ComboBox 弹层关闭时，不再把焦点移回正在卸载的编辑器。
+  - 修复 DatePicker 和 TimePicker 在布局后首次打开弹层时部分语义样式未生效的问题，范围选择器同步修复。
+- 性能
+  - 减少语义部件样式和窗口断点的监听开销，精简 DataGrid 与 FormItem 模板。
+  - 图片来源快照数受 `EncodedMemoryCacheEntries` 限制，空闲缓存分区的跟踪记录会及时释放。
+- 源码构建
+  - 命令行 Debug 构建在 SDK 11 下默认使用 .NET 11，在 SDK 10 下使用 .NET 10。正式包仍支持 .NET 8、10 和 11。
+  - 桌面 Gallery 使用 .NET 11，与 NuGet 包独立发布。
+
 ## 6.4.0
 
 `2026-12-24`

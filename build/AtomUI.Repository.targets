@@ -1,6 +1,6 @@
 <Project>
     <PropertyGroup Condition="'$(IsCrossTargetingBuild)' == 'true' and '$(Configuration)' != 'Release' and
-                              '$(TargetFrameworks)' == '$(_AtomUIDefaultProductFrameworks)'">
+                              ('$(TargetFrameworks)' == '$(_AtomUIDefaultProductFrameworks)' or '$(IsAtomUIPerformanceProject)' == 'true')">
         <_AtomUIUseDevelopmentFramework>true</_AtomUIUseDevelopmentFramework>
     </PropertyGroup>
 
@@ -11,8 +11,12 @@
             DependsOnTargets="GetTargetFrameworks"
             Condition="'$(_AtomUIUseDevelopmentFramework)' == 'true'">
         <ItemGroup>
+            <!-- Visual Studio requests existing outputs for both the desktop host and .NET 10 consumers.
+                 Command-line project references build their selected framework on demand. -->
             <_InnerBuildProjects Remove="@(_InnerBuildProjects)"
-                                 Condition="'%(_InnerBuildProjects.AdditionalProperties)' != 'TargetFramework=$(AtomUIDevelopTargetFramework)'" />
+                                 Condition="'%(_InnerBuildProjects.AdditionalProperties)' != 'TargetFramework=$(AtomUIDevelopTargetFramework)' and
+                                            ('$(BuildingInsideVisualStudio)' != 'true' or
+                                             '%(_InnerBuildProjects.AdditionalProperties)' != 'TargetFramework=$(AtomUINet10TargetFramework)')" />
         </ItemGroup>
         <Error Condition="'@(_InnerBuildProjects)' == ''"
                Text="No inner build found for the development framework $(AtomUIDevelopTargetFramework)." />

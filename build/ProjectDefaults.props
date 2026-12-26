@@ -4,9 +4,13 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <LangVersion>latest</LangVersion>
         <AtomUIThemeControlCatalog>AtomUI</AtomUIThemeControlCatalog>
-        <AtomUIDevelopTargetFramework>net10.0</AtomUIDevelopTargetFramework>
-        <AtomUIProductionTargetFramework>net8.0</AtomUIProductionTargetFramework>
-        <AtomUILatestTargetFramework>net11.0</AtomUILatestTargetFramework>
+        <AtomUINet8TargetFramework>net8.0</AtomUINet8TargetFramework>
+        <AtomUINet10TargetFramework>net10.0</AtomUINet10TargetFramework>
+        <AtomUINet11TargetFramework>net11.0</AtomUINet11TargetFramework>
+        <!-- SDK 10 sets NETCoreSdkVersion after Directory.Build.props. -->
+        <_AtomUISupportsNet11 Condition="'$(NETCoreSdkVersion)' != '' and $([MSBuild]::VersionGreaterThanOrEquals('$(NETCoreSdkVersion)', '11.0'))">true</_AtomUISupportsNet11>
+        <AtomUIDevelopTargetFramework>$(AtomUINet10TargetFramework)</AtomUIDevelopTargetFramework>
+        <AtomUIDevelopTargetFramework Condition="'$(_AtomUISupportsNet11)' == 'true'">$(AtomUINet11TargetFramework)</AtomUIDevelopTargetFramework>
         <OutputType>Library</OutputType>
         <Configuration Condition="'$(Configuration)' == ''">Debug</Configuration>
         <BuiltInComInteropSupport>false</BuiltInComInteropSupport>
@@ -28,9 +32,8 @@
     <!-- Visual Studio can reuse the restore graph across configuration changes. Keep the
          project frameworks stable and limit development builds only at dispatch time. -->
     <PropertyGroup Condition="'$(AtomUITargetFrameworks)' == ''">
-        <AtomUITargetFrameworks>$(AtomUIDevelopTargetFramework);$(AtomUIProductionTargetFramework)</AtomUITargetFrameworks>
-        <!-- SDK 10 sets NETCoreSdkVersion after Directory.Build.props. -->
-        <AtomUITargetFrameworks Condition="'$(NETCoreSdkVersion)' != '' and $([MSBuild]::VersionGreaterThanOrEquals('$(NETCoreSdkVersion)', '11.0'))">$(AtomUITargetFrameworks);$(AtomUILatestTargetFramework)</AtomUITargetFrameworks>
+        <AtomUITargetFrameworks>$(AtomUINet10TargetFramework);$(AtomUINet8TargetFramework)</AtomUITargetFrameworks>
+        <AtomUITargetFrameworks Condition="'$(_AtomUISupportsNet11)' == 'true'">$(AtomUINet11TargetFramework);$(AtomUITargetFrameworks)</AtomUITargetFrameworks>
         <_AtomUIDefaultProductFrameworks Condition="'$(TargetFrameworks)' == ''">$(AtomUITargetFrameworks)</_AtomUIDefaultProductFrameworks>
     </PropertyGroup>
 </Project>

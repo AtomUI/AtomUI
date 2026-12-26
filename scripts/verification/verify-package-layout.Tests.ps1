@@ -245,7 +245,8 @@ try {
     # Scenario 13: the product target-framework contract is defined once for both build types.
     . (Join-Path $PSScriptRoot 'PackageFrameworks.ps1')
     Assert-Equal -Actual ((Get-AtomUIExpectedProductFrameworks -BuildType Release) -join ',') -Expected 'net8.0,net10.0,net11.0' -Because 'Release packages must target net8.0, net10.0 and net11.0'
-    Assert-Equal -Actual ((Get-AtomUIExpectedProductFrameworks -BuildType Debug) -join ',') -Expected 'net10.0' -Because 'Debug packages must target net10.0 only'
+    Assert-Equal -Actual ((Get-AtomUIExpectedProductFrameworks -BuildType Debug -SdkMajor 11) -join ',') -Expected 'net11.0' -Because 'Debug packages on SDK 11 must target net11.0 only'
+    Assert-Equal -Actual ((Get-AtomUIExpectedProductFrameworks -BuildType Debug -SdkMajor 10) -join ',') -Expected 'net10.0' -Because 'Debug packages on SDK 10 must target net10.0 only'
 
     # Scenario 14: a Release package missing net11.0 names the SDK it needs.
     $message = Get-AtomUIFrameworkMismatchMessage -PackageId 'AtomUI.Core' -BuildType Release `

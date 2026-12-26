@@ -98,12 +98,17 @@ Browser 后端继续消费同一份已生成 TypeMap 和官方标记结果，无
 ## Target Framework 与工具链
 
 产品库的 `TargetFrameworks` 由 [ProjectDefaults.props](../../../build/ProjectDefaults.props) 按 SDK 能力声明。
+`AtomUINet8TargetFramework`、`AtomUINet10TargetFramework` 和 `AtomUINet11TargetFramework` 分别表示固定版本。
+`AtomUITargetFrameworks` 列出当前 SDK 能构建的产品库目标，`AtomUIDevelopTargetFramework` 选择默认开发目标。
 SDK 10 声明 `net10.0` 和 `net8.0`，SDK 11 及以上再声明 `net11.0`。同一 SDK 下，Visual Studio
 项目评估、项目引用协商和 NuGet 还原在 Debug 与 Release 看到相同的框架集合。两种配置共用
 `.artifacts/<项目名>/obj/project.assets.json`，切换配置时不能依赖 IDE 重新还原来补齐框架。
 
-[AtomUI.Repository.targets](../../../build/AtomUI.Repository.targets) 只在默认产品库的外层构建中选择输出。
-Debug 只编译和打包 `net10.0`，打包时同时排除其余框架的依赖组。Release 构建当前 SDK 支持的全部声明框架。
+[AtomUI.Repository.targets](../../../build/AtomUI.Repository.targets) 在默认产品库和多目标性能工具的外层构建中选择输出。
+SDK 11 及以上的开发目标 `AtomUIDevelopTargetFramework` 为 `net11.0`，SDK 10 下为 `net10.0`。
+命令行单独构建产品库时，Debug 默认只编译开发目标，项目引用按消费方的目标框架按需构建。
+Visual Studio 分别构建各项目，消费方会直接读取引用程序集，因此 Debug 还须生成共享页面和测试所需的
+`net10.0`。Debug 包只包含开发目标的程序集和依赖组。Release 构建当前 SDK 支持的全部声明框架。
 显式指定的框架和独立工具项目沿用各自的目标。开发工具由 Gallery 宿主按 Debug 条件引用，避免共享库的还原结果
 将诊断依赖带入 Release。改变 SDK、运行时标识、包校验或发布属性后，仍须按实际参数还原。
 
@@ -111,10 +116,12 @@ Debug 只编译和打包 `net10.0`，打包时同时排除其余框架的依赖�
 `dotnet build AtomUI.slnx -c Release --no-restore`。反向验证使用 `dotnet restore AtomUI.slnx -p:Configuration=Release`
 后执行 `dotnet build AtomUI.slnx -c Debug --no-restore`。核对每个产品的输出框架以及包内 DLL 和依赖组的一致性。
 
-Desktop Gallery 宿主与 GalleryPerformance 使用 `AtomUIGalleryTargetFramework`（当前 `net11.0`），
-引用它们的项目按 `net11.0` 协商产品库框架；共享页面库 `AtomUIGallery` 与其测试仍为 `net10.0`。
-Browser 宿主仍使用 `net10.0-browser`，Generator 与语言包保留
-`netstandard2.0` 工具/资源目标，构建 worker 和 TypeMap 后端仍使用 .NET 10。
+Desktop Gallery 宿主与 GalleryPerformance 使用 `AtomUIGalleryTargetFramework`（当前 `net11.0`）。
+共享页面库 `AtomUIGallery` 使用 `AtomUINet10TargetFramework`（`net10.0`），供桌面宿主、
+`net10.0-browser` 的 Browser 宿主和 `net10.0` 测试共同引用。
+多目标性能工具通过 [Performance.props](../../../tools/performances/Performance.props) 同时还原开发目标和历史基线使用的
+`net10.0`。命令行 Debug 默认构建开发目标，配对测量由各专项的 `framework` 选择相同的基线和候选运行时。
+Generator 与语言包保留 `netstandard2.0` 工具/资源目标，构建 worker 和 TypeMap 后端仍使用 .NET 10。
 
 .NET 10 保留现有 TypeMap 注册与裁剪路径。.NET 8 不具备官方 TypeMap API，生成器从同一套单项 factory
 与注册片段生成条件候选 ABI；普通执行完整收集，裁剪发布由受控 ILLink8 / ILC8 选择片段。
@@ -182,7 +189,7 @@ scripts/run-full-regression.sh --with-integration
   每个 TFM 的引用后，把同一组 Avalonia implementation DLL 追加到现有 `PackageValidationReferencePath`。发布日志中若
   出现 `Could not resolve reference`，表示 API 校验引用图不完整，不能按普通 warning 忽略。
 - **产品框架验收**：`BuildNuGetPackages.ps1` 独立读取实际 nupkg 的 `lib/` DLL 路径。Release 产品库必须同时包含
-  `net8.0`、`net10.0` 和 `net11.0`，因此正式打包需要 SDK 11 或更高版本。Debug 必须只包含 `net10.0`。
+  `net8.0`、`net10.0` 和 `net11.0`，因此正式打包需要 SDK 11 或更高版本。Debug 只包含当前开发目标。
   生成器、语言包和模板包保留自己的目标，不套用产品库规则。
   包角色来自唯一发布清单；检查 DLL 的真实 TargetFrameworkAttribute、程序集身份/版本及 nuspec 依赖组，不能只看目录名。
   此检查不依赖上一版基线，避免上一版已经错误时继续漏检。

@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+    <Import Project="../Performance.props" />
+
     <PropertyGroup>
-        <TargetFrameworks>$(AtomUIDevelopTargetFramework)</TargetFrameworks>
         <OutputType>Exe</OutputType>
         <RootNamespace>AtomUI.Localization.Performance</RootNamespace>
         <AssemblyName>AtomUI.Localization.Performance</AssemblyName>

@@ -120,7 +120,8 @@ if ($unexpectedPackages.Count -gt 0) {
 $expectedProductFrameworks = Get-AtomUIExpectedProductFrameworks -BuildType $BuildType
 foreach ($package in $AtomUIReleasePackages) {
     $packagePath = Join-Path $PackageOutputDir "$($package.PackageId).$version.nupkg"
-    Assert-AtomUIPackageFrameworks -PackagePath $packagePath -Package $package -BuildType $BuildType -Version $version
+    Assert-AtomUIPackageFrameworks -PackagePath $packagePath -Package $package -BuildType $BuildType `
+        -Version $version -ExpectedFrameworks $expectedProductFrameworks
 }
 
 Write-Output "Verified $($actualPackageNames.Count) AtomUI NuGet packages for version $version"

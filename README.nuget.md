@@ -28,7 +28,8 @@ Ant Design, install `AtomUI.Desktop.Controls.Themes.AntDesign` and configure
 ColorPicker and DataGrid each have an additional Ant Design value package.
 Shadcn and PrimeNG follow the same package structure.
 
-Align control, theme and generator packages at `6.4.0`, then rebuild your app and compiled AXAML.
+Align control, theme and generator packages at `6.4.1`, then rebuild your app and compiled AXAML.
+If you author Semantic Parts or replace control templates, [review the 6.4.1 migration guide](https://github.com/AtomUI/AtomUI/blob/v6.4.1/docs/releases/6.4.1-api-changes.md).
 Upgrading from 6.3.5 includes breaking changes. See the [migration paths for 6.3.5 and both previews](https://github.com/AtomUI/AtomUI/blob/v6.4.0/docs/releases/6.4.0-api-changes.md).
 
 ### Requirements

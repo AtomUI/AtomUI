@@ -163,7 +163,7 @@ Choose verification based on the affected dependency. At minimum, use:
 
 ```bash
 dotnet restore
-dotnet build controlgallery/AtomUIGallery.Desktop/AtomUIGallery.Desktop.csproj -c Debug --framework net10.0 /p:BuildInParallel=false /p:UseSharedCompilation=false
+dotnet build controlgallery/AtomUIGallery.Desktop/AtomUIGallery.Desktop.csproj -c Debug /p:BuildInParallel=false /p:UseSharedCompilation=false
 ```
 
 Add targeted tests, sample apps, Gallery scenarios, or reference-project inspections when the source

@@ -4,6 +4,26 @@ All notable changes to AtomUI are documented in this file.
 
 `AtomUI` follows Semantic Versioning 2.0.0.
 
+## 6.4.1
+
+`2026-12-26`
+
+- Breaking Changes
+  - Generated `ControlPackageGroup_*` type names changed. Rebuild applications and extensions that reference them and republish trimmed and NativeAOT apps. [Generated registrations](docs/releases/6.4.1-api-changes.md#generated-groups)
+  - Custom control authors must use at most one `>>` per Semantic Part route. Rewrite longer routes and regenerate the styles to resolve `ATOMUIGEN027`. [Selector routes](docs/releases/6.4.1-api-changes.md#semantic-routes)
+  - Check replacement templates and styles that relied on matching parts inside nested controls. [Tags, popups and form marks](docs/releases/6.4.1-api-changes.md#control-templates) · [DataGrid rows, cells and pagination](docs/releases/6.4.1-api-changes.md#grid-templates)
+  - In custom Window templates, place the breakpoint indicator directly inside the query panel. [Window breakpoints](docs/releases/6.4.1-api-changes.md#window-breakpoints)
+- Controls
+  - Keep the scrollbar track at its themed thickness when auto-hide is off and the scroll range becomes empty. Adjacent content stays in place. #586
+  - Prevent a closing ComboBox popup from returning focus to an editor being removed.
+  - Apply DatePicker and TimePicker part styles when their popups first open after layout, including range pickers.
+- Performance
+  - Reduce style subscriptions for Semantic Parts and window breakpoints. Simplify DataGrid and FormItem templates.
+  - Limit image source snapshots to `EncodedMemoryCacheEntries` and release tracking data for idle cache partitions.
+- Building from source
+  - Command-line Debug builds target .NET 11 with SDK 11 and .NET 10 with SDK 10. Release packages still support .NET 8, 10 and 11.
+  - The desktop Gallery runs on .NET 11 and ships separately from the NuGet packages.
+
 ## 6.4.0
 
 `2026-12-24`

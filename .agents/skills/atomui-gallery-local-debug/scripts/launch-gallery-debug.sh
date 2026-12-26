@@ -66,8 +66,7 @@ then
     exit 1
 fi
 
-target_path="$(dotnet msbuild "$project" -nologo "-p:Configuration=$configuration" \
-    -p:TargetFramework=net10.0 -getProperty:TargetPath)" || {
+target_path="$(dotnet msbuild "$project" -nologo "-p:Configuration=$configuration" -getProperty:TargetPath)" || {
     printf 'Could not resolve the current Gallery project output.\n' >&2
     exit 1
 }
@@ -178,7 +177,6 @@ fi
 if [[ "$should_build" == "true" ]]
 then
     dotnet build "$project" \
-        --framework net10.0 \
         --configuration "$configuration" \
         --no-restore
 fi

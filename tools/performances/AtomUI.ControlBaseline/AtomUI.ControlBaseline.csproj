@@ -1,7 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+    <Import Project="../Performance.props" />
+
     <PropertyGroup>
-        <TargetFrameworks>$(AtomUIDevelopTargetFramework)</TargetFrameworks>
         <OutputType>Exe</OutputType>
         <RootNamespace>AtomUI.ControlBaseline</RootNamespace>
         <AssemblyName>AtomUI.ControlBaseline</AssemblyName>

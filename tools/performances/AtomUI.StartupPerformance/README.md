@@ -37,9 +37,10 @@ dotnet publish tools/performances/AtomUI.StartupPerformance/AtomUI.StartupPerfor
   的 16 ms DispatcherTimer。输出 `Timer.Samples` / `Timer.MedianMs` / `Timer.MaxMs`；样本少于 20 或中位数超过
   64 ms 时退出码为 1。按需调用，不进入默认全局测试；阈值用于发现稳定调度退化，不是流畅度指标。
 
-工程是多目标（`TargetFrameworks`），发布必须显式 `-f net10.0`。AOT 发布需先带 RID 与
+工程是多目标（`TargetFrameworks`），发布时用 `-f` 选择测量版本。上例沿用历史基线的 `net10.0`，
+测量当前 .NET 11 时使用 `-f net11.0`。AOT 发布需先带 RID 与
 `-p:StartupPublishAot=true -p:StartupPublishTrimmed=true` 执行 `restore`，否则 assets 缺少
-`net10.0/<rid>` 目标而报 `NETSDK1047`。
+`<tfm>/<rid>` 目标而报 `NETSDK1047`。
 
 ## 输出
 

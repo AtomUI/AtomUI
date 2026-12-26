@@ -1,7 +1,16 @@
 # Shared absolute package contract, independent of a previous (possibly broken) release baseline.
 function Get-AtomUIExpectedProductFrameworks {
-    param([Parameter(Mandatory = $true)][ValidateSet("Debug", "Release")][string]$BuildType)
+    param(
+        [Parameter(Mandatory = $true)][ValidateSet("Debug", "Release")][string]$BuildType,
+        [int]$SdkMajor
+    )
     if ($BuildType -eq "Release") { return @("net8.0", "net10.0", "net11.0") }
+    if (-not $SdkMajor) {
+        $sdkVersion = dotnet --version
+        if ($LASTEXITCODE -ne 0) { throw "Unable to determine the .NET SDK version for Debug package verification." }
+        $SdkMajor = [int]$sdkVersion.Split('.')[0]
+    }
+    if ($SdkMajor -ge 11) { return @("net11.0") }
     return @("net10.0")
 }
 
@@ -24,7 +33,8 @@ function Assert-AtomUIPackageFrameworks {
         [Parameter(Mandatory = $true)][string]$PackagePath,
         [Parameter(Mandatory = $true)]$Package,
         [Parameter(Mandatory = $true)][ValidateSet("Debug", "Release")][string]$BuildType,
-        [Parameter(Mandatory = $true)][string]$Version
+        [Parameter(Mandatory = $true)][string]$Version,
+        [string[]]$ExpectedFrameworks = (Get-AtomUIExpectedProductFrameworks -BuildType $BuildType)
     )
 
     if ($Package.PackageRole -notin @("RuntimeProduct", "Analyzer", "Language", "Template", "BuildTool")) {
@@ -66,7 +76,6 @@ function Assert-AtomUIPackageFrameworks {
             return
         }
 
-        [string[]]$expectedFrameworks = Get-AtomUIExpectedProductFrameworks -BuildType $BuildType
         $actualFrameworks = @($libraries | ForEach-Object { $_.FullName.Split('/')[1] } | Sort-Object -Unique)
         if ($actualFrameworks.Count -ne $expectedFrameworks.Count -or
             @($expectedFrameworks | Where-Object { $_ -cnotin $actualFrameworks }).Count -gt 0) {

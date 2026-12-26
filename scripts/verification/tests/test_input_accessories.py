@@ -22,24 +22,26 @@ class AccessoryComparisonTests(unittest.TestCase):
         cls.rule = next(r for r in policy["obligations"] if r["id"] == "performance-input-accessories")
         cls.profile = cls.rule["measurement"]
 
-    def checks(self, paths):
-        result = self.planner.plan(paths, scope="iterate")
+    def checks(self, paths, base="HEAD"):
+        result = self.planner.plan(paths, scope="iterate", base=base)
         self.assertEqual([], result["gaps"])
         return {item["id"]: item for item in result["obligations"]}
 
     def test_scenario_and_only_the_registered_host_delta_are_covered(self):
         host = self.profile["sharedHost"]
         paths = [host["scenario"], *host["files"]]
-        before = {path: self.planner.repo.old_text(path, self.profile["baseline"]) for path in host["files"]}
-        checks = self.checks(paths)
+        # HEAD may contain an intermediate host while the registered project file is being updated.
+        baseline = self.profile["baseline"]
+        before = {path: self.planner.repo.old_text(path, baseline) for path in host["files"]}
+        checks = self.checks(paths, baseline)
         self.assertEqual([self.rule["id"]], list(checks))
         self.assertTrue(checks[self.rule["id"]]["verifier"])
-        self.assertNotIn("verifier", self.checks(host["files"])["performance"])
+        self.assertNotIn("verifier", self.checks(host["files"], baseline)["performance"])
         for path in host["files"]:
             with patch.dict(self.planner.repo._texts, {path: self.planner.repo.text(path) + " "}):
-                self.assertNotIn("verifier", self.checks(paths)["performance"])
+                self.assertNotIn("verifier", self.checks(paths, baseline)["performance"])
         with patch.dict(self.planner.repo._texts, before):
-            self.assertNotIn("verifier", self.checks(paths)["performance"])
+            self.assertNotIn("verifier", self.checks(paths, baseline)["performance"])
 
     def test_coverage_routes_all_seven_inputs_and_rejects_other_suites(self):
         inputs = [path for path in self.profile["coverage"] if path.startswith("tools/")]

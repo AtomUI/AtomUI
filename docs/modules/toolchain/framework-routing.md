@@ -12,7 +12,8 @@
 | 其他框架或版本 | 有注册需求时诊断 `ATOMUIREG006` | 明确拒绝，不生成或执行兼容回退 |
 
 普通非裁剪执行仍使用完整注册路径；这是正常运行模式，不是裁剪失败后的恢复手段。
-产品库 Debug 构建 net10.0，Release 构建 net8.0、net10.0 和 net11.0。
+产品库的 [Debug 开发目标](../../architecture/foundations/build-and-packaging.md#target-framework-与工具链)
+在 SDK 11 及以上为 net11.0，在 SDK 10 为 net10.0。正式包包含 net8.0、net10.0 和 net11.0。
 
 发布时，[注册目标](../../../build/AtomUI.Registration.targets)必须在工具链收集裁剪开关前写入
 `AtomUI.Registration.Trimmed` 和 `AtomUI.Registration.NativeValueRules`。旧版在 `PrepareForILLink`

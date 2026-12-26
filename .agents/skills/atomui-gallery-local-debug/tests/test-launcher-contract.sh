@@ -13,8 +13,10 @@ then
 fi
 
 bash -n "$launcher"
+project="$repo_root/controlgallery/AtomUIGallery.Desktop/AtomUIGallery.Desktop.csproj"
+framework="$(dotnet msbuild "$project" -nologo -getProperty:TargetFramework)"
 dry_run_output="$($launcher --dry-run --no-build)"
-expected_binary="$repo_root/.artifacts/bin/Debug/AtomUIGallery.Desktop/net10.0/AtomUIGallery.Desktop"
+expected_binary="$repo_root/.artifacts/bin/Debug/AtomUIGallery.Desktop/$framework/AtomUIGallery.Desktop"
 
 if [[ "$dry_run_output" != *"REPO_ROOT=$repo_root"* ||
       "$dry_run_output" != *"BINARY=$expected_binary"* ]]
@@ -33,7 +35,7 @@ then
 fi
 
 release_output="$($launcher --dry-run --no-build --configuration Release)"
-if [[ "$release_output" != *"BINARY=$repo_root/.artifacts/bin/Release/AtomUIGallery.Desktop/net10.0/AtomUIGallery.Desktop"* ]]
+if [[ "$release_output" != *"BINARY=$repo_root/.artifacts/bin/Release/AtomUIGallery.Desktop/$framework/AtomUIGallery.Desktop"* ]]
 then
     printf 'FAIL: release dry run did not resolve the scoped output\n%s\n' "$release_output" >&2
     exit 1

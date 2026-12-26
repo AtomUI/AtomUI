@@ -184,9 +184,10 @@ def source_receipt(review, facts):
 
 def check_sources(review, path):
     """Fail when a product source changed after its review, naming the files edited since."""
-    # The review is committed together with the sources it covers, so only later edits need attention.
-    edited = set(git("diff", "--no-renames", "--name-only", git("log", "-1", "--format=%H", "--", path),
-                     "--", "src", "build").splitlines())
+    # A new review has no commit yet. Show all affected files until the first review is committed.
+    last_review = git("log", "-1", "--format=%H", "--", path)
+    edited = (set(git("diff", "--no-renames", "--name-only", last_review, "--", "src", "build").splitlines())
+              if last_review else None)
     current = projects((ROOT / "scripts/NuGetPackageProjects.ps1").read_text(encoding="utf-8"))
     failures = []
     for base, data in review.items():
@@ -199,7 +200,7 @@ def check_sources(review, path):
         print(f"{base}: {len(facts)} source facts, {len(changed)} decisions to review", flush=True)
         if changed:
             names = sorted(fact[2] for key, fact in assign(data["rules"], data.get("routes", {}), facts)
-                           if key in changed and fact[2] in edited)
+                           if key in changed and (edited is None or fact[2] in edited))
             failures.append(f"{base}: review {changed}, then record these digests in 'sources': "
                             f"{json.dumps({key: actual.get(key) for key in changed})}\n  Edited since: " + ("\n    ".join(names) or "nothing, the review itself is incomplete"))
     require(not failures, "Sources changed after the review.\n" + "\n".join(failures))

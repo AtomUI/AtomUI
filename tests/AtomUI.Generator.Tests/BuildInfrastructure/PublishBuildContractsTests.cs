@@ -23,32 +23,42 @@ public sealed class PublishBuildContractsTests
     ];
 
     /// <summary>
-    /// Checks that Visual Studio can reuse the full restore graph when Debug builds dispatch only one framework.
+    /// Checks that development builds preserve the restore graph and produce the references needed by each host.
     /// </summary>
-    [Fact]
-    public async Task Product_frameworks_stay_stable_when_switching_between_debug_and_release()
+    [Theory]
+    [InlineData("src/AtomUI.Native/AtomUI.Native.csproj", "net11.0;net10.0;net8.0", "net10.0;net8.0")]
+    [InlineData("tools/performances/AtomUI.Performance/AtomUI.Performance.csproj", "net11.0;net10.0", "net10.0")]
+    public async Task Frameworks_stay_stable_when_switching_between_debug_and_release(
+        string relativeProject, string sdk11Frameworks, string sdk10Frameworks)
     {
         using var fixture = new EvaluationFixture();
-        var project = Path.Combine(RepositoryRoot(), "src/AtomUI.Native/AtomUI.Native.csproj");
-        foreach (var configuration in new[] { "Debug", "Release" })
+        var project = Path.Combine(RepositoryRoot(), relativeProject);
+        var builds = new[] { ("Debug", false), ("Debug", true), ("Release", true) };
+        foreach (var (configuration, insideVisualStudio) in builds)
         {
             // Query reference metadata after dispatch to catch changes to the cached framework list.
             // Each inner build reports its identity without compiling or restoring the project.
             var result = await fixture.Evaluate(project, $"-p:Configuration={configuration}",
-                "-p:BuildingInsideVisualStudio=true", "-t:Build;GetTargetFrameworks",
+                $"-p:BuildingInsideVisualStudio={Boolean(insideVisualStudio)}", "-t:Build;GetTargetFrameworks",
                 "-p:InnerTargets=GetTargetFrameworksWithPlatformForSingleTargetFramework",
-                "-getProperty:TargetFrameworks,NETCoreSdkVersion", "-getItem:InnerOutput",
+                "-getProperty:TargetFrameworks,NETCoreSdkVersion,AtomUIDevelopTargetFramework", "-getItem:InnerOutput",
                 "-getTargetResult:GetTargetFrameworks");
-            string[] frameworks = Version.Parse(Property(result, "NETCoreSdkVersion")).Major >= 11
-                ? ["net10.0", "net8.0", "net11.0"]
-                : ["net10.0", "net8.0"];
+            var sdkMajor = Version.Parse(Property(result, "NETCoreSdkVersion")).Major;
+            var frameworks = (sdkMajor >= 11 ? sdk11Frameworks : sdk10Frameworks).Split(';');
+            Property(result, "AtomUIDevelopTargetFramework").ShouldBe(frameworks[0]);
             Property(result, "TargetFrameworks").Split(';').ShouldBe(frameworks);
             var reference = result.GetProperty("TargetResults").GetProperty("GetTargetFrameworks")
                                   .GetProperty("Items").EnumerateArray().Single();
             reference.GetProperty("TargetFrameworks").GetString().ShouldBe(Property(result, "TargetFrameworks"));
             var dispatched = result.GetProperty("Items").GetProperty("InnerOutput").EnumerateArray()
                                    .Select(item => item.GetProperty("Identity").GetString());
-            dispatched.ShouldBe(configuration == "Debug" ? ["net10.0"] : frameworks, ignoreOrder: true);
+            string[] expected = (configuration, insideVisualStudio) switch
+            {
+                ("Debug", true) => [.. frameworks.Where(framework => framework != "net8.0")],
+                ("Debug", false) => [frameworks[0]],
+                _ => frameworks
+            };
+            dispatched.ShouldBe(expected, ignoreOrder: true);
         }
     }
 

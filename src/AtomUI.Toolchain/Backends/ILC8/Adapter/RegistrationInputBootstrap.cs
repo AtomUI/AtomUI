@@ -127,7 +127,7 @@ internal static class RegistrationInputBootstrap
             string core = originalPaths.Single(p => Path.GetFileName(p) == "AtomUI.Core.dll");
             var configuration = JsonSerializer.Serialize(new { arguments = effectiveArguments });
             string cachedInputs = ConditionalRegistrationSnapshot.PrepareInputs(prepareRoot, originalPaths,
-                AssemblyName.GetAssemblyName(core).FullName, configuration, declared);
+                AssemblyName.GetAssemblyName(core).FullName, configuration, declared, compilerBundleRoot: toolDirectory);
             var snapshot = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(cachedInputs));
             snapshot["analysisReportPath"] = Invocation.File("analysis.json");
             supplied = Invocation.File("inputs.json");

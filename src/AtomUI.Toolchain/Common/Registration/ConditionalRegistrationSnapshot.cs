@@ -17,7 +17,8 @@ internal static class ConditionalRegistrationSnapshot
             additionalInputPaths.Select(path => new ConditionalAdditionalInput(path, "configuration")).ToArray());
 
     internal static string PrepareInputs(string outputRoot, IReadOnlyList<string> assemblyPaths,
-        string coreAssemblyIdentity, string configuration, IReadOnlyList<ConditionalAdditionalInput> additionalInputs)
+        string coreAssemblyIdentity, string configuration, IReadOnlyList<ConditionalAdditionalInput> additionalInputs,
+        string? compilerBundleRoot = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(configuration);
         ArgumentException.ThrowIfNullOrWhiteSpace(coreAssemblyIdentity);
@@ -63,12 +64,19 @@ internal static class ConditionalRegistrationSnapshot
             }
             foreach (var bundle in additional.Where(file => file.BundleRoot is not null).GroupBy(file => file.BundleRoot!, StringComparer.Ordinal))
             {
-                var layout = bundle.Select(file => new { path = Path.GetRelativePath(bundle.Key, file.SourcePath).Replace('\\', '/'), file.Hash })
-                    .Distinct().OrderBy(file => file.path, StringComparer.Ordinal).ToArray();
-                var bundleHash = HashBytes(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(layout)));
+                // The snapshot key already covers the compiler's entire layout and file hashes.
+                // A second hash directory can push native helper paths past the Windows loader's limit.
+                var directory = "ilc";
+                if (bundle.Key != compilerBundleRoot)
+                {
+                    var layout = bundle.Select(file => new { path = Path.GetRelativePath(bundle.Key, file.SourcePath).Replace('\\', '/'), file.Hash })
+                        .Distinct().OrderBy(file => file.path, StringComparer.Ordinal).ToArray();
+                    var bundleHash = HashBytes(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(layout)));
+                    directory = Path.Combine("bundles", bundleHash);
+                }
                 foreach (var file in bundle)
                 {
-                    file.RelativePath = Path.Combine("bundles", bundleHash, Path.GetRelativePath(bundle.Key, file.SourcePath));
+                    file.RelativePath = Path.Combine(directory, Path.GetRelativePath(bundle.Key, file.SourcePath));
                 }
             }
             // Preserve the SDK's adjacent portable-PDB discovery for implementation and reference DLLs.

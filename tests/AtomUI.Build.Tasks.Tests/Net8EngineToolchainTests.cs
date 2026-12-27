@@ -76,6 +76,54 @@ public class Net8EngineToolchainTests
     }
 
     /// <summary>
+    /// The Windows loader needs room for native DLL names beneath the snapshot root. Changing a helper
+    /// must still select a new snapshot, and tampering with the frozen copy must invalidate cache reuse.
+    /// </summary>
+    [Fact]
+    public void Frozen_compiler_keeps_Windows_helper_paths_short_and_content_bound()
+    {
+        const string windowsRoot = @"D:\a\_temp\n8\net8.0-win-arm64-aot\Host\obj\Release\net8.0\win-arm64\AtomUIRegistration\native8\inputs";
+        var root = Directory.CreateTempSubdirectory();
+        try
+        {
+            var tools = root.CreateSubdirectory("host").FullName;
+            var inputs = Path.Combine(root.FullName, "inputs");
+            var assembly = typeof(Net8EngineToolchainTests).Assembly;
+            var compiler = Path.Combine(tools, "ilc.dll");
+            var writer = Path.Combine(tools, "objwriter.dll");
+            File.WriteAllText(compiler, "driver");
+            var helpers = Native8Platform.GetNativeHelpers("win-arm64", "win-arm64");
+            foreach (var name in helpers)
+            {
+                File.WriteAllText(Path.Combine(tools, name), name);
+            }
+
+            string Freeze() => ConditionalRegistrationSnapshot.PrepareInputs(inputs, [assembly.Location],
+                assembly.FullName!, "Release", [new(compiler, "tool", tools)], compilerBundleRoot: tools);
+
+            var manifest = Freeze();
+            using var snapshot = JsonDocument.Parse(File.ReadAllText(manifest));
+            var paths = snapshot.RootElement.GetProperty("additionalInputs").EnumerateArray()
+                .Select(entry => entry.GetProperty("path").GetString()!).ToDictionary(path => Path.GetFileName(path));
+            foreach (var name in helpers)
+            {
+                var relative = Path.GetRelativePath(inputs, paths[name]);
+                Path.Combine(windowsRoot, relative).Length.ShouldBeLessThan(260);
+                Path.GetDirectoryName(paths[name]).ShouldBe(Path.GetDirectoryName(paths["ilc.dll"]));
+            }
+            Freeze().ShouldBe(manifest);
+            File.WriteAllText(paths["objwriter.dll"], "corrupt");
+            Should.Throw<InvalidDataException>(() => Freeze());
+            File.WriteAllText(writer, "second");
+            Freeze().ShouldNotBe(manifest);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>
     /// A symbol outside the exported data set cannot identify the linked object, even when the name matches.
     /// </summary>
     [Fact]

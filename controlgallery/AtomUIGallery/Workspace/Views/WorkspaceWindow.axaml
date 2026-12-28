@@ -54,17 +54,13 @@
             <Setter Property="Foreground" Value="{DynamicResource GuideSub}" />
             <Setter Property="HoverBackground" Value="{DynamicResource GalleryActionHover}" />
             <Setter Property="HoverForeground" Value="{DynamicResource GuideInk}" />
-            <Setter Property="SelectionBrush" Value="{DynamicResource GalleryAccent}" />
-            <Setter Property="SelectionBackground" Value="{DynamicResource GalleryAccentFill}" />
         </Style>
-        <Style Selector="gallery|GalleryNavigationView:not(:compact) /template/ TextBlock#PART_Version">
-            <Setter Property="Margin" Value="0,9,0,0" />
-            <Setter Property="HorizontalAlignment" Value="Center" />
-            <Setter Property="VerticalAlignment" Value="Top" />
+        <Style Selector="gallery|GalleryNavigationView:compact atom|Tag.gallery-version">
+            <Setter Property="IsVisible" Value="False" />
         </Style>
         <Style Selector="StackPanel.repository-links">
             <Setter Property="Orientation" Value="Horizontal" />
-            <Setter Property="Margin" Value="0,20,0,0" />
+            <Setter Property="Margin" Value="0,8,0,0" />
             <Setter Property="Spacing" Value="12" />
         </Style>
         <Style Selector="gallery|GalleryNavigationView:compact /template/ Grid > Border > Grid">
@@ -93,7 +89,7 @@
                 <Setter Property="Foreground" Value="{DynamicResource GuideInk}" />
             </Style>
             <Style Selector="^:pressed">
-                <Setter Property="Foreground" Value="{DynamicResource GalleryAccent}" />
+                <Setter Property="Foreground" Value="{DynamicResource GuideAccent}" />
             </Style>
         </Style>
     </atom:Window.Styles>
@@ -105,13 +101,9 @@
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Default">
                     <SolidColorBrush x:Key="GallerySidebar">#F8F9FA</SolidColorBrush>
-                    <SolidColorBrush x:Key="GalleryAccent">#DF3639</SolidColorBrush>
-                    <SolidColorBrush x:Key="GalleryAccentFill">#FCEDEE</SolidColorBrush>
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
                     <SolidColorBrush x:Key="GallerySidebar">#141417</SolidColorBrush>
-                    <SolidColorBrush x:Key="GalleryAccent">#FF7474</SolidColorBrush>
-                    <SolidColorBrush x:Key="GalleryAccentFill">#2E2124</SolidColorBrush>
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
             <atom:Menu x:Key="WorkspaceTitleBarMenu" PopupHostMode="Overlay">
@@ -217,19 +209,23 @@
                 C13.0877 6.07606 14.0387 5.84361 14.847 5.33586 C15.0488 5.2176 15.2539 5.10279 15.4791
                 4.97677Z
             </StreamGeometry>
-            <StackPanel x:Key="GalleryRepositoryFooter" Classes="repository-links" HorizontalAlignment="Center">
-                <atom:HyperLinkButton Classes="repository" NavigateUri="https://github.com/AtomUI/AtomUI"
-                                      AutomationProperties.Name="GitHub" atom:ToolTip.Tip="GitHub" IconWidth="19" IconHeight="19"
-                                      Icon="{antdicons:AntDesignIconProvider Kind=GithubFilled}" />
-                <atom:HyperLinkButton Classes="repository" NavigateUri="https://gitee.com/AtomUI/AtomUI"
-                                      AutomationProperties.Name="Gitee" atom:ToolTip.Tip="Gitee"
-                                      Icon="{antdicons:AntDesignIconProvider Kind=GiteeFilled}" />
-                <atom:HyperLinkButton Classes="repository" NavigateUri="https://atomgit.com/AtomUI/AtomUI"
-                                      AutomationProperties.Name="AtomGit" atom:ToolTip.Tip="AtomGit">
-                    <atom:HyperLinkButton.Icon>
-                        <PathIcon Data="{StaticResource AtomGitMark}" />
-                    </atom:HyperLinkButton.Icon>
-                </atom:HyperLinkButton>
+            <StackPanel x:Key="GalleryRepositoryFooter" HorizontalAlignment="Center">
+                <StackPanel Classes="repository-links">
+                    <atom:HyperLinkButton Classes="repository" NavigateUri="https://github.com/AtomUI/AtomUI"
+                                          AutomationProperties.Name="GitHub" atom:ToolTip.Tip="GitHub" IconWidth="19" IconHeight="19"
+                                          Icon="{antdicons:AntDesignIconProvider Kind=GithubFilled}" />
+                    <atom:HyperLinkButton Classes="repository" NavigateUri="https://gitee.com/AtomUI/AtomUI"
+                                          AutomationProperties.Name="Gitee" atom:ToolTip.Tip="Gitee"
+                                          Icon="{antdicons:AntDesignIconProvider Kind=GiteeFilled}" />
+                    <atom:HyperLinkButton Classes="repository" NavigateUri="https://atomgit.com/AtomUI/AtomUI"
+                                          AutomationProperties.Name="AtomGit" atom:ToolTip.Tip="AtomGit">
+                        <atom:HyperLinkButton.Icon>
+                            <PathIcon Data="{StaticResource AtomGitMark}" />
+                        </atom:HyperLinkButton.Icon>
+                    </atom:HyperLinkButton>
+                </StackPanel>
+                <atom:Tag Classes="gallery-version" TagColor="green" Text="{x:Static product:GalleryVersionInfo.ApplicationDisplayVersion}"
+                          HorizontalAlignment="Center" Margin="0,4,0,10" />
             </StackPanel>
         </ResourceDictionary>
     </atom:Window.Resources>

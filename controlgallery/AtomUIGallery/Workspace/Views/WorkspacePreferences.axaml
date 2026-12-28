@@ -1,6 +1,9 @@
 <atom:Dialog xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:atom="https://atomui.net" xmlns:product="https://atomui.net/gallery"
              xmlns:v="using:AtomUIGallery.Workspace.Views"
+             xmlns:vm="using:AtomUIGallery.Workspace.ViewModels"
+             xmlns:converters="using:Avalonia.Markup.Xaml.Converters"
+             xmlns:antdicons="https://atomui.net/icons/antdesign"
              x:Class="AtomUIGallery.Workspace.Views.WorkspacePreferences"
              DialogHostType="Overlay" HostWidth="410" IsDragMovable="False" IsFooterVisible="True"
              HostMaxHeight="{CompiledBinding $parent[v:WorkspaceWindow].ClientSize.Height, Converter={x:Static v:WorkspacePreferences.MaximumHeight}}"
@@ -8,16 +11,13 @@
              FontFamily="Helvetica Neue, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif">
     <atom:Dialog.Resources>
         <ResourceDictionary>
+            <converters:ColorToBrushConverter x:Key="BrandColorBrush" />
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Default">
                     <SolidColorBrush x:Key="SwitchOff">#C3C8D1</SolidColorBrush>
-                    <SolidColorBrush x:Key="ConfirmHover">#EF3A3D</SolidColorBrush>
-                    <SolidColorBrush x:Key="ConfirmPressed">#C02E31</SolidColorBrush>
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
                     <SolidColorBrush x:Key="SwitchOff">#565963</SolidColorBrush>
-                    <SolidColorBrush x:Key="ConfirmHover">#FF7C7C</SolidColorBrush>
-                    <SolidColorBrush x:Key="ConfirmPressed">#DB6464</SolidColorBrush>
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
         </ResourceDictionary>
@@ -121,28 +121,22 @@
                 <Setter Property="GrooveBackground" Value="{DynamicResource SwitchOff}" />
             </Style>
             <Style Selector="^:checked:not(:pointerover)">
-                <Setter Property="GrooveBackground">
-                    <MultiBinding x:CompileBindings="True" Converter="{x:Static v:WorkspacePreferences.SwitchAccent}">
-                        <Binding Path="ViewModel.BrandColor" />
-                        <Binding Path="ViewModel.CurrentDesignLanguage" />
-                        <Binding Path="$self.ActualThemeVariant" />
-                    </MultiBinding>
-                </Setter>
+                <Setter Property="GrooveBackground" Value="{atom:SharedTokenResource ColorPrimary}" />
             </Style>
         </Style>
         <Style Selector="atom|Button#Confirm[ButtonType=Primary]">
-            <Setter Property="Background" Value="{DynamicResource GuideAccent}" />
-            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Background" Value="{atom:SharedTokenResource ColorPrimary}" />
+            <Setter Property="Foreground" Value="{atom:SharedTokenResource ColorTextLightSolid}" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="CornerRadius" Value="7" />
             <Setter Property="FontSize" Value="12" />
             <Setter Property="FontWeight" Value="Medium" />
             <Setter Property="Padding" Value="12.5,0" />
             <Style Selector="^:pointerover">
-                <Setter Property="Background" Value="{DynamicResource ConfirmHover}" />
+                <Setter Property="Background" Value="{atom:SharedTokenResource ColorPrimaryHover}" />
             </Style>
             <Style Selector="^:pressed">
-                <Setter Property="Background" Value="{DynamicResource ConfirmPressed}" />
+                <Setter Property="Background" Value="{atom:SharedTokenResource ColorPrimaryActive}" />
             </Style>
         </Style>
     </atom:Dialog.Styles>
@@ -233,8 +227,21 @@
                     <atom:SegmentedItem Margin="0,0,6,0" AutomationProperties.Name="#15AA89">
                         <Ellipse Classes="swatch" Fill="#15AA89" />
                     </atom:SegmentedItem>
-                    <atom:SegmentedItem AutomationProperties.Name="#1586AD">
+                    <atom:SegmentedItem Margin="0,0,6,0" AutomationProperties.Name="#1586AD">
                         <Ellipse Classes="swatch" Fill="#1586AD" />
+                    </atom:SegmentedItem>
+                    <atom:SegmentedItem Name="CustomColor" Margin="0,0,6,0" IsVisible="False"
+                                        AutomationProperties.Name="{product:WorkspaceWindowLangResource MenuItemBrandColor}">
+                        <Ellipse Classes="swatch" x:DataType="vm:WorkspaceWindowViewModel"
+                                 Fill="{CompiledBinding BrandColor, Converter={StaticResource BrandColorBrush}}" />
+                    </atom:SegmentedItem>
+                    <atom:SegmentedItem Name="ThemeDefault"
+                                        AutomationProperties.Name="{product:WorkspaceWindowLangResource MenuItemBrandColorReset}"
+                                        atom:ToolTip.Tip="{product:WorkspaceWindowLangResource MenuItemBrandColorReset}">
+                        <Border Width="29" Height="29" CornerRadius="15" Background="{atom:SharedTokenResource ColorPrimaryBg}">
+                            <atom:IconPresenter Width="16" Height="16" IconBrush="{DynamicResource GuideAccent}"
+                                                Icon="{antdicons:AntDesignIconProvider Kind=ReloadOutlined}" />
+                        </Border>
                     </atom:SegmentedItem>
                 </atom:Segmented>
                 <TextBlock Classes="label" Text="{product:WorkspaceWindowLangResource Interface}" />

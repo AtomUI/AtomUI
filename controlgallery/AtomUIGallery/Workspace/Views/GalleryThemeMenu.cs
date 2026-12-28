@@ -226,9 +226,17 @@ internal sealed class GalleryThemeMenu : IDisposable
         }
 
         AtomUI.Desktop.Controls.ToolTip.SetTip(_brandColorItem, null);
-        var baseTheme = FindBaseTheme(themes, language);
+        var baseTheme = themes.FirstOrDefault(theme => theme.Id == _viewModel.CurrentThemeId)
+                        ?? FindBaseTheme(themes, language);
         var selected  = _viewModel.BrandColor ?? baseTheme?.AccentColor;
-        foreach (var swatch in GalleryBrandSwatches.For(language, baseTheme?.Name ?? language, baseTheme?.AccentColor))
+        IEnumerable<GalleryBrandSwatch> swatches = GalleryBrandSwatches.For(
+            language, baseTheme?.Name ?? language, baseTheme?.AccentColor);
+        if (selected is { } color && !swatches.Any(swatch => swatch.Color == color))
+        {
+            var label = $"#{color.R:X2}{color.G:X2}{color.B:X2}";
+            swatches = swatches.Prepend(new GalleryBrandSwatch(label, color));
+        }
+        foreach (var swatch in swatches)
         {
             var item = new MenuItem
             {

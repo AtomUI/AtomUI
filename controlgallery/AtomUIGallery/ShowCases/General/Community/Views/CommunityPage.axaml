@@ -88,7 +88,7 @@
             <Setter Property="BorderBrush" Value="{DynamicResource GuideEdge}" />
         </Style>
         <Style Selector="gallery|GalleryResourcePreview:pointerover">
-            <Setter Property="BorderBrush" Value="{DynamicResource GuideCardHoverEdge}" />
+            <Setter Property="BorderBrush" Value="{atom:SharedTokenResource ColorPrimaryBorderHover}" />
         </Style>
         <Style Selector="gallery|GalleryResourcePreview /template/ Border#ZoomIndicator">
             <Setter Property="Background" Value="White" />

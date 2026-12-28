@@ -83,14 +83,6 @@
                     </ControlTemplate>
                 </Setter>
             </ControlTheme>
-            <ResourceDictionary.ThemeDictionaries>
-                <ResourceDictionary x:Key="Dark">
-                    <SolidColorBrush x:Key="ExampleIndicator">#FF7474</SolidColorBrush>
-                </ResourceDictionary>
-                <ResourceDictionary x:Key="Default">
-                    <SolidColorBrush x:Key="ExampleIndicator">#DF3639</SolidColorBrush>
-                </ResourceDictionary>
-            </ResourceDictionary.ThemeDictionaries>
         </ResourceDictionary>
     </Grid.Resources>
     <Grid.Styles>
@@ -127,7 +119,7 @@
             </Style>
         </Style>
         <Style Selector="atom|PixelAlignedBorder#PART_StickyContentHost atom|TabStrip /template/ Border#PART_SelectedItemIndicator">
-            <Setter Property="Background" Value="{DynamicResource ExampleIndicator}" />
+            <Setter Property="Background" Value="{DynamicResource GuideAccent}" />
         </Style>
         <Style Selector="v|ExamplePage.examples atom|PixelAlignedBorder#PART_StickyContentHost atom|TabStrip">
             <Setter Property="HeaderStartEdgePadding" Value="0" />
@@ -208,7 +200,7 @@
                         <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                             <v:GalleryGlyph Data="{StaticResource Gallery.square-code}" Width="15" Height="15" />
                             <TextBlock Text="{Binding}" VerticalAlignment="Center" FontWeight="SemiBold" />
-                            <Border Background="{DynamicResource ExampleTint}" CornerRadius="8" Padding="6,1">
+                            <Border Background="{atom:SharedTokenResource ColorPrimaryBg}" CornerRadius="8" Padding="6,1">
                                 <TextBlock FontSize="11" Text="{Binding #Root.Reader.Links.Length}" Foreground="{DynamicResource GuideAccent}" />
                             </Border>
                         </StackPanel>

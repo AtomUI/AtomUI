@@ -1,4 +1,6 @@
 <Application
+    xmlns:atom="https://atomui.net"
+    xmlns:gallery="https://atomui.net/gallery-kit/desktop"
     x:Class="AtomUIGallery.BaseGalleryApplication"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
@@ -9,4 +11,10 @@
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>
+    <Application.Styles>
+        <Style Selector="gallery|GalleryNavigationView">
+            <Setter Property="SelectionBrush" Value="{DynamicResource GuideAccent}" />
+            <Setter Property="SelectionBackground" Value="{atom:SharedTokenResource ColorPrimaryBg}" />
+        </Style>
+    </Application.Styles>
 </Application>

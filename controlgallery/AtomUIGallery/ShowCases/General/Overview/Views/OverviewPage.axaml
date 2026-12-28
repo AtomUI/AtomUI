@@ -112,7 +112,7 @@
             </Setter>
         </Style>
         <Style Selector="atom|HyperLinkButton.study:pointerover">
-            <Setter Property="BorderBrush" Value="{DynamicResource GuideCardHoverEdge}" />
+            <Setter Property="BorderBrush" Value="{atom:SharedTokenResource ColorPrimaryBorderHover}" />
         </Style>
     </UserControl.Styles>
     <atom:ScrollViewer Background="{DynamicResource GuidePaper}" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" IsLiteMode="True">
@@ -128,8 +128,8 @@
                                              Description="{product:CaseNavigationLangResource ExploreComponents}"
                                              Click="HandleCatalogClick">
                         <gallery:GalleryShortcut.Icon>
-                            <Border Width="34" Height="34" CornerRadius="8" Background="#FDEBEC">
-                                <v:GalleryGlyph Data="{StaticResource Gallery.layout-grid}" Width="17" Height="17" Foreground="#DF3639" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Border Width="34" Height="34" CornerRadius="8" Background="{atom:SharedTokenResource ColorPrimaryBg}">
+                                <v:GalleryGlyph Data="{StaticResource Gallery.layout-grid}" Width="17" Height="17" Foreground="{DynamicResource GuideAccent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                         </gallery:GalleryShortcut.Icon>
                     </gallery:GalleryShortcut>

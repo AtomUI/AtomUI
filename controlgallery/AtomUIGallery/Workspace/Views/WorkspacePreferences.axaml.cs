@@ -10,8 +10,6 @@ using Avalonia.Controls.Shapes;
 using Avalonia.Data.Converters;
 using Avalonia.Interactivity;
 using Avalonia.Media;
-using Avalonia.Media.Immutable;
-using Avalonia.Styling;
 using Avalonia.Threading;
 
 namespace AtomUIGallery.Workspace.Views;
@@ -46,24 +44,6 @@ public partial class WorkspacePreferences : Dialog
                 new Thickness(9, Math.Max(0, 14 - header.Bottom), 9, Math.Max(0, 21 - loading.Bottom)),
             _ => new Thickness(9, 0)
         });
-
-    /// <summary>
-    /// Uses the selected swatch or the Gallery reference accent for the current design language.
-    /// </summary>
-    public static IMultiValueConverter SwitchAccent { get; } =
-        new FuncMultiValueConverter<object?, IBrush>(static values => new ImmutableSolidColorBrush(values switch
-        {
-            [Color accent, _, _] => accent,
-            [_, string language, ThemeVariant variant] => DefaultAccent(language.Split('.')[0], variant == ThemeVariant.Dark),
-            _ => DefaultAccent("AntDesign", false)
-        }));
-
-    private static Color DefaultAccent(string? family, bool dark) => family switch
-    {
-        "PrimeNG" => Color.FromRgb(0x0B, 0xAA, 0x83),
-        "Shadcn" => dark ? Color.FromRgb(0xE5, 0xE7, 0xED) : Color.FromRgb(0x27, 0x28, 0x2E),
-        _ => Color.FromRgb(0x23, 0x6A, 0xFF)
-    };
 
     private WorkspaceWindowViewModel? _model;
     private WorkspaceAppearanceMenu? _tools;
@@ -170,8 +150,12 @@ public partial class WorkspacePreferences : Dialog
                 .FirstOrDefault(item => Equals(item.Tag, family));
             InterfaceLanguage.SelectedIndex = model.IsZhCN ? 0 : model.IsEnUS ? 1 : -1;
             Colors.IsEnabled = model.CanChooseBrandColor;
-            var accent = model.BrandColor ?? DefaultAccent(family, dark);
-            Colors.SelectedItem = Colors.Items.OfType<SegmentedItem>().FirstOrDefault(item => GetSwatch(item) == accent);
+            // The advanced menu also offers colors outside the six presets.
+            var selection = model.BrandColor is { } accent
+                ? Colors.Items.OfType<SegmentedItem>().FirstOrDefault(item => item != CustomColor && GetSwatch(item) == accent)
+                : ThemeDefault;
+            CustomColor.IsVisible = selection is null;
+            Colors.SelectedItem = selection ?? CustomColor;
         }
         finally
         {
@@ -201,9 +185,9 @@ public partial class WorkspacePreferences : Dialog
         {
             _tools?.SelectFamily(family);
         }
-        else if (options == Colors && GetSwatch(item) is { } color)
+        else if (options == Colors && item != CustomColor)
         {
-            model.SetBrandColorCommand.Execute(color).Subscribe();
+            model.SetBrandColorCommand.Execute(item == ThemeDefault ? null : GetSwatch(item)).Subscribe();
         }
     }
 

@@ -24,7 +24,6 @@
             <SolidColorBrush x:Key="GuideSub">#646974</SolidColorBrush>
             <SolidColorBrush x:Key="GuideMuted">#787F8B</SolidColorBrush>
             <SolidColorBrush x:Key="GuideEdge">#E7E8EB</SolidColorBrush>
-            <SolidColorBrush x:Key="GuideCardHoverEdge">#E39A9D</SolidColorBrush>
             <SolidColorBrush x:Key="GuideSampleAccent">#4967D8</SolidColorBrush>
             <SolidColorBrush x:Key="GuideCommunityAccent">#078673</SolidColorBrush>
             <SolidColorBrush x:Key="CatalogHoverEdge">#DCE0E6</SolidColorBrush>
@@ -33,7 +32,6 @@
             <SolidColorBrush x:Key="GuideCode">#FAFBFC</SolidColorBrush>
             <SolidColorBrush x:Key="CatalogPanel">#F8F9FA</SolidColorBrush>
             <SolidColorBrush x:Key="CatalogSelectedView">White</SolidColorBrush>
-            <SolidColorBrush x:Key="GuideAccent">#DF3639</SolidColorBrush>
             <SolidColorBrush x:Key="GuideHover">#ECEEF2</SolidColorBrush>
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
@@ -55,7 +53,6 @@
             <SolidColorBrush x:Key="GuideSub">#A6A8B1</SolidColorBrush>
             <SolidColorBrush x:Key="GuideMuted">#989DA8</SolidColorBrush>
             <SolidColorBrush x:Key="GuideEdge">#323339</SolidColorBrush>
-            <SolidColorBrush x:Key="GuideCardHoverEdge">#8C5053</SolidColorBrush>
             <SolidColorBrush x:Key="GuideSampleAccent">#98B0FF</SolidColorBrush>
             <SolidColorBrush x:Key="GuideCommunityAccent">#5CD2BA</SolidColorBrush>
             <SolidColorBrush x:Key="CatalogHoverEdge">#42444A</SolidColorBrush>
@@ -64,7 +61,6 @@
             <SolidColorBrush x:Key="GuideCode">#22252B</SolidColorBrush>
             <SolidColorBrush x:Key="CatalogPanel">#141417</SolidColorBrush>
             <SolidColorBrush x:Key="CatalogSelectedView">#27282E</SolidColorBrush>
-            <SolidColorBrush x:Key="GuideAccent">#FF7474</SolidColorBrush>
             <SolidColorBrush x:Key="GuideHover">#333640</SolidColorBrush>
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>

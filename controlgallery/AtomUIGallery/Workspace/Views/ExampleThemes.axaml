@@ -4,12 +4,10 @@
                     xmlns:v="using:AtomUIGallery.Workspace.Views">
     <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Default">
-            <SolidColorBrush x:Key="ExampleTint">#FFF0F1</SolidColorBrush>
             <SolidColorBrush x:Key="StatusTint">#EAF9F1</SolidColorBrush>
             <SolidColorBrush x:Key="StatusInk">#067F55</SolidColorBrush>
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
-            <SolidColorBrush x:Key="ExampleTint">#3B252A</SolidColorBrush>
             <SolidColorBrush x:Key="StatusTint">#16312A</SolidColorBrush>
             <SolidColorBrush x:Key="StatusInk">#6FDFB1</SolidColorBrush>
         </ResourceDictionary>
@@ -70,7 +68,7 @@
             <Setter Property="Background" Value="{DynamicResource GalleryActionHover}" />
         </Style>
         <Style Selector="^:selected">
-            <Setter Property="Background" Value="{DynamicResource ExampleTint}" />
+            <Setter Property="Background" Value="{atom:SharedTokenResource ColorPrimaryBg}" />
             <Setter Property="Foreground" Value="{DynamicResource GuideAccent}" />
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>

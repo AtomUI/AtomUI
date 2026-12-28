@@ -56,11 +56,15 @@
                     </Panel>
                 </atom:PixelAlignedBorder>
                 <atom:DateTimePairPanel>
-                    <atom:DateViewer Name="PART_DateViewer" Classes.semantic-scope-calendar="True"
-                                     Padding="0"
-                                     PanelTheme="{StaticResource DatePickerDatePanelTheme}"
-                                     HeaderTemplate="{StaticResource DatePickerViewerHeader}"
-                                     Presentation="Compact" />
+                    <atom:ScrollViewer IsLiteMode="True"
+                                       HorizontalScrollBarVisibility="Disabled"
+                                       IsScrollChainingEnabled="False">
+                        <atom:DateViewer Name="PART_DateViewer" Classes.semantic-scope-calendar="True"
+                                         Padding="0"
+                                         PanelTheme="{StaticResource DatePickerDatePanelTheme}"
+                                         HeaderTemplate="{StaticResource DatePickerViewerHeader}"
+                                         Presentation="Compact" />
+                    </atom:ScrollViewer>
                     <atom:TimeView Name="PART_TimeView"
                                    SelectedTime="{TemplateBinding SelectedTime}"
                                    VerticalAlignment="Stretch"

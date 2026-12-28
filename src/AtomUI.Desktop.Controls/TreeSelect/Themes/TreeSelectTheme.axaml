@@ -210,6 +210,7 @@
         </Style>
 
         <Style Selector="^ /template/ atom|Popup#PART_Popup">
+            <Setter Property="IsOverlayHeightConstrainedToAnchor" Value="True" />
             <Setter Property="MarginToAnchor"
                     Value="{atom:PopupTokenResource MarginToAnchor}" />
         </Style>

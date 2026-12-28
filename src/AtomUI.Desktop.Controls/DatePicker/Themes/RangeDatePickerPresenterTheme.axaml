@@ -41,13 +41,17 @@
                     </Panel>
                 </atom:PixelAlignedBorder>
                 <atom:DateTimePairPanel>
-                    <atom:RangeDateViewer Name="PART_RangeDateViewer" Classes.semantic-scope-calendar="True" Padding="0" Presentation="Compact"
-                                         viewer:DateViewerCell.SelectedBackground="{atom:DateViewerTokenResource ColorPrimary}"
-                                         viewer:DateViewerCell.SelectedForeground="{atom:DateViewerTokenResource ColorTextLightSolid}"
-                                         viewer:DateViewerCell.RangeBackground="{atom:DateViewerTokenResource CellRangeBg}"
-                                         viewer:DateViewerCell.RangeForeground="{atom:DateViewerTokenResource CellRangeColor}"
-                                         PanelSpacing="{atom:RangeDatePickerTokenResource RangePanelSpacing}"
-                                         HeaderTemplate="{StaticResource RangeDatePickerViewerHeader}" />
+                    <atom:ScrollViewer IsLiteMode="True"
+                                       HorizontalScrollBarVisibility="Disabled"
+                                       IsScrollChainingEnabled="False">
+                        <atom:RangeDateViewer Name="PART_RangeDateViewer" Classes.semantic-scope-calendar="True" Padding="0" Presentation="Compact"
+                                             viewer:DateViewerCell.SelectedBackground="{atom:DateViewerTokenResource ColorPrimary}"
+                                             viewer:DateViewerCell.SelectedForeground="{atom:DateViewerTokenResource ColorTextLightSolid}"
+                                             viewer:DateViewerCell.RangeBackground="{atom:DateViewerTokenResource CellRangeBg}"
+                                             viewer:DateViewerCell.RangeForeground="{atom:DateViewerTokenResource CellRangeColor}"
+                                             PanelSpacing="{atom:RangeDatePickerTokenResource RangePanelSpacing}"
+                                             HeaderTemplate="{StaticResource RangeDatePickerViewerHeader}" />
+                    </atom:ScrollViewer>
                     <atom:TimeView Name="PART_TimeView"
                                    SelectedTime="{TemplateBinding SelectedTime}"
                                    VerticalAlignment="Stretch"

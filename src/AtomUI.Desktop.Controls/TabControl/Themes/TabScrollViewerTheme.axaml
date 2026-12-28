@@ -49,6 +49,7 @@
                     </DockPanel>
 
                     <atom:Popup Name="PART_OverflowPopup"
+                                IsOverlayHeightConstrainedToAnchor="True"
                                 IsLightDismissEnabled="True"
                                 OverlayDismissEventPassThrough="True"
                                 ShouldUseOverlayLayer="True"

@@ -50,6 +50,12 @@
         <Setter Property="atom:ScrollViewer.AllowAutoHide" Value="True" />
         <Setter Property="HorizontalOffset" Value="{atom:ContextMenuTokenResource ContextMenuOffsetX}" />
         <Setter Property="VerticalOffset" Value="{atom:ContextMenuTokenResource ContextMenuOffsetY}" />
+        <!-- The pointer offset keeps its sign on a flip and would move the menu back over its anchor. -->
+        <Style Selector="^[PopupHostMode=Overlay][Placement=Top], ^[PopupHostMode=Overlay][Placement=Bottom],
+                         ^[PopupHostMode=Overlay][Placement=TopEdgeAlignedLeft], ^[PopupHostMode=Overlay][Placement=TopEdgeAlignedRight],
+                         ^[PopupHostMode=Overlay][Placement=BottomEdgeAlignedLeft], ^[PopupHostMode=Overlay][Placement=BottomEdgeAlignedRight]">
+            <Setter Property="VerticalOffset" Value="0" />
+        </Style>
         <Setter Property="CornerRadius" Value="{atom:PopupTokenResource PopupCornerRadius}" />
         <Setter Property="IsMotionEnabled" Value="{atom:ContextMenuTokenResource EnableMotion}" />
         <Setter Property="OpenMotion" Value="{atom:MotionResource DropdownOpen}" />

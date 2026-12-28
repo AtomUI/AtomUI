@@ -470,6 +470,21 @@ internal static class PopupUtils
         return (shadowOffsetX, shadowOffsetY);
     }
 
+    internal static (double Top, double Bottom)? GetVerticalAnchor(CustomPopupPlacement placement)
+    {
+        // Save both edges before the positioner replaces the anchor with the resolved popup bounds.
+        // FlipY preserves the signed offset on both sides.
+        const PopupPositionerConstraintAdjustment resizeAndFlip =
+            PopupPositionerConstraintAdjustment.FlipY | PopupPositionerConstraintAdjustment.ResizeY;
+        if (!placement.ConstraintAdjustment.HasAllFlags(resizeAndFlip))
+        {
+            return null;
+        }
+
+        var rect = placement.AnchorRectangle;
+        return (rect.Top + placement.Offset.Y, rect.Bottom + placement.Offset.Y);
+    }
+
     internal static (bool flipX, bool flipY, double slideX) ApplyCustomPlacement(
         CustomPopupPlacement placement,
         PlacementMode requestedPlacement,
@@ -501,14 +516,7 @@ internal static class PopupUtils
                 ? new Thickness(0, gap + placementTargetGap.Top, 0, gap + placementTargetGap.Bottom)
                 : new Thickness(gap + placementTargetGap.Left, 0, gap + placementTargetGap.Right, 0);
             placement.AnchorRectangle = placement.AnchorRectangle.Inflate(insets);
-            // Keep both edges before the positioner replaces the anchor with the final popup bounds.
-            // FlipY preserves the signed offset on both sides.
-            const PopupPositionerConstraintAdjustment resizeAndFlip =
-                PopupPositionerConstraintAdjustment.FlipY | PopupPositionerConstraintAdjustment.ResizeY;
-            if (isVertical && placement.ConstraintAdjustment.HasAllFlags(resizeAndFlip))
-            {
-                verticalAnchor = (placement.AnchorRectangle.Top + vOffset, placement.AnchorRectangle.Bottom + vOffset);
-            }
+            verticalAnchor = isVertical ? GetVerticalAnchor(placement) : null;
             return CalculateOverlayAdjustment(placement, applyFrameConstraint: true);
         }
 

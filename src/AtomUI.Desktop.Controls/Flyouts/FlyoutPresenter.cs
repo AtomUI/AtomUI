@@ -24,6 +24,9 @@ public class FlyoutPresenter : ArrowDecoratedBox
     public FlyoutPresenter()
     {
         SetValue(CursorProperty, new Cursor(StandardCursorType.Arrow), BindingPriority.Template);
+        // The shared theme sees the ArrowDecoratedBox style key. A plain flyout has
+        // no item viewport of its own, unlike the menu and tree presenters.
+        SetValue(ScrollViewer.VerticalScrollBarVisibilityProperty, ScrollBarVisibility.Auto, BindingPriority.Template);
     }
 
     /// <summary>

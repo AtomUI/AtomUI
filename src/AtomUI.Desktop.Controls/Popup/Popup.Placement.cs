@@ -20,7 +20,7 @@ public partial class Popup
 
     private bool IsNativeOverlayPlacementEnabled =>
         PlacementStrategy == PopupPlacementStrategy.Native && _hasRaisedOpened && IsUsingOverlayLayer &&
-        _openTopLevel is Window { IsCsdEnabled: true } &&
+        (_openTopLevel is Window { IsCsdEnabled: true } || IsOverlayHeightConstrainedToAnchor) &&
         (Placement is PlacementMode.AnchorAndGravity or PlacementMode.Center ||
          PopupUtils.IsCanonicalAnchorPlacementMode(Placement));
 
@@ -41,9 +41,12 @@ public partial class Popup
         {
             this.HandlePositionChange();
         }
+        if (!IsEnhancedPlacementEnabled && !IsNativeOverlayPlacementEnabled)
+        {
+            (_motionTarget as PopupSurface)?.SetOverlayHeightConstraint(false);
+        }
         if (!IsEnhancedPlacementEnabled)
         {
-            (_motionTarget as PopupSurface)?.SetVerticalAnchor(null);
             HorizontalSlide = 0;
             IsHorizontalFlipped = false;
             IsVerticalFlipped = false;
@@ -52,7 +55,7 @@ public partial class Popup
 
     private void HandleNativeOverlayPlacement(CustomPopupPlacement placement)
     {
-        // Keep native offsets and constraints. Only the CSD frame is missing from Avalonia's overlay bounds.
+        // Keep native offsets and constraints when sizing an overlay against its anchor.
         var (anchor, gravity) = Placement switch
         {
             PlacementMode.AnchorAndGravity => (PlacementAnchor, PlacementGravity),
@@ -62,6 +65,9 @@ public partial class Popup
         var mirror = (_popupHost?.FlowDirection ?? FlowDirection) == FlowDirection.RightToLeft;
         placement.Anchor = mirror ? PlacementGeometry.FlipX(anchor) : anchor;
         placement.Gravity = mirror ? PlacementGeometry.FlipX(gravity) : gravity;
+        var edge = PopupUtils.CalculateArrowPosition(Placement, anchor, gravity);
+        var vertical = edge is { } side && AbstractArrowDecoratedBox.GetDirection(side) is Direction.Top or Direction.Bottom;
+        UpdateOverlayHeightConstraint(edge.HasValue, vertical ? PopupUtils.GetVerticalAnchor(placement) : null);
         PopupUtils.CalculateOverlayAdjustment(placement, applyFrameConstraint: true);
         if (mirror)
         {
@@ -205,7 +211,7 @@ public partial class Popup
                 placement.Anchor = PlacementGeometry.FlipX(placement.Anchor);
                 placement.Gravity = PlacementGeometry.FlipX(placement.Gravity);
             }
-            (_motionTarget as PopupSurface)?.SetVerticalAnchor(IsOverlayHeightConstrainedToAnchor ? verticalAnchor : null);
+            UpdateOverlayHeightConstraint(isUseOverlayHost, verticalAnchor);
             HorizontalSlide = slideX;
             NotifyFlipped(flipX, flipY);
             CustomPlacementCallback?.Invoke(placement, shadowThickness, marginToAnchor, isUseOverlayHost, flipX, flipY);
@@ -218,10 +224,17 @@ public partial class Popup
         placement.Anchor  = anchor;
         placement.Gravity = gravity;
         placement.Offset  = new Point(hOffset, vOffset);
-        (_motionTarget as PopupSurface)?.SetVerticalAnchor(null);
+        (_motionTarget as PopupSurface)?.SetOverlayHeightConstraint(false);
         HorizontalSlide = 0;
         NotifyFlipped(false, false);
         CustomPlacementCallback?.Invoke(placement, shadowThickness, marginToAnchor, isUseOverlayHost, false, false);
+    }
+
+    private void UpdateOverlayHeightConstraint(bool isOverlay, (double Top, double Bottom)? verticalAnchor)
+    {
+        var enabled = isOverlay && IsOverlayHeightConstrainedToAnchor &&
+                      (PlacementConstraintAdjustment & PopupPositionerConstraintAdjustment.ResizeY) != 0;
+        (_motionTarget as PopupSurface)?.SetOverlayHeightConstraint(enabled, enabled ? verticalAnchor : null);
     }
 
     private void NotifyFlipped(bool horizontalFlipped, bool verticalFlipped)

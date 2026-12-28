@@ -27,7 +27,7 @@
                                 Grid.Row="2"
                                 Padding="{TemplateBinding Padding}">
                             <Grid Name="PART_PickerContainer"
-                                  Height="{TemplateBinding PanelHeight}"
+                                  MaxHeight="{TemplateBinding PanelHeight}"
                                   Classes.semantic-time-content="True"
                                   ColumnDefinitions="Auto, Auto, Auto, Auto, Auto, Auto, Auto">
                             <Panel Name="PART_HourHost"

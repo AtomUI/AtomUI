@@ -10,6 +10,7 @@
         <Setter Property="Template">
             <ControlTemplate>
                 <atom:ArrowDecoratedBox Name="{x:Static atom:ArrowDecoratedBox.ArrowDecoratorPart}"
+                                        ScrollViewer.VerticalScrollBarVisibility="Auto"
                                         Classes.semantic-scope-arrow-decorated-box="True"
                                         IsArrowVisible="{TemplateBinding IsArrowVisibleEffective}"
                                         ArrowPosition="{TemplateBinding ArrowPosition}"

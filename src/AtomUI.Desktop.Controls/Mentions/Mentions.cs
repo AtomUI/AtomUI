@@ -1665,16 +1665,18 @@ public partial class Mentions : TemplatedControl,
 
         var bounds = _textArea?.GetTriggerBounds(this);
         var x = bounds?.X ?? 0;
-        var y = bounds is { } anchor
-            ? Placement == MentionsPlacementMode.Bottom ? Math.Min(anchor.Bottom - Bounds.Height, 0) : anchor.Y
-            : 0;
+        // The popup may flip to either side of the trigger line. A vertical offset
+        // based on the full editor height only describes the requested side.
+        Rect? line = bounds is { } anchor
+            ? new Rect(0, anchor.Y, Bounds.Width, anchor.Height)
+            : null;
         if (!popup.HorizontalOffset.Equals(x))
         {
             popup.HorizontalOffset = x;
         }
-        if (!popup.VerticalOffset.Equals(y))
+        if (popup.PlacementRect != line)
         {
-            popup.VerticalOffset = y;
+            popup.PlacementRect = line;
         }
     }
 

@@ -46,7 +46,11 @@
                                 </StackPanel>
                             </DockPanel>
                         </Border>
-                        <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}"/>
+                        <atom:ScrollViewer IsLiteMode="True"
+                                           HorizontalScrollBarVisibility="Disabled"
+                                           IsScrollChainingEnabled="False">
+                            <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}"/>
+                        </atom:ScrollViewer>
                     </DockPanel>
                 </Border>
             </ControlTemplate>

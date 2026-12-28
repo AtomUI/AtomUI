@@ -1288,6 +1288,7 @@ public partial class ToolTip : ContentControl,
         var popup = new Popup
         {
             Child = this,
+            IsOverlayHeightConstrainedToAnchor = true,
             TakesFocusFromNativeControl = false,
             WindowManagerAddShadowHint = false
         };

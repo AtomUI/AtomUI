@@ -6,12 +6,14 @@ namespace AtomUI.Desktop.Controls;
 
 internal class PopupSurface : Panel
 {
+    private bool _isOverlayHeightConstrained;
     private (double Top, double Bottom)? _verticalAnchor;
 
-    internal void SetVerticalAnchor((double Top, double Bottom)? anchor)
+    internal void SetOverlayHeightConstraint(bool enabled, (double Top, double Bottom)? anchor = null)
     {
-        if (_verticalAnchor != anchor)
+        if (_isOverlayHeightConstrained != enabled || _verticalAnchor != anchor)
         {
+            _isOverlayHeightConstrained = enabled;
             _verticalAnchor = anchor;
             InvalidateMeasure();
         }
@@ -20,11 +22,13 @@ internal class PopupSurface : Panel
     protected override Size MeasureOverride(Size availableSize)
     {
         // The overlay is measured with the new window size before ClientSize changes.
-        // Limit the scrolling viewport here so SlideY cannot move it over the editor.
-        if (_verticalAnchor is { } anchor && TopLevel.GetTopLevel(this) is { } topLevel)
+        // Side menus can use the entire visible frame. Vertical lists must also clear their anchor.
+        if (_isOverlayHeightConstrained && TopLevel.GetTopLevel(this) is { } topLevel)
         {
             var bounds = PopupUtils.GetOverlayBounds(topLevel, availableSize, out _);
-            var space = Math.Max(anchor.Top - bounds.Top, bounds.Bottom - anchor.Bottom);
+            var space = _verticalAnchor is { } anchor
+                ? Math.Max(anchor.Top - bounds.Top, bounds.Bottom - anchor.Bottom)
+                : bounds.Height;
             var scale = topLevel.RenderScaling;
             var height = Math.Floor(Math.Min(bounds.Height, space) * scale) / scale;
             if (height > 0)

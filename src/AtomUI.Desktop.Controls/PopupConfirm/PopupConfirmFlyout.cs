@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -10,7 +11,11 @@ internal sealed class PopupConfirmFlyout : Flyout
     {
         // The base presenter binds to Content and can be reused across openings.
         Content = new PopupConfirmContainer();
-        return base.CreatePresenter();
+        var presenter = base.CreatePresenter();
+        // The runtime presenter shares the plain flyout theme. Let the confirmation
+        // template scroll its message alone so focus on the buttons keeps the title in view.
+        ScrollViewer.SetVerticalScrollBarVisibility(presenter, ScrollBarVisibility.Disabled);
+        return presenter;
     }
 
     protected override bool HideCore(bool canCancel = true)

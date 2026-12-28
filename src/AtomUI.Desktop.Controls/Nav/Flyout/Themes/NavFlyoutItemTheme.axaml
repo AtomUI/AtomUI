@@ -36,6 +36,7 @@
                         </Grid>
                     </Border>
                     <atom:Popup Name="PART_Popup"
+                                IsOverlayHeightConstrainedToAnchor="{TemplateBinding IsScrollEnabled}"
                                 OpenMotion="{TemplateBinding OpenMotion}"
                                 CloseMotion="{TemplateBinding CloseMotion}"
                                 WindowManagerAddShadowHint="False"

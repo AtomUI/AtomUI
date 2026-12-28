@@ -535,7 +535,8 @@ public partial class Popup : AvaloniaPopup, IMotionAwareControl
                 ReleaseDecorationAnchor();
             }
         }
-        else if (change.Property == PlacementProperty || change.Property == PlacementStrategyProperty)
+        else if (change.Property == PlacementProperty || change.Property == PlacementStrategyProperty ||
+                 change.Property == IsOverlayHeightConstrainedToAnchorProperty)
         {
             UpdateHostPlacement();
         }
@@ -547,7 +548,6 @@ public partial class Popup : AvaloniaPopup, IMotionAwareControl
             }
         }
         else if (change.Property == MarginToAnchorProperty ||
-                 change.Property == IsOverlayHeightConstrainedToAnchorProperty ||
                  change.Property == PlacementTargetGapProperty ||
                  change.Property == VerticalPlacementFrameProperty ||
                  change.Property == IsPointAtCenterProperty ||

@@ -8,6 +8,7 @@
         <Setter Property="Template">
             <ControlTemplate TargetType="atom:Tour">
                 <atom:Popup Name="PART_Popup"
+                            IsOverlayHeightConstrainedToAnchor="True"
                             WindowManagerAddShadowHint="False"
                             MarginToAnchor="{TemplateBinding PopupMarginToAnchor}"
                             PlacementTargetGap="{TemplateBinding Gap}"

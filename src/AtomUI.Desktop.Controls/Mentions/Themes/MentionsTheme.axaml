@@ -97,6 +97,7 @@
         <Setter Property="IsMotionEnabled" Value="{atom:MentionsTokenResource EnableMotion}" />
         <Setter Property="IsPopupLayoutTokenEnabled" Value="True" />
         <Style Selector="^ /template/ atom|Popup#PART_Popup">
+            <Setter Property="IsOverlayHeightConstrainedToAnchor" Value="True" />
             <Setter Property="MarginToAnchor" Value="{atom:PopupTokenResource MarginToAnchor}" />
         </Style>
         <Style Selector="^ /template/ Border#PopupFrame">

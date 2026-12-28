@@ -17,8 +17,13 @@
                                     Background="{TemplateBinding Background}"
                                     CornerRadius="{TemplateBinding CornerRadius}"
                                     Padding="{TemplateBinding Padding}">
-                <ItemsPresenter Name="ItemsPresenter"
-                                ItemsPanel="{TemplateBinding ItemsPanel}" />
+                <atom:ScrollViewer IsLiteMode="{TemplateBinding atom:ScrollViewer.IsLiteMode}"
+                                   AllowAutoHide="{TemplateBinding atom:ScrollViewer.AllowAutoHide}"
+                                   IsScrollChainingEnabled="False"
+                                   HorizontalScrollBarVisibility="Disabled">
+                    <ItemsPresenter Name="ItemsPresenter"
+                                    ItemsPanel="{TemplateBinding ItemsPanel}" />
+                </atom:ScrollViewer>
             </atom:ArrowDecoratedBox>
         </ControlTemplate>
     </Setter>

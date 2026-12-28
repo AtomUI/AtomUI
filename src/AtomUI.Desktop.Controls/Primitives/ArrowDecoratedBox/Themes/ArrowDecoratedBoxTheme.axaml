@@ -36,14 +36,20 @@
                     BorderThickness="{TemplateBinding BorderThickness}"
                     CornerRadius="{TemplateBinding CornerRadius}"
                     Padding="{TemplateBinding Padding}">
-                    <ContentPresenter
-                        Name="ContentPresenter"
-                        Content="{TemplateBinding Content}"
-                        ContentTemplate="{TemplateBinding ContentTemplate}" />
+                    <atom:ScrollViewer IsLiteMode="True"
+                                       HorizontalScrollBarVisibility="Disabled"
+                                       VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}">
+                        <ContentPresenter
+                            Name="ContentPresenter"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}" />
+                    </atom:ScrollViewer>
                 </Border>
             </DockPanel>
         </ControlTemplate>
     </Setter>
+
+    <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
 
     <Style Selector="^:is(atom|ArrowDecoratedBox)">
         <Setter Property="IsMotionEnabled" Value="{atom:ArrowDecoratedBoxTokenResource EnableMotion}" />

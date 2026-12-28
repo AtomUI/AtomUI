@@ -164,7 +164,11 @@ internal class TimeView : TemplatedControl
         set => SetAndRaise(SpacerWidthProperty, ref _spacerWidth, value);
     }
 
-    internal double SpacerLineWidth => GetValue(SpacerLineWidthProperty);
+    internal double SpacerLineWidth
+    {
+        get => GetValue(SpacerLineWidthProperty);
+        set => SetValue(SpacerLineWidthProperty, value);
+    }
 
     internal double ItemHeight
     {
@@ -275,7 +279,7 @@ internal class TimeView : TemplatedControl
         private set => SetAndRaise(HeaderTextProperty, ref _headerText, value);
     }
 
-    private double _panelHeight = double.NaN;
+    private double _panelHeight = double.PositiveInfinity;
 
     internal double PanelHeight
     {
@@ -458,7 +462,7 @@ internal class TimeView : TemplatedControl
     {
         // An embedded date picker can supply a finite calendar height instead of a row count.
         PanelHeight = (FitToContainerHeight || !double.IsNaN(Height)) && double.IsFinite(availableSize.Height)
-            ? double.NaN
+            ? double.PositiveInfinity
             : ItemHeight * SelectorRowCount;
         return base.MeasureOverride(availableSize);
     }

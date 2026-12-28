@@ -37,19 +37,23 @@
                             Classes.semantic-popup-icon="True"
                             Icon="{CompiledBinding Owner.Icon, RelativeSource={RelativeSource TemplatedParent}, TargetNullValue={icons:AntDesignIconProvider Kind=ExclamationCircleFilled}}"
                             DockPanel.Dock="Left" />
-                        <StackPanel>
-                            <ContentPresenter Name="PART_Title"
-                                              Classes.semantic-popup-title="True"
-                                              VerticalAlignment="Center"
-                                              Content="{CompiledBinding Owner.Title, RelativeSource={RelativeSource TemplatedParent}}"
-                                              ContentTemplate="{CompiledBinding Owner.TitleTemplate, RelativeSource={RelativeSource TemplatedParent}}"
-                                              IsVisible="{CompiledBinding $self.Content, Converter={x:Static atom:PopupConfirmContainer.HasTitle}}" />
-                            <ContentPresenter Name="PART_Content"
-                                              Classes.semantic-popup-description="True"
-                                              Content="{TemplateBinding Description}"
-                                              ContentTemplate="{CompiledBinding Owner.DescriptionTemplate, RelativeSource={RelativeSource TemplatedParent}}"
-                                              IsVisible="{TemplateBinding Description, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                        </StackPanel>
+                        <atom:ScrollViewer IsLiteMode="True"
+                                           HorizontalScrollBarVisibility="Disabled"
+                                           IsScrollChainingEnabled="False">
+                            <StackPanel>
+                                <ContentPresenter Name="PART_Title"
+                                                  Classes.semantic-popup-title="True"
+                                                  VerticalAlignment="Center"
+                                                  Content="{CompiledBinding Owner.Title, RelativeSource={RelativeSource TemplatedParent}}"
+                                                  ContentTemplate="{CompiledBinding Owner.TitleTemplate, RelativeSource={RelativeSource TemplatedParent}}"
+                                                  IsVisible="{CompiledBinding $self.Content, Converter={x:Static atom:PopupConfirmContainer.HasTitle}}" />
+                                <ContentPresenter Name="PART_Content"
+                                                  Classes.semantic-popup-description="True"
+                                                  Content="{TemplateBinding Description}"
+                                                  ContentTemplate="{CompiledBinding Owner.DescriptionTemplate, RelativeSource={RelativeSource TemplatedParent}}"
+                                                  IsVisible="{TemplateBinding Description, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            </StackPanel>
+                        </atom:ScrollViewer>
                     </DockPanel>
                 </DockPanel>
             </ControlTemplate>

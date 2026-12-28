@@ -885,6 +885,14 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
 
         // The non-visual flyout creates and owns this popup for its lifetime, outside any ControlTemplate.
         ApplyPopupPlacement(popup);
+        if (this is MenuFlyout)
+        {
+            popup[!PopupControl.IsOverlayHeightConstrainedToAnchorProperty] = this[!MenuFlyout.IsScrollEnabledProperty];
+        }
+        else
+        {
+            popup.IsOverlayHeightConstrainedToAnchor = true;
+        }
         popup[!PopupControl.PlacementAnchorProperty]        = this[!PlacementAnchorProperty];
         popup[!PopupControl.PlacementGravityProperty]       = this[!PlacementGravityProperty];
         popup[!PopupControl.PopupRootShadowProperty]        = this[!PopupRootShadowProperty];

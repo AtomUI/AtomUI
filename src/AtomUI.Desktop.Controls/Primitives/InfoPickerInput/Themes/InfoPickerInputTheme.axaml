@@ -105,6 +105,7 @@
                 </atom:AddOnDecoratedBox>
 
                 <atom:Popup Name="PART_Popup"
+                            IsOverlayHeightConstrainedToAnchor="True"
                             OpenMotion="{TemplateBinding OpenMotion}"
                             CloseMotion="{TemplateBinding CloseMotion}"
                             WindowManagerAddShadowHint="False"

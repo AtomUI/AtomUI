@@ -42,6 +42,7 @@
                         </StackPanel>
                     </atom:PixelAlignedBorder>
                     <atom:Popup Name="PART_Popup"
+                                IsOverlayHeightConstrainedToAnchor="True"
                                 OpenMotion="{TemplateBinding OpenMotion}"
                                 CloseMotion="{TemplateBinding CloseMotion}"
                                 IsPopupPinnedOpen="{TemplateBinding IsPopupPinnedOpen}"
@@ -56,6 +57,7 @@
                                 MarginToAnchor="{TemplateBinding MarginToAnchor}">
                         <atom:ColorPickerPopupRootFrame Classes.semantic-popup-root="True">
                             <atom:ArrowDecoratedBox IsArrowVisible="{TemplateBinding IsArrowVisibleEffective}"
+                                                    ScrollViewer.VerticalScrollBarVisibility="Auto"
                                                     ArrowPosition="{TemplateBinding ArrowPosition}"
                                                     IsMotionEnabled="{TemplateBinding IsMotionEnabled}">
                                 <ContentPresenter Content="{TemplateBinding PickerPresenter}" />

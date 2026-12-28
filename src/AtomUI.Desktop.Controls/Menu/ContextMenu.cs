@@ -398,6 +398,7 @@ public class ContextMenu : AvaloniaContextMenu,
         _popup.KeyUp          += HandlePopupKeyUp;
 
         // The menu owns one runtime popup outside its template, including across template changes.
+        _popup[!Popup.IsOverlayHeightConstrainedToAnchorProperty] = this[!IsScrollEnabledProperty];
         _popup[!Popup.PopupRootShadowProperty]       = this[!PopupRootShadowProperty];
         _popup[!Popup.OverlayHostShadowProperty]     = this[!OverlayHostShadowProperty];
         _popup[!Popup.MotionDurationProperty]        = this[!MotionDurationProperty];

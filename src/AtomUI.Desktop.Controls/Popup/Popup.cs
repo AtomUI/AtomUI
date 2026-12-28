@@ -339,6 +339,9 @@ public partial class Popup : AvaloniaPopup, IMotionAwareControl
     internal static readonly DirectProperty<Popup, double> HorizontalSlideProperty =
         AvaloniaProperty.RegisterDirect<Popup, double>(nameof(HorizontalSlide), popup => popup.HorizontalSlide);
 
+    internal static readonly StyledProperty<bool> IsOverlayHeightConstrainedToAnchorProperty =
+        AvaloniaProperty.Register<Popup, bool>(nameof(IsOverlayHeightConstrainedToAnchor));
+
     internal BoxShadows FrameShadow
     {
         get => GetValue(FrameShadowProperty);
@@ -383,6 +386,12 @@ public partial class Popup : AvaloniaPopup, IMotionAwareControl
     {
         get => _horizontalSlide;
         private set => SetAndRaise(HorizontalSlideProperty, ref _horizontalSlide, value);
+    }
+
+    internal bool IsOverlayHeightConstrainedToAnchor
+    {
+        get => GetValue(IsOverlayHeightConstrainedToAnchorProperty);
+        set => SetValue(IsOverlayHeightConstrainedToAnchorProperty, value);
     }
 
     /// <summary>
@@ -538,6 +547,7 @@ public partial class Popup : AvaloniaPopup, IMotionAwareControl
             }
         }
         else if (change.Property == MarginToAnchorProperty ||
+                 change.Property == IsOverlayHeightConstrainedToAnchorProperty ||
                  change.Property == PlacementTargetGapProperty ||
                  change.Property == VerticalPlacementFrameProperty ||
                  change.Property == IsPointAtCenterProperty ||

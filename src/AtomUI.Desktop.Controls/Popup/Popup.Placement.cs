@@ -43,6 +43,7 @@ public partial class Popup
         }
         if (!IsEnhancedPlacementEnabled)
         {
+            (_motionTarget as PopupSurface)?.SetVerticalAnchor(null);
             HorizontalSlide = 0;
             IsHorizontalFlipped = false;
             IsVerticalFlipped = false;
@@ -195,7 +196,8 @@ public partial class Popup
                 anchor,
                 gravity,
                 arrowIndicatorLayoutBounds,
-                PlacementTargetGap);
+                PlacementTargetGap,
+                out var verticalAnchor);
 
             // Avalonia mirrors anchor and gravity after this callback. Offsets and rectangles are already physical.
             if (mirrorHorizontally)
@@ -203,6 +205,7 @@ public partial class Popup
                 placement.Anchor = PlacementGeometry.FlipX(placement.Anchor);
                 placement.Gravity = PlacementGeometry.FlipX(placement.Gravity);
             }
+            (_motionTarget as PopupSurface)?.SetVerticalAnchor(IsOverlayHeightConstrainedToAnchor ? verticalAnchor : null);
             HorizontalSlide = slideX;
             NotifyFlipped(flipX, flipY);
             CustomPlacementCallback?.Invoke(placement, shadowThickness, marginToAnchor, isUseOverlayHost, flipX, flipY);
@@ -215,6 +218,7 @@ public partial class Popup
         placement.Anchor  = anchor;
         placement.Gravity = gravity;
         placement.Offset  = new Point(hOffset, vOffset);
+        (_motionTarget as PopupSurface)?.SetVerticalAnchor(null);
         HorizontalSlide = 0;
         NotifyFlipped(false, false);
         CustomPlacementCallback?.Invoke(placement, shadowThickness, marginToAnchor, isUseOverlayHost, false, false);

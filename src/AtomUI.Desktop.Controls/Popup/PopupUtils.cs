@@ -169,9 +169,7 @@ internal static class PopupUtils
             return default;
         }
 
-        var frame = GetOverlayFrameInsets(topLevel);
-        var padding = topLevel.InsetsManager?.SafeAreaPadding ?? default;
-        var bounds = new Rect(topLevel.ClientSize).Deflate(frame).Deflate(padding);
+        var bounds = GetOverlayBounds(topLevel, topLevel.ClientSize, out var frame);
         if (bounds.Width <= 0 || bounds.Height <= 0)
         {
             return default;
@@ -335,6 +333,13 @@ internal static class PopupUtils
         return (geo, flipX, flipY, geo.X - alignedX);
     }
 
+    internal static Rect GetOverlayBounds(TopLevel topLevel, Size size, out Thickness frame)
+    {
+        frame = GetOverlayFrameInsets(topLevel);
+        var padding = topLevel.InsetsManager?.SafeAreaPadding ?? default;
+        return new Rect(size).Deflate(frame).Deflate(padding);
+    }
+
     private static Thickness GetOverlayFrameInsets(TopLevel topLevel)
     {
         if (topLevel is not Window { IsCsdEnabled: true } window)
@@ -476,8 +481,10 @@ internal static class PopupUtils
         PopupAnchor anchor,
         PopupGravity gravity,
         Rect arrowIndicatorLayoutBounds,
-        Thickness placementTargetGap)
+        Thickness placementTargetGap,
+        out (double Top, double Bottom)? verticalAnchor)
     {
+        verticalAnchor = null;
         placement.Anchor  = anchor;
         placement.Gravity = gravity;
         placement.Offset  = new Point(hOffset, vOffset);
@@ -489,10 +496,19 @@ internal static class PopupUtils
             // candidate edges so even a flip caused by the gap itself clears the anchor.
             var direction = AbstractArrowDecoratedBox.GetDirection(overlayEdge);
             var gap = marginToAnchor + GetArrowBodyOffset(direction, arrowIndicatorLayoutBounds);
-            var insets = direction is Direction.Top or Direction.Bottom
+            var isVertical = direction is Direction.Top or Direction.Bottom;
+            var insets = isVertical
                 ? new Thickness(0, gap + placementTargetGap.Top, 0, gap + placementTargetGap.Bottom)
                 : new Thickness(gap + placementTargetGap.Left, 0, gap + placementTargetGap.Right, 0);
             placement.AnchorRectangle = placement.AnchorRectangle.Inflate(insets);
+            // Keep both edges before the positioner replaces the anchor with the final popup bounds.
+            // FlipY preserves the signed offset on both sides.
+            const PopupPositionerConstraintAdjustment resizeAndFlip =
+                PopupPositionerConstraintAdjustment.FlipY | PopupPositionerConstraintAdjustment.ResizeY;
+            if (isVertical && placement.ConstraintAdjustment.HasAllFlags(resizeAndFlip))
+            {
+                verticalAnchor = (placement.AnchorRectangle.Top + vOffset, placement.AnchorRectangle.Bottom + vOffset);
+            }
             return CalculateOverlayAdjustment(placement, applyFrameConstraint: true);
         }
 

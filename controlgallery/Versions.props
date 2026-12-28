@@ -1,9 +1,9 @@
 <Project>
     <PropertyGroup>
-        <GalleryVersion>6.4.0</GalleryVersion>
+        <GalleryVersion>6.4.1</GalleryVersion>
         <!-- Published AtomUI packages used by release builds. Development builds reference the repository sources. -->
-        <GalleryAtomUIVersion>6.4.0</GalleryAtomUIVersion>
-        <GalleryKitVersion>6.4.0</GalleryKitVersion>
+        <GalleryAtomUIVersion>6.4.1</GalleryAtomUIVersion>
+        <GalleryKitVersion>6.4.1</GalleryKitVersion>
         <!-- The Desktop host and the tools that host it run on .NET 11, whose regions GC compacts around the
              font tables Avalonia pins. The shared Gallery library and its tests stay on .NET 10 for Browser. -->
         <AtomUIGalleryTargetFramework>net11.0</AtomUIGalleryTargetFramework>

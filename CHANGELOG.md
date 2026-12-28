@@ -6,7 +6,7 @@ All notable changes to AtomUI are documented in this file.
 
 ## 6.4.1
 
-`2026-12-26`
+`2026-12-27`
 
 - Breaking Changes
   - Generated `ControlPackageGroup_*` type names changed. Rebuild applications and extensions that reference them and republish trimmed and NativeAOT apps. [Generated registrations](docs/releases/6.4.1-api-changes.md#generated-groups)
@@ -14,6 +14,8 @@ All notable changes to AtomUI are documented in this file.
   - Check replacement templates and styles that relied on matching parts inside nested controls. [Tags, popups and form marks](docs/releases/6.4.1-api-changes.md#control-templates) · [DataGrid rows, cells and pagination](docs/releases/6.4.1-api-changes.md#grid-templates)
   - In custom Window templates, place the breakpoint indicator directly inside the query panel. [Window breakpoints](docs/releases/6.4.1-api-changes.md#window-breakpoints)
 - Controls
+  - Keep AutoComplete suggestions clear of the editor and title bar as the window resizes. #587
+  - Fit overlay popups above or below their anchors. When space is tight, scroll the content so calendar rows keep their spacing and picker actions stay accessible. #587
   - Keep the scrollbar track at its themed thickness when auto-hide is off and the scroll range becomes empty. Adjacent content stays in place. #586
   - Prevent a closing ComboBox popup from returning focus to an editor being removed.
   - Apply DatePicker and TimePicker part styles when their popups first open after layout, including range pickers.

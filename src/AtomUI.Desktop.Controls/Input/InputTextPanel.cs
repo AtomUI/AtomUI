@@ -13,6 +13,11 @@ internal sealed class InputTextPanel : Panel
     // Existing content and validation styles target the original template panel.
     protected override Type StyleKeyOverride => typeof(Panel);
 
+    static InputTextPanel()
+    {
+        AffectsArrange<InputTextPanel>(UseLayoutRoundingProperty);
+    }
+
     protected override Size ArrangeOverride(Size finalSize)
     {
         foreach (var child in Children)
@@ -50,6 +55,14 @@ internal sealed class InputTextPanel : Panel
             return 0;
         }
 
+        // Avalonia already centers the font within a line that fits its natural height.
+        // A shorter line can retain the full ascent and push the baseline down.
+        var metrics = run.TextMetrics;
+        if (line.Height >= metrics.LineHeight)
+        {
+            return 0;
+        }
+
         // Match the presenter's arranged line box, including the small text area's margins.
         var scale = UseLayoutRounding ? LayoutHelper.GetLayoutScale(this) : 1;
         var margin = UseLayoutRounding ? LayoutHelper.RoundLayoutThickness(text.Margin, scale) : text.Margin;
@@ -60,24 +73,17 @@ internal sealed class InputTextPanel : Panel
             return 0;
         }
 
-        // A short line box can retain the font's full ascent. The font's strike position
-        // gives a stable optical midline even as the user types letters with descenders.
-        var metrics = run.TextMetrics;
-        if (metrics.StrikethroughPosition >= 0)
-        {
-            return 0;
-        }
-
-        // Glyphs snap to the baseline before the font's optical offset is applied.
-        // Account for the existing center alignment separately, including overflow.
-        var baseline = UseLayoutRounding ? LayoutHelper.RoundLayoutValue(line.Baseline, scale) : line.Baseline;
-        var offset = height / 2 - baseline - metrics.StrikethroughPosition;
+        // Center the natural line box and account for the presenter's existing alignment.
+        var targetBaseline = metrics.Baseline + (height - metrics.LineHeight) / 2;
+        var baseline = line.Baseline;
         var origin = text.VerticalAlignment == VerticalAlignment.Center ? (height - layout.Height) / 2 : 0;
         if (UseLayoutRounding)
         {
-            return (Math.Truncate(offset * scale) - Math.Round(origin * scale, MidpointRounding.AwayFromZero)) / scale;
+            targetBaseline = LayoutHelper.RoundLayoutValue(targetBaseline, scale);
+            baseline = LayoutHelper.RoundLayoutValue(baseline, scale);
+            origin = Math.Round(origin * scale, MidpointRounding.AwayFromZero) / scale;
         }
 
-        return offset - origin;
+        return targetBaseline - baseline - origin;
     }
 }

@@ -5,13 +5,10 @@
     "src/AtomUI.Desktop.Controls/AtomUI.Desktop.Controls.csproj",
     "src/AtomUI.Desktop.Controls.ColorPicker/AtomUI.Desktop.Controls.ColorPicker.csproj",
     "src/AtomUI.Desktop.Controls.DataGrid/AtomUI.Desktop.Controls.DataGrid.csproj",
-    "src/AtomUI.Desktop.Controls.Extras/AtomUI.Desktop.Controls.Extras.csproj"
+    "src/AtomUI.Desktop.Controls.Extras/AtomUI.Desktop.Controls.Extras.csproj",
+    "src/DesignLanguages/AntDesign/AtomUI.Desktop.Controls.DataGrid.Themes.AntDesign/AtomUI.Desktop.Controls.DataGrid.Themes.AntDesign.csproj"
   ],
   "targetFramework": "net10.0",
-  "theme": {
-    "contractVersion": "1",
-    "semanticPartAttribute": "AtomUI.Theme.SemanticPartAttribute"
-  },
   "products": [
     {
       "id": "AtomUI",
@@ -24,7 +21,11 @@
         "AtomUI.Desktop.Controls",
         "AtomUI.Desktop.Controls.ColorPicker",
         "AtomUI.Desktop.Controls.DataGrid",
-        "AtomUI.Desktop.Controls.Extras"
+        "AtomUI.Desktop.Controls.Extras",
+        "AtomUI.DesignLanguages.AntDesign",
+        "AtomUI.Controls.Themes.AntDesign",
+        "AtomUI.Desktop.Controls.Themes.AntDesign",
+        "AtomUI.Desktop.Controls.DataGrid.Themes.AntDesign"
       ]
     }
   ]

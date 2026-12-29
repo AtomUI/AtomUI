@@ -11,6 +11,7 @@ public partial class DesignToken
     /// this token as the normal primary fill. The configuration retains the original seed value.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Seed)]
+    [DesignTokenRole("colors", "primary.fill", State = "rest")]
     public partial Color ColorPrimary { get; set; }
 
     /// <summary>
@@ -18,6 +19,7 @@ public partial class DesignToken
     /// successful operation, for example Result and Progress.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Seed)]
+    [DesignTokenRole("colors", "status.success")]
     public partial Color ColorSuccess { get; set; }
 
     /// <summary>
@@ -25,6 +27,7 @@ public partial class DesignToken
     /// warning, such as Notification and Alert, and which input components use in the warning state.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Seed)]
+    [DesignTokenRole("colors", "status.warning")]
     public partial Color ColorWarning { get; set; }
 
     /// <summary>
@@ -32,6 +35,7 @@ public partial class DesignToken
     /// operation, for example the button of a failed action or the error state of Result.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Seed)]
+    [DesignTokenRole("colors", "status.error")]
     public partial Color ColorError { get; set; }
 
     /// <summary>
@@ -39,6 +43,7 @@ public partial class DesignToken
     /// for example Alert, Tag and Progress.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Seed)]
+    [DesignTokenRole("colors", "status.info")]
     public partial Color ColorInfo { get; set; }
 
     /// <summary>
@@ -74,6 +79,7 @@ public partial class DesignToken
     /// to the interface fonts of each platform, so that text stays legible on every platform and display density.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Seed)]
+    [DesignTokenRole("typography", "body.family")]
     public partial FontFamily? FontFamily { get; set; }
 
     /// <summary>
@@ -81,6 +87,7 @@ public partial class DesignToken
     /// heading sizes, is derived from it.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Seed)]
+    [DesignTokenRole("typography", "body.size", Unit = "DIP")]
     public partial double FontSize { get; set; } = 14;
 
     //  ----------   Line   ---------- //
@@ -88,6 +95,7 @@ public partial class DesignToken
     /// The base line width, used for component borders and dividers.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Seed)]
+    [DesignTokenRole("shapes", "border.width", Unit = "DIP")]
     public partial double LineWidth { get; set; } = 1;
 
     /// <summary>
@@ -130,6 +138,7 @@ public partial class DesignToken
     /// <see cref="ControlHeightSM" /> and <see cref="ControlHeightLG" /> are derived from it as fractions of it.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Seed)]
+    [DesignTokenRole("layout", "control.height", Unit = "DIP")]
     public partial double ControlHeight { get; set; } = 32;
 
     //  ----------   zIndex   ---------- //

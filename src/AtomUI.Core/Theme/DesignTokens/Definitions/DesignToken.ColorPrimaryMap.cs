@@ -12,6 +12,7 @@ public partial class DesignToken
     /// The Ant Design language derives it from the palette generated for <see cref="ColorPrimary" />.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
+    [DesignTokenRole("colors", "primary.tint", State = "rest")]
     public partial Color ColorPrimaryBg { get; set; }
 
     /// <summary>
@@ -19,6 +20,7 @@ public partial class DesignToken
     /// The Ant Design language derives it from the palette generated for <see cref="ColorPrimary" />.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
+    [DesignTokenRole("colors", "primary.tint", State = "hover")]
     public partial Color ColorPrimaryBgHover { get; set; }
 
     /// <summary>
@@ -26,6 +28,7 @@ public partial class DesignToken
     /// The Ant Design language derives it from the palette generated for <see cref="ColorPrimary" />.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
+    [DesignTokenRole("colors", "primary.border")]
     public partial Color ColorPrimaryBorder { get; set; }
 
     /// <summary>
@@ -40,6 +43,7 @@ public partial class DesignToken
     /// The Ant Design language derives it from the palette generated for <see cref="ColorPrimary" />.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
+    [DesignTokenRole("colors", "primary.fill", State = "hover")]
     public partial Color ColorPrimaryHover { get; set; }
 
     /// <summary>
@@ -47,6 +51,7 @@ public partial class DesignToken
     /// The Ant Design language derives it from the palette generated for <see cref="ColorPrimary" />.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
+    [DesignTokenRole("colors", "primary.fill", State = "pressed")]
     public partial Color ColorPrimaryActive { get; set; }
 
     /// <summary>

@@ -11,6 +11,7 @@ public partial class DesignToken
     /// W3C standard.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
+    [DesignTokenRole("colors", "text.primary")]
     public partial Color ColorText { get; set; }
 
     /// <summary>
@@ -18,6 +19,7 @@ public partial class DesignToken
     /// menu text.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
+    [DesignTokenRole("colors", "text.secondary")]
     public partial Color ColorTextSecondary { get; set; }
 
     /// <summary>
@@ -25,6 +27,7 @@ public partial class DesignToken
     /// description of a list item.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
+    [DesignTokenRole("colors", "text.tertiary")]
     public partial Color ColorTextTertiary { get; set; }
 
     /// <summary>
@@ -38,6 +41,7 @@ public partial class DesignToken
     /// Default border color, used to separate elements, for example the divider of a form or of a card.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
+    [DesignTokenRole("colors", "border.primary")]
     public partial Color ColorBorder { get; set; }
 
     /// <summary>
@@ -45,6 +49,7 @@ public partial class DesignToken
     /// and it has the same value as <see cref="ColorSplit" />.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
+    [DesignTokenRole("colors", "border.secondary")]
     public partial Color ColorBorderSecondary { get; set; }
 
     // ----------   Fill   ---------- //
@@ -83,6 +88,7 @@ public partial class DesignToken
     /// the visual hierarchy; any other use is wrong.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
+    [DesignTokenRole("colors", "layout.background")]
     public partial Color ColorBgLayout { get; set; }
 
     /// <summary>
@@ -90,6 +96,7 @@ public partial class DesignToken
     /// Do not confuse it with <see cref="ColorBgElevated" />, the background of floating layers.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
+    [DesignTokenRole("colors", "container.background", State = "rest")]
     public partial Color ColorBgContainer { get; set; }
 
     /// <summary>
@@ -97,6 +104,7 @@ public partial class DesignToken
     /// In the dark theme it is lighter than <see cref="ColorBgContainer" />.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
+    [DesignTokenRole("colors", "elevated.background")]
     public partial Color ColorBgElevated { get; set; }
 
     /// <summary>

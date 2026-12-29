@@ -206,6 +206,7 @@ public class TokenResourceKeyGenerator : IIncrementalGenerator
             if (info.SchemaTokens.Count > 0 || controlInfos.Count > 0)
             {
                 new GeneratedThemeSchemaWriter(context, assemblyName, info.SchemaTokens, controlInfos, ThemeBuildContracts.HasAbi(compilation)).Write();
+                DesignTokenRoleWriter.Write(context, compilation, catalog, info.SchemaTokens, controlInfos);
             }
             // The token schema digest that a value package records and the runtime compares.
             var tokenSchemaDigest = TokenSchemaDigestWriter.Write(context, compilation, controlInfos);

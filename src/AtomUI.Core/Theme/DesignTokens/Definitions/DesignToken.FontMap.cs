@@ -9,6 +9,7 @@ public partial class DesignToken
     /// <see cref="FontHeightSM" /> is its line height as a length.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
+    [DesignTokenRole("typography", "small.size", Unit = "DIP")]
     public partial double FontSizeSM { get; set; }
 
     /// <summary>
@@ -16,6 +17,7 @@ public partial class DesignToken
     /// <see cref="FontHeightLG" /> is its line height as a length.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
+    [DesignTokenRole("typography", "large.size", Unit = "DIP")]
     public partial double FontSizeLG { get; set; }
 
     /// <summary>
@@ -29,6 +31,7 @@ public partial class DesignToken
     /// <see cref="RelativeLineHeightHeading1" /> is its line height.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
+    [DesignTokenRole("typography", "heading1.size", Unit = "DIP")]
     public partial double FontSizeHeading1 { get; set; } = 38;
 
     /// <summary>
@@ -36,6 +39,7 @@ public partial class DesignToken
     /// <see cref="RelativeLineHeightHeading2" /> is its line height.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
+    [DesignTokenRole("typography", "heading2.size", Unit = "DIP")]
     public partial double FontSizeHeading2 { get; set; } = 30;
 
     /// <summary>
@@ -43,6 +47,7 @@ public partial class DesignToken
     /// <see cref="RelativeLineHeightHeading3" /> is its line height.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
+    [DesignTokenRole("typography", "heading3.size", Unit = "DIP")]
     public partial double FontSizeHeading3 { get; set; } = 24;
 
     /// <summary>
@@ -50,6 +55,7 @@ public partial class DesignToken
     /// <see cref="RelativeLineHeightHeading4" /> is its line height.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
+    [DesignTokenRole("typography", "heading4.size", Unit = "DIP")]
     public partial double FontSizeHeading4 { get; set; } = 20;
 
     /// <summary>
@@ -57,6 +63,7 @@ public partial class DesignToken
     /// <see cref="RelativeLineHeightHeading5" /> is its line height.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
+    [DesignTokenRole("typography", "heading5.size", Unit = "DIP")]
     public partial double FontSizeHeading5 { get; set; } = 16;
 
     // LineHeight
@@ -65,6 +72,7 @@ public partial class DesignToken
     /// <see cref="FontHeight" /> is the resulting line height as a length.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
+    [DesignTokenRole("typography", "body.lineHeight", Unit = "ratio")]
     public partial double RelativeLineHeight { get; set; }
 
     /// <summary>

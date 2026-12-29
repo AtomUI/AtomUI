@@ -24,6 +24,7 @@ public partial class DesignToken
     /// It is derived from the top-left corner of the seed <see cref="BorderRadius" />.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
+    [DesignTokenRole("shapes", "radius.xs", Unit = "DIP")]
     public partial CornerRadius BorderRadiusXS { get; set; } = new CornerRadius(2);
 
     /// <summary>
@@ -31,6 +32,7 @@ public partial class DesignToken
     /// It is derived from the top-left corner of the seed <see cref="BorderRadius" />.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
+    [DesignTokenRole("shapes", "radius.sm", Unit = "DIP")]
     public partial CornerRadius BorderRadiusSM { get; set; } = new CornerRadius(4);
 
     /// <summary>
@@ -39,6 +41,7 @@ public partial class DesignToken
     /// can override it for one control.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
+    [DesignTokenRole("shapes", "radius.md", Unit = "DIP")]
     public partial CornerRadius BorderRadiusMD { get; set; } = new CornerRadius(6);
 
     /// <summary>
@@ -46,6 +49,7 @@ public partial class DesignToken
     /// It is derived from the top-left corner of the seed <see cref="BorderRadius" />.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
+    [DesignTokenRole("shapes", "radius.lg", Unit = "DIP")]
     public partial CornerRadius BorderRadiusLG { get; set; } = new CornerRadius(8);
 
     /// <summary>
@@ -53,6 +57,7 @@ public partial class DesignToken
     /// <see cref="BorderRadius" />. It is the base radius of the arrow of popups such as tooltips.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
+    [DesignTokenRole("shapes", "radius.outer", Unit = "DIP")]
     public partial CornerRadius BorderRadiusOuter { get; set; } = new CornerRadius(4);
 
     // Motion
@@ -61,6 +66,7 @@ public partial class DesignToken
     /// plus <see cref="MotionUnit" />.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
+    [DesignTokenRole("motion", "duration.fast")]
     public partial TimeSpan MotionDurationFast { get; set; }
 
     /// <summary>
@@ -68,6 +74,7 @@ public partial class DesignToken
     /// plus 2 times <see cref="MotionUnit" />.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
+    [DesignTokenRole("motion", "duration.mid")]
     public partial TimeSpan MotionDurationMid { get; set; }
 
     /// <summary>
@@ -75,6 +82,7 @@ public partial class DesignToken
     /// <see cref="MotionBase" /> plus 3 times <see cref="MotionUnit" />.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
+    [DesignTokenRole("motion", "duration.slow")]
     public partial TimeSpan MotionDurationSlow { get; set; }
 
     /// <summary>
@@ -82,6 +90,7 @@ public partial class DesignToken
     /// <see cref="MotionBase" /> plus 8 times <see cref="MotionUnit" />.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
+    [DesignTokenRole("motion", "duration.verySlow")]
     public partial TimeSpan MotionDurationVerySlow { get; set; }
 
     /// <summary>
@@ -112,18 +121,21 @@ public partial class DesignToken
     /// Standard ease-out curve for entering elements and decelerating transitions.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
+    [DesignTokenRole("motion", "easing.out")]
     public partial Easing MotionEaseOut { get; set; } = new SplineEasing(0.215, 0.61, 0.355, 1);
 
     /// <summary>
     /// Standard ease-in curve for exiting elements and accelerating transitions.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
+    [DesignTokenRole("motion", "easing.in")]
     public partial Easing MotionEaseIn { get; set; } = new SplineEasing(0.55, 0.055, 0.675, 0.19);
 
     /// <summary>
     /// Standard ease-in-out curve for symmetric position and size transitions.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
+    [DesignTokenRole("motion", "easing.inOut")]
     public partial Easing MotionEaseInOut { get; set; } = new SplineEasing(0.645, 0.045, 0.355, 1);
 
     /// <summary>

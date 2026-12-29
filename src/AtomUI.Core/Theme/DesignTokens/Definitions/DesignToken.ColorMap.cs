@@ -16,6 +16,7 @@ public partial class DesignToken
     /// The masks of Drawer, overlay dialogs and other masked components read this token.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
+    [DesignTokenRole("colors", "overlay.mask")]
     public partial Color ColorBgMask { get; set; }
 
     /// <summary>

@@ -7,12 +7,14 @@ public partial class DesignToken
     /// The height of controls at the extra small size. By default it is half of <see cref="ControlHeight" />.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
+    [DesignTokenRole("layout", "control.height.extraSmall", Unit = "DIP")]
     public partial double ControlHeightXS { get; set; }
 
     /// <summary>
     /// The height of controls at the small size. By default it is three quarters of <see cref="ControlHeight" />.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
+    [DesignTokenRole("layout", "control.height.small", Unit = "DIP")]
     public partial double ControlHeightSM { get; set; }
 
     /// <summary>
@@ -20,5 +22,6 @@ public partial class DesignToken
     /// <see cref="ControlHeight" />.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
+    [DesignTokenRole("layout", "control.height.large", Unit = "DIP")]
     public partial double ControlHeightLG { get; set; }
 }

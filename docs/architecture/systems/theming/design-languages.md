@@ -427,6 +427,16 @@ Token 与全局 Token。Ant Design 语言声明 `Desktop` 与 `Mobile`；主仓�
 | 7.10：编译主题「ABI v2」 | 编号为 ABI 4（1–3 已用过），即方案所说的第二代格式 | `docs/reference/theming/compiled-theme-abi-v4.md` |
 | 8：追加包执行与启动相同的四项校验 | 另加一条：追加的推导不得改变已提交语言下已提交控件的取值 | `src/AtomUI.Core/Theme/Schema/ThemeSchemaRegistry.cs` 的 `ValidateAppendedTokenRules` |
 
+## 15. 设计语言文档的取值边界
+
+Agent Docs 的 K29 设计页按产品版本和设计语言分别生成。页面展示语言默认主题在指定组合中的编译结果。原始种子、命名主题、应用配置和局部覆盖各有独立作用域，不能从这个基线推断某个运行中控件的实际颜色。
+
+- **声明视觉角色。** 在公开的全局 Token 属性上用 `DesignTokenRole` 标明章节、角色和可选状态或单位。控件沿用自身 Token 类的 `ControlTokenSurface`，只收录显式声明的状态和本集合中的非预留字段。例如 `ToggleSwitchToken.CheckedTrack` 使用全局前景，快照只绑定控件自身的背景字段。共享前景不会被当成控件独有的值。
+- **生成并核对声明。** `AtomUI.Generator` 输出程序集契约以及按声明符号 ID 登记的 `GeneratedDesignRoles.Collect`。提取器独立解析属性、控件归属和公开资源，合并时逐项核对同一构建的快照。给角色增加状态时，只有该状态关联的 Token 可以提供对应数值。
+- **求值。** 内置 AntDesign 的入口 `AntDesignDesktopSnapshot.Export` 位于已引用桌面控件和 DataGrid 的 AntDesign 取值包。语言包本身保持与控件解耦。入口显式注册控件、语言和取值包，列出默认样式下桌面形态的浅色、深色及两种密度。Core 的 `DesignTokenSnapshot.Export` 对每个组合执行启动编译，从最终全局槽位和控件自身槽位读取值。这里没有对移动端或命名主题取样。
+
+新增语言的取值入口需要提供稳定的包 ID、目录键和实际求值的变体，并注册对应的控件角色表。每个取值产品只声明一个快照入口。`agent-docs.json` 选择参与构建的工程和程序集，所有数值均来自编译结果。
+
 ## 相关文档
 
 - [设计语言架构方案](../../../developments/specs/2026-11-22-design-language-architecture-design.md)：完整设计依据与待定点。

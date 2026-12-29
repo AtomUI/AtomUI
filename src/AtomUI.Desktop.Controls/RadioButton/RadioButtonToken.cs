@@ -9,7 +9,11 @@ namespace AtomUI.Desktop.Controls;
 /// margin and the hover border color.
 /// </summary>
 [ControlDesignToken]
-[ControlTokenSurface("CheckedIndicator", nameof(RadioCheckedColor), nameof(RadioBgColor))]
+[ControlTokenSurface("CheckedIndicator", nameof(RadioCheckedColor), nameof(RadioBgColor)
+#if ATOMUI_AGENT_DOCS
+    , Part = DesignParts.Icon
+#endif
+)]
 public sealed partial class RadioButtonToken : AbstractControlDesignToken
 {
     

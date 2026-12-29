@@ -9,7 +9,11 @@ namespace AtomUI.Desktop.Controls;
 /// header, rows, cells, footer, sort and filter indicators, frozen column shadows and pagination.
 /// </summary>
 [ControlDesignToken]
-[ControlTokenSurface("SelectedRow", nameof(RowSelectedColor), nameof(SelectedRowBackground), nameof(TableSelectedRowHoverBg))]
+[ControlTokenSurface("SelectedRow", nameof(RowSelectedColor), nameof(SelectedRowBackground), nameof(TableSelectedRowHoverBg)
+#if ATOMUI_AGENT_DOCS
+    , Part = DesignParts.BodyRow
+#endif
+)]
 public sealed partial class DataGridToken : AbstractControlDesignToken
 {
 

@@ -9,6 +9,14 @@ namespace AtomUI.Desktop.Controls;
 /// its own.
 /// </summary>
 [ControlDesignToken]
+#if ATOMUI_AGENT_DOCS
+[ControlTokenRole(nameof(PopupContentPadding), DesignRoles.PopupPadding, Part = DesignParts.PopupRoot, Unit = DesignUnits.Dip)]
+[ControlTokenRole(nameof(OptionColor), DesignRoles.OptionForeground, Part = DesignParts.PopupListItem, State = DesignStates.Rest)]
+[ControlTokenRole(nameof(OptionSelectedColor), DesignRoles.OptionForeground, Part = DesignParts.PopupListItem, State = DesignStates.Selected)]
+[ControlTokenRole(nameof(OptionHeight), DesignRoles.OptionMinHeight, Part = DesignParts.PopupListItem, Unit = DesignUnits.Dip)]
+[ControlTokenRole(nameof(OptionMargin), DesignRoles.OptionMargin, Part = DesignParts.PopupListItem, Unit = DesignUnits.Dip)]
+[ControlTokenRole(nameof(OptionBorderRadius), DesignRoles.OptionRadius, Part = DesignParts.PopupListItem, Unit = DesignUnits.Dip)]
+#endif
 public sealed partial class AutoCompleteToken : AbstractAutoCompleteToken
 {
 }

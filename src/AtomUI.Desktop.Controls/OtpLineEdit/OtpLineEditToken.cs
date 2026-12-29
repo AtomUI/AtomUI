@@ -7,6 +7,11 @@ namespace AtomUI.Desktop.Controls;
 /// adjacent cells and whether adjacent cells share one frame.
 /// </summary>
 [ControlDesignToken]
+#if ATOMUI_AGENT_DOCS
+[ControlTokenRole(nameof(CellWidth), DesignRoles.CellWidth, Part = DesignParts.Cell, State = DesignStates.AutoWidthMiddle, Unit = DesignUnits.Dip)]
+[ControlTokenRole(nameof(CellWidthSM), DesignRoles.CellWidth, Part = DesignParts.Cell, State = DesignStates.AutoWidthSmall, Unit = DesignUnits.Dip)]
+[ControlTokenRole(nameof(CellWidthLG), DesignRoles.CellWidth, Part = DesignParts.Cell, State = DesignStates.AutoWidthLarge, Unit = DesignUnits.Dip)]
+#endif
 public sealed partial class OtpLineEditToken : AbstractControlDesignToken
 {
 

@@ -9,6 +9,12 @@ namespace AtomUI.Desktop.Controls;
 /// border color.
 /// </summary>
 [ControlDesignToken]
+#if ATOMUI_AGENT_DOCS
+[ControlTokenRole(nameof(IndicatorHoverBorderColor), DesignRoles.UncheckedBorder, Part = DesignParts.Icon, State = DesignStates.Hover)]
+[ControlTokenRole(nameof(IndicatorTristateMarkColor), DesignRoles.MarkForeground, Part = DesignParts.Icon, State = DesignStates.Indeterminate)]
+[ControlTokenRole(nameof(CheckIndicatorSize), DesignRoles.IndicatorSize, Part = DesignParts.Icon, Unit = DesignUnits.Dip)]
+[ControlTokenRole(nameof(TextMargin), DesignRoles.LabelMargin, Part = DesignParts.Label, Unit = DesignUnits.Dip)]
+#endif
 public sealed partial class CheckBoxToken : AbstractControlDesignToken
 {
     

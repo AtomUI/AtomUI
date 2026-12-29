@@ -10,6 +10,17 @@ namespace AtomUI.Desktop.Controls;
 /// height and margin of an item, and the hover icon color of the drop-down handle.
 /// </summary>
 [ControlDesignToken]
+#if ATOMUI_AGENT_DOCS
+[ControlTokenRole(nameof(PopupContentPadding), DesignRoles.PopupPadding, Part = DesignParts.PopupRoot, Unit = DesignUnits.Dip)]
+[ControlTokenRole(nameof(ItemColor), DesignRoles.OptionForeground, Part = DesignParts.PopupListItem, State = DesignStates.Rest)]
+[ControlTokenRole(nameof(ItemBgColor), DesignRoles.OptionBackground, Part = DesignParts.PopupListItem, State = DesignStates.Rest)]
+[ControlTokenRole(nameof(ItemHoverColor), DesignRoles.OptionForeground, Part = DesignParts.PopupListItem, State = DesignStates.CandidateSelected)]
+[ControlTokenRole(nameof(ItemHoverBgColor), DesignRoles.OptionBackground, Part = DesignParts.PopupListItem, State = DesignStates.CandidateSelected)]
+[ControlTokenRole(nameof(ItemSelectedColor), DesignRoles.OptionForeground, Part = DesignParts.PopupListItem, State = DesignStates.Selected)]
+[ControlTokenRole(nameof(ItemSelectedBgColor), DesignRoles.OptionBackground, Part = DesignParts.PopupListItem, State = DesignStates.Selected)]
+[ControlTokenRole(nameof(ItemDisabledColor), DesignRoles.OptionForeground, Part = DesignParts.PopupListItem, State = DesignStates.Disabled)]
+[ControlTokenRole(nameof(ItemPadding), DesignRoles.OptionPadding, Part = DesignParts.PopupListItem, Unit = DesignUnits.Dip)]
+#endif
 public sealed partial class ComboBoxToken : AbstractControlDesignToken
 {
 

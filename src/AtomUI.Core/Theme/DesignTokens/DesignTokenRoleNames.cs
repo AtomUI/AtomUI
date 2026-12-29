@@ -1,0 +1,162 @@
+#if ATOMUI_AGENT_DOCS
+namespace AtomUI.Theme.DesignTokens;
+
+// Stable identifiers consumed by the design snapshot and by independent Roslyn extraction.
+// These constants exist only in the documentation build. Token property names use nameof.
+
+internal static class DesignSections
+{
+    internal const string Colors = "colors";
+    internal const string Elevation = "elevation";
+    internal const string Layout = "layout";
+    internal const string Motion = "motion";
+    internal const string Shapes = "shapes";
+    internal const string Typography = "typography";
+}
+
+internal static class DesignRoles
+{
+    internal const string BodyFamily = "body.family";
+    internal const string BodyLineHeight = "body.lineHeight";
+    internal const string BodySize = "body.size";
+    internal const string BorderFocus = "border.focus";
+    internal const string BorderPrimary = "border.primary";
+    internal const string BorderSecondary = "border.secondary";
+    internal const string BorderWidth = "border.width";
+    internal const string CellWidth = "cell.width";
+    internal const string ContainerBackground = "container.background";
+    internal const string ControlHeight = "control.height";
+    internal const string ControlHeightExtraSmall = "control.height.extraSmall";
+    internal const string ControlHeightLarge = "control.height.large";
+    internal const string ControlHeightSmall = "control.height.small";
+    internal const string DefaultOutlinedBackground = "default.outlined.background";
+    internal const string DefaultOutlinedBorder = "default.outlined.border";
+    internal const string DefaultOutlinedForeground = "default.outlined.foreground";
+    internal const string DurationFast = "duration.fast";
+    internal const string DurationMid = "duration.mid";
+    internal const string DurationSlow = "duration.slow";
+    internal const string DurationVerySlow = "duration.verySlow";
+    internal const string EasingIn = "easing.in";
+    internal const string EasingInOut = "easing.inOut";
+    internal const string EasingOut = "easing.out";
+    internal const string ElevatedBackground = "elevated.background";
+    internal const string GlyphForeground = "glyph.foreground";
+    internal const string GlyphSize = "glyph.size";
+    internal const string HandleBackground = "handle.background";
+    internal const string Heading1Size = "heading1.size";
+    internal const string Heading2Size = "heading2.size";
+    internal const string Heading3Size = "heading3.size";
+    internal const string Heading4Size = "heading4.size";
+    internal const string Heading5Size = "heading5.size";
+    internal const string IconOnlyLoadingSize = "iconOnly.loading.size";
+    internal const string IconSize = "icon.size";
+    internal const string IndicatorSize = "indicator.size";
+    internal const string InputOutlineWidth = "input.outline.width";
+    internal const string ItemBackground = "item.background";
+    internal const string ItemForeground = "item.foreground";
+    internal const string LabelMargin = "label.margin";
+    internal const string LargeSize = "large.size";
+    internal const string LayoutBackground = "layout.background";
+    internal const string MarkForeground = "mark.foreground";
+    internal const string OptionBackground = "option.background";
+    internal const string OptionFontWeight = "option.fontWeight";
+    internal const string OptionForeground = "option.foreground";
+    internal const string OptionHeaderHeight = "option.headerHeight";
+    internal const string OptionHeaderPadding = "option.headerPadding";
+    internal const string OptionMargin = "option.margin";
+    internal const string OptionMinHeight = "option.minHeight";
+    internal const string OptionPadding = "option.padding";
+    internal const string OptionRadius = "option.radius";
+    internal const string OverlayMask = "overlay.mask";
+    internal const string PaddingBase = "padding.base";
+    internal const string PaddingLg = "padding.lg";
+    internal const string PaddingMd = "padding.md";
+    internal const string PaddingSm = "padding.sm";
+    internal const string PaddingXl = "padding.xl";
+    internal const string PaddingXs = "padding.xs";
+    internal const string PaddingXxs = "padding.xxs";
+    internal const string PopupPadding = "popup.padding";
+    internal const string PrimaryBorder = "primary.border";
+    internal const string PrimaryFill = "primary.fill";
+    internal const string PrimarySolidForeground = "primary.solid.foreground";
+    internal const string PrimaryTint = "primary.tint";
+    internal const string RadiusLg = "radius.lg";
+    internal const string RadiusMd = "radius.md";
+    internal const string RadiusOuter = "radius.outer";
+    internal const string RadiusSm = "radius.sm";
+    internal const string RadiusXs = "radius.xs";
+    internal const string ResizeHandleSize = "resizeHandle.size";
+    internal const string ResizeHandleStroke = "resizeHandle.stroke";
+    internal const string RightAddOnPadding = "rightAddOn.padding";
+    internal const string ShadowLevel1 = "shadow.level1";
+    internal const string ShadowLevel2 = "shadow.level2";
+    internal const string ShadowLevel3 = "shadow.level3";
+    internal const string ShadowWindow = "shadow.window";
+    internal const string SmallSize = "small.size";
+    internal const string SpinnerBackground = "spinner.background";
+    internal const string SpinnerIcon = "spinner.icon";
+    internal const string StatusError = "status.error";
+    internal const string StatusInfo = "status.info";
+    internal const string StatusSuccess = "status.success";
+    internal const string StatusWarning = "status.warning";
+    internal const string StrongWeight = "strong.weight";
+    internal const string TagBackground = "tag.background";
+    internal const string TagForeground = "tag.foreground";
+    internal const string TextFontSize = "text.fontSize";
+    internal const string TextOnSolid = "text.onSolid";
+    internal const string TextPadding = "text.padding";
+    internal const string TextPlaceholder = "text.placeholder";
+    internal const string TextPrimary = "text.primary";
+    internal const string TextSecondary = "text.secondary";
+    internal const string TextTertiary = "text.tertiary";
+    internal const string UncheckedBorder = "unchecked.border";
+}
+
+internal static class DesignStates
+{
+    internal const string ActiveCandidate = "activeCandidate";
+    internal const string AutoWidthLarge = "CellWidth=null, SizeType=Large";
+    internal const string AutoWidthMiddle = "CellWidth=null, SizeType=Middle";
+    internal const string AutoWidthSmall = "CellWidth=null, SizeType=Small";
+    internal const string CandidateSelected = "candidateSelected";
+    internal const string Disabled = "disabled";
+    internal const string Expanded = "expanded";
+    internal const string Focused = "focused";
+    internal const string Hover = "hover";
+    internal const string Indeterminate = "indeterminate";
+    internal const string KeyboardActive = "keyboard-active";
+    internal const string PresetLarge = "IsCustomFontSize=False, SizeType=Large";
+    internal const string PresetMiddle = "IsCustomFontSize=False, SizeType=Middle";
+    internal const string PresetSmall = "IsCustomFontSize=False, SizeType=Small";
+    internal const string Pressed = "pressed";
+    internal const string Rest = "rest";
+    internal const string Selected = "selected";
+    internal const string SizeTypeLarge = "SizeType=Large";
+    internal const string SizeTypeMiddle = "SizeType=Middle";
+    internal const string SizeTypeSmall = "SizeType=Small";
+    internal const string StyleVariantFilled = "StyleVariant=Filled";
+}
+
+internal static class DesignParts
+{
+    internal const string BodyRow = "body.row";
+    internal const string Cell = "cell";
+    internal const string Content = "content";
+    internal const string DecreaseButton = "decreaseButton";
+    internal const string Icon = "icon";
+    internal const string IncreaseButton = "increaseButton";
+    internal const string Indicator = "indicator";
+    internal const string Input = "input";
+    internal const string Item = "item";
+    internal const string ItemIcon = "itemIcon";
+    internal const string Label = "label";
+    internal const string PopupListItem = "popup.listItem";
+    internal const string PopupRoot = "popup.root";
+}
+
+internal static class DesignUnits
+{
+    internal const string Dip = "DIP";
+    internal const string Ratio = "ratio";
+}
+#endif

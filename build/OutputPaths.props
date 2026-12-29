@@ -1,13 +1,17 @@
 <Project>
     <PropertyGroup>
+        <!-- Agent Docs evaluates and compiles the same product sources with documentation-only
+             declarations. Keep its binaries and compiler caches away from application builds. -->
+        <_AtomUIDocsPath Condition="'$(AtomUIAgentDocsBuild)' == 'true'">AgentDocs/</_AtomUIDocsPath>
+        <DefineConstants Condition="'$(AtomUIAgentDocsBuild)' == 'true'">$(DefineConstants);ATOMUI_AGENT_DOCS</DefineConstants>
         <PackageOutputPath>$(MSBuildThisFileDirectory)../.artifacts/Nuget/$(Configuration)</PackageOutputPath>
-        <OutputPathWithoutFramework>$(MSBuildThisFileDirectory)../.artifacts/bin/$(Configuration)</OutputPathWithoutFramework>
+        <OutputPathWithoutFramework>$(MSBuildThisFileDirectory)../.artifacts/bin/$(_AtomUIDocsPath)$(Configuration)</OutputPathWithoutFramework>
         <OutputPath>$(OutputPathWithoutFramework)</OutputPath>
         <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)../.artifacts/$(MSBuildProjectName)/obj</BaseIntermediateOutputPath>
         <AtomUIToolchainProfile Condition="'$(MSBuildProjectName)' == 'AtomUI.Toolchain' and '$(AtomUIToolchainProfile)' == ''">Tasks</AtomUIToolchainProfile>
         <BaseIntermediateOutputPath Condition="'$(MSBuildProjectName)' == 'AtomUI.Toolchain'">$(BaseIntermediateOutputPath)/$(AtomUIToolchainProfile)</BaseIntermediateOutputPath>
         <IntermediateOutputPathWithoutFramework>$(BaseIntermediateOutputPath)</IntermediateOutputPathWithoutFramework>
-        <IntermediateOutputPath>$(BaseIntermediateOutputPath)/$(Configuration)</IntermediateOutputPath>
+        <IntermediateOutputPath>$(BaseIntermediateOutputPath)/$(_AtomUIDocsPath)$(Configuration)</IntermediateOutputPath>
 
         <AtomUITestResultsRoot Condition="'$(IsTestProject)' == 'true' and '$(AtomUITestResultsRoot)' == ''">$(MSBuildThisFileDirectory)../.artifacts/TestResults</AtomUITestResultsRoot>
         <AtomUITestResultsDirectory Condition="'$(IsTestProject)' == 'true' and '$(AtomUITestResultsDirectory)' == ''">$(AtomUITestResultsRoot)/$(MSBuildProjectName)</AtomUITestResultsDirectory>

@@ -42,4 +42,12 @@ public sealed class ControlTokenSurfaceAttribute(string name, string foreground,
     /// The independently configurable pressed fill, when present.
     /// </summary>
     public string? Pressed { get; } = pressed;
+
+#if ATOMUI_AGENT_DOCS
+    /// <summary>
+    /// Gets or sets the public semantic part shared by the foreground and all declared fills.
+    /// Omit this when the surface does not belong to a single part.
+    /// </summary>
+    public string? Part { get; set; }
+#endif
 }

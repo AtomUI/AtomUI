@@ -1,3 +1,4 @@
+#if ATOMUI_AGENT_DOCS
 namespace AtomUI.Theme.DesignTokens;
 
 /// <summary>
@@ -32,3 +33,4 @@ public sealed class DesignTokenRoleAttribute(string section, string role) : Attr
     /// </summary>
     public string? Unit { get; set; }
 }
+#endif

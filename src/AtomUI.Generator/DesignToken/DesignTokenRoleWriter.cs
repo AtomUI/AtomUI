@@ -42,8 +42,16 @@ internal static class DesignTokenRoleWriter
             Map("Theme.GlobalTokenKindType", "AtomUI.Theme.Resources.SharedTokenKey");
         }
         Map("Design.RoleAttribute", Role);
+        var controlRole = compilation.GetTypeByMetadataName(TargetMarkConstants.ControlTokenRoleAttribute);
+        if (controlRole is not null)
+        {
+            Map("Design.ControlRoleAttribute", TargetMarkConstants.ControlTokenRoleAttribute);
+        }
         Map("Design.SurfaceAttribute", TargetMarkConstants.ControlTokenSurfaceAttribute);
         Map("Design.ReservedAttribute", TargetMarkConstants.ReservedTokenAttribute);
+
+        static string? Named(AttributeData data, string key) =>
+            data.NamedArguments.FirstOrDefault(p => p.Key == key).Value.Value as string;
 
         var calls = new StringBuilder();
         foreach (var token in globals.OrderBy(static item => item.Name, StringComparer.Ordinal))
@@ -64,7 +72,7 @@ internal static class DesignTokenRoleWriter
                 {
                     continue;
                 }
-                var state = role.NamedArguments.FirstOrDefault(static p => p.Key == "State").Value.Value as string;
+                var state = Named(role, "State");
                 calls.Append("        snapshot.AddGlobal(").Append(Literal(token.Name)).Append(", ")
                      .Append(Literal(section)).Append(", ").Append(Literal(name)).Append(", ")
                      .Append(state is null ? "null" : Literal(state)).Append(", ").Append(Literal(evidence)).AppendLine(");");
@@ -73,50 +81,75 @@ internal static class DesignTokenRoleWriter
 
         foreach (var control in controls.OrderBy(static c => c.ControlMetadataName, StringComparer.Ordinal))
         {
-            if (control.OwnToken is not { Surfaces.Count: > 0 } own ||
+            if (control.OwnToken is not { } own ||
                 compilation.GetTypeByMetadataName(own.GetFullyQualifiedTokenTypeName()) is not { } type ||
                 type.DeclaredAccessibility != Accessibility.Public)
             {
                 continue;
             }
+
+            var attributes = type.GetAttributes();
+            if (controlRole is not null)
+            {
+                foreach (var declaration in attributes.Where(a => SymbolEqualityComparer.Default.Equals(a.AttributeClass, controlRole)))
+                {
+                    var args = declaration.ConstructorArguments;
+                    if (args.Length == 2 && args[0].Value is string member && args[1].Value is string role)
+                    {
+                        Add(member, role, Named(declaration, "State"), Named(declaration, "Part"));
+                    }
+                }
+            }
+
             foreach (var surface in own.Surfaces.OrderBy(static s => s.Name, StringComparer.Ordinal))
             {
-                // The setter API includes inherited surfaces. The documentation contract requires
-                // a declaration on the particular control token set that owns the binding.
-                if (!type.GetAttributes().Any(a => a.AttributeClass?.ToDisplayString() == TargetMarkConstants.ControlTokenSurfaceAttribute &&
-                        a.ConstructorArguments.FirstOrDefault().Value as string == surface.Name))
+                // The setter API includes inherited surfaces. Documentation requires an explicit
+                // declaration on this control's token set, including its optional semantic part.
+                var declaration = attributes.FirstOrDefault(a =>
+                    a.AttributeClass?.ToDisplayString() == TargetMarkConstants.ControlTokenSurfaceAttribute &&
+                    a.ConstructorArguments.FirstOrDefault().Value as string == surface.Name);
+                if (declaration is null)
                 {
                     continue;
                 }
-                // A control's effective global override is not an Own Token. Only explicit Own members
-                // can be presented in this table. Do not synthesize hover or pressed values.
+                var part = Named(declaration, "Part");
                 for (var i = 1; i < surface.Members.Length; i++)
                 {
                     var state = i == 1 ? "rest" : i == 2 ? "hover" : "pressed";
-                    Add(0, "foreground", state);
-                    Add(i, "background", state);
+                    if (!surface.Global[0])
+                    {
+                        Add(surface.Members[0], surface.Name + ".foreground", state, part);
+                    }
+                    if (!surface.Global[i])
+                    {
+                        Add(surface.Members[i], surface.Name + ".background", state, part);
+                    }
                 }
+            }
 
-                void Add(int index, string role, string state)
+            void Add(string member, string role, string? state, string? part)
+            {
+                if (!own.OwnTokenFacts.TryGetValue(member, out var fact) || fact.ReservedReason is not null)
                 {
-                    var member = surface.Members[index];
-                    if (surface.Global[index] || own.OwnTokenFacts[member].ReservedReason is not null)
+                    return;
+                }
+                for (INamedTypeSymbol? layer = type; layer is not null; layer = layer.BaseType)
+                {
+                    var property = layer.GetMembers(member).OfType<IPropertySymbol>().FirstOrDefault();
+                    if (property?.GetDocumentationCommentId() is not { } evidence)
                     {
-                        return;
+                        continue;
                     }
-
-                    for (INamedTypeSymbol? layer = type; layer is not null; layer = layer.BaseType)
+                    var args = new[] { catalog, control.ControlName, "T:" + control.ControlMetadataName,
+                        "T:" + own.GetFullyQualifiedTokenTypeName(), member, role };
+                    calls.Append("        snapshot.AddControl(").Append(string.Join(", ", args.Select(Literal)))
+                         .Append(", ").Append(state is null ? "null" : Literal(state)).Append(", ").Append(Literal(evidence));
+                    if (part is not null || state is null)
                     {
-                        if (layer.GetMembers(member).OfType<IPropertySymbol>().FirstOrDefault()?.GetDocumentationCommentId() is not { } evidence)
-                        {
-                            continue;
-                        }
-                        calls.Append("        snapshot.AddControl(")
-                             .Append(string.Join(", ", new[] { catalog, control.ControlName, "T:" + control.ControlMetadataName,
-                                 "T:" + own.GetFullyQualifiedTokenTypeName(), member, surface.Name + "." + role, state, evidence }.Select(Literal)))
-                             .AppendLine(");");
-                        break;
+                        calls.Append(", ").Append(part is null ? "null" : Literal(part));
                     }
+                    calls.AppendLine(");");
+                    break;
                 }
             }
         }

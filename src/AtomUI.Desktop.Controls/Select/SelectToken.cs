@@ -10,6 +10,19 @@ namespace AtomUI.Desktop.Controls;
 /// frame and the tint of its indicator.
 /// </summary>
 [ControlDesignToken]
+#if ATOMUI_AGENT_DOCS
+[ControlTokenRole(nameof(PopupContentPadding), DesignRoles.PopupPadding, Part = DesignParts.PopupRoot, Unit = DesignUnits.Dip)]
+[ControlTokenRole(nameof(MultipleItemBg), DesignRoles.TagBackground, Part = DesignParts.Item, State = DesignStates.Rest)]
+[ControlTokenRole(nameof(FilledMultipleItemBg), DesignRoles.TagBackground, Part = DesignParts.Item, State = DesignStates.StyleVariantFilled)]
+[ControlTokenRole(nameof(MultipleItemColorDisabled), DesignRoles.TagForeground, Part = DesignParts.Item, State = DesignStates.Disabled)]
+[ControlTokenRole(nameof(OptionActiveBg), DesignRoles.OptionBackground, Part = DesignParts.PopupListItem, State = DesignStates.ActiveCandidate)]
+[ControlTokenRole(nameof(OptionSelectedBg), DesignRoles.OptionBackground, Part = DesignParts.PopupListItem, State = DesignStates.Selected)]
+[ControlTokenRole(nameof(OptionSelectedColor), DesignRoles.OptionForeground, Part = DesignParts.PopupListItem, State = DesignStates.Selected)]
+[ControlTokenRole(nameof(OptionSelectedFontWeight), DesignRoles.OptionFontWeight, Part = DesignParts.PopupListItem, State = DesignStates.Selected)]
+[ControlTokenRole(nameof(OptionHeight), DesignRoles.OptionMinHeight, Part = DesignParts.PopupListItem, Unit = DesignUnits.Dip)]
+[ControlTokenRole(nameof(OptionPadding), DesignRoles.OptionPadding, Part = DesignParts.PopupListItem, Unit = DesignUnits.Dip)]
+[ControlTokenRole(nameof(OptionBorderRadius), DesignRoles.OptionRadius, Part = DesignParts.PopupListItem, Unit = DesignUnits.Dip)]
+#endif
 public sealed partial class SelectToken : AbstractSelectInputToken
 {
     /// <summary>

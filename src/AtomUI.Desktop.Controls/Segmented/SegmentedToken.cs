@@ -9,6 +9,14 @@ namespace AtomUI.Desktop.Controls;
 /// level, and the track fill and padding.
 /// </summary>
 [ControlDesignToken]
+#if ATOMUI_AGENT_DOCS
+[ControlTokenRole(nameof(ItemColor), DesignRoles.ItemForeground, Part = DesignParts.Item, State = DesignStates.Rest)]
+[ControlTokenRole(nameof(ItemHoverColor), DesignRoles.ItemForeground, Part = DesignParts.Item, State = DesignStates.Hover)]
+[ControlTokenRole(nameof(ItemHoverBg), DesignRoles.ItemBackground, Part = DesignParts.Item, State = DesignStates.Hover)]
+[ControlTokenRole(nameof(ItemSelectedColor), DesignRoles.ItemForeground, Part = DesignParts.Item, State = DesignStates.Pressed)]
+[ControlTokenRole(nameof(ItemActiveBg), DesignRoles.ItemBackground, Part = DesignParts.Item, State = DesignStates.Pressed)]
+[ControlTokenRole(nameof(ItemSelectedColor), DesignRoles.ItemForeground, Part = DesignParts.Item, State = DesignStates.Selected)]
+#endif
 public sealed partial class SegmentedToken : AbstractControlDesignToken
 {
 

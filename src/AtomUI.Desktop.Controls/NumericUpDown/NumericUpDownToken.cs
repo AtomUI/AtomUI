@@ -7,6 +7,11 @@ namespace AtomUI.Desktop.Controls;
 /// font size of the small size.
 /// </summary>
 [ControlDesignToken]
+#if ATOMUI_AGENT_DOCS
+[ControlTokenRole(nameof(InputFontSizeSM), DesignRoles.TextFontSize, Part = DesignParts.Input, State = DesignStates.PresetSmall, Unit = DesignUnits.Dip)]
+[ControlTokenRole(nameof(HandleHoverColor), DesignRoles.SpinnerIcon, State = DesignStates.Hover)]
+[ControlTokenRole(nameof(HandleActiveBg), DesignRoles.SpinnerBackground, State = DesignStates.Pressed)]
+#endif
 public sealed partial class NumericUpDownToken : AbstractButtonSpinnerToken
 {
     /// <summary>

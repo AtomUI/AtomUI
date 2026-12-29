@@ -431,7 +431,10 @@ Token 与全局 Token。Ant Design 语言声明 `Desktop` 与 `Mobile`；主仓�
 
 Agent Docs 的 K29 设计页按产品版本和设计语言分别生成。页面展示语言默认主题在指定组合中的编译结果。原始种子、命名主题、应用配置和局部覆盖各有独立作用域，不能从这个基线推断某个运行中控件的实际颜色。
 
-- **声明视觉角色。** 在公开的全局 Token 属性上用 `DesignTokenRole` 标明章节、角色和可选状态或单位。控件沿用自身 Token 类的 `ControlTokenSurface`，只收录显式声明的状态和本集合中的非预留字段。例如 `ToggleSwitchToken.CheckedTrack` 使用全局前景，快照只绑定控件自身的背景字段。共享前景不会被当成控件独有的值。
+文档构建使用 `AtomUIAgentDocsBuild=true`。仓库在该模式下定义 `ATOMUI_AGENT_DOCS`，将二进制文件和中间文件分开存放，并禁用打包与发布。普通构建不编译文档特性、角色常量、收集表和快照入口。应用运行时不注册或扫描这些信息。新增声明也必须遵守这一边界，不能用该开关改变主题值、模板、注册或控件行为。
+
+- **声明视觉角色。** 在公开的全局 Token 属性上用 `DesignTokenRole` 标明章节、角色和可选状态或单位。使用 `DesignSections`、`DesignRoles`、`DesignStates`、`DesignParts` 和 `DesignUnits` 中的编译期常量。单个控件角色标在具体 Token 类上，例如 `[ControlTokenRole(nameof(OptionSelectedBg), DesignRoles.OptionBackground, Part = DesignParts.PopupListItem, State = DesignStates.Selected)]`。继承成员仍保留原属性的声明 ID，部件只归属于当前控件。
+- **核对部件与状态。** 对照实际模板或代码确认用途。只有同一控件公开的 `SemanticPart` 才能作为 `Part`。控件整体样式省略部件。已有 `ControlTokenSurface` 的前景和背景属于同一部件时，可以在文档构建中补充 `Part`。只收录显式声明的状态和本集合中的非预留字段。例如 `ToggleSwitchToken.CheckedTrack` 使用全局前景，快照只绑定控件自身的背景字段。
 - **生成并核对声明。** `AtomUI.Generator` 输出程序集契约以及按声明符号 ID 登记的 `GeneratedDesignRoles.Collect`。提取器独立解析属性、控件归属和公开资源，合并时逐项核对同一构建的快照。给角色增加状态时，只有该状态关联的 Token 可以提供对应数值。
 - **求值。** 内置 AntDesign 的入口 `AntDesignDesktopSnapshot.Export` 位于已引用桌面控件和 DataGrid 的 AntDesign 取值包。语言包本身保持与控件解耦。入口显式注册控件、语言和取值包，列出默认样式下桌面形态的浅色、深色及两种密度。Core 的 `DesignTokenSnapshot.Export` 对每个组合执行启动编译，从最终全局槽位和控件自身槽位读取值。这里没有对移动端或命名主题取样。
 

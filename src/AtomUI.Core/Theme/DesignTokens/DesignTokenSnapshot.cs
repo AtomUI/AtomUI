@@ -1,3 +1,4 @@
+#if ATOMUI_AGENT_DOCS
 using System.ComponentModel;
 using System.Text;
 using System.Text.Json;
@@ -21,7 +22,7 @@ namespace AtomUI.Theme.DesignTokens;
 public sealed class DesignTokenSnapshot
 {
     private sealed record Binding(string Section, string Role, string? State, string Name, string Evidence,
-        string? Component, string? TokenSet, ControlTokenIdentity? Owner);
+        string? Component, string? TokenSet, ControlTokenIdentity? Owner, string? Part = null);
 
     private readonly List<Binding> _bindings = [];
 
@@ -43,8 +44,18 @@ public sealed class DesignTokenSnapshot
     public void AddControl(string catalog, string owner, string component, string tokenSet,
         string name, string role, string state, string evidence)
     {
+        AddControl(catalog, owner, component, tokenSet, name, role, state, evidence, null);
+    }
+
+    /// <summary>
+    /// Registers a control role with its optional condition and exact semantic part on this component.
+    /// Inherited tokens retain the documentation ID of the original property.
+    /// </summary>
+    public void AddControl(string catalog, string owner, string component, string tokenSet,
+        string name, string role, string? state, string evidence, string? part)
+    {
         _bindings.Add(new Binding("components", role, state, name, evidence, component, tokenSet,
-            new ControlTokenIdentity(catalog, owner)));
+            new ControlTokenIdentity(catalog, owner), part));
     }
 
     /// <summary>
@@ -204,6 +215,10 @@ public sealed class DesignTokenSnapshot
                     json.WriteString("component", binding.Component);
                     json.WriteString("tokenSet", binding.TokenSet);
                 }
+                if (binding.Part is not null)
+                {
+                    json.WriteString("part", binding.Part);
+                }
                 json.WriteEndObject();
             }
         }
@@ -250,3 +265,4 @@ public sealed class DesignTokenSnapshot
         }
     }
 }
+#endif

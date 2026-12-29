@@ -10,7 +10,11 @@ namespace AtomUI.Desktop.Controls;
 /// from its target. The height, the font size and the corner radius have a variant for the small size.
 /// </summary>
 [ControlDesignToken]
-[ControlTokenSurface("IndicatorSurface", nameof(TextColor), nameof(IndicatorColor))]
+[ControlTokenSurface("IndicatorSurface", nameof(TextColor), nameof(IndicatorColor)
+#if ATOMUI_AGENT_DOCS
+    , Part = DesignParts.Indicator
+#endif
+)]
 public sealed partial class CountBadgeToken : AbstractControlDesignToken
 {
     /// <summary>

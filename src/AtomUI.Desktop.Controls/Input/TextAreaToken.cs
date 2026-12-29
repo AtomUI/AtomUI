@@ -9,6 +9,13 @@ namespace AtomUI.Desktop.Controls;
 /// switches that give the input frame a transparent or bottom-only border.
 /// </summary>
 [ControlDesignToken]
+#if ATOMUI_AGENT_DOCS
+[ControlTokenRole(nameof(RightAddOnPadding), DesignRoles.RightAddOnPadding, State = DesignStates.SizeTypeMiddle, Unit = DesignUnits.Dip)]
+[ControlTokenRole(nameof(RightAddOnPaddingSM), DesignRoles.RightAddOnPadding, State = DesignStates.SizeTypeSmall, Unit = DesignUnits.Dip)]
+[ControlTokenRole(nameof(RightAddOnPaddingLG), DesignRoles.RightAddOnPadding, State = DesignStates.SizeTypeLarge, Unit = DesignUnits.Dip)]
+[ControlTokenRole(nameof(ResizeHandleSize), DesignRoles.ResizeHandleSize, Unit = DesignUnits.Dip)]
+[ControlTokenRole(nameof(ResizeIndicatorLineColor), DesignRoles.ResizeHandleStroke)]
+#endif
 public sealed partial class TextAreaToken : AbstractControlDesignToken
 {
     

@@ -1,3 +1,4 @@
+#if ATOMUI_AGENT_DOCS
 using System.ComponentModel;
 using System.Reflection;
 using AtomUI.DesignLanguages.AntDesign;
@@ -52,3 +53,4 @@ public static class AntDesignDesktopSnapshot
             });
     }
 }
+#endif

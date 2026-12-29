@@ -7,6 +7,20 @@ namespace AtomUI.Desktop.Controls;
 /// <see cref="AbstractButtonSpinnerToken" /> plus the reserved <see cref="ControlWidth" />.
 /// </summary>
 [ControlDesignToken]
+#if ATOMUI_AGENT_DOCS
+[ControlTokenRole(nameof(HandleIconColor), DesignRoles.GlyphForeground, Part = DesignParts.IncreaseButton, State = DesignStates.Rest)]
+[ControlTokenRole(nameof(HandleHoverColor), DesignRoles.GlyphForeground, Part = DesignParts.IncreaseButton, State = DesignStates.Hover)]
+[ControlTokenRole(nameof(HandlePressedColor), DesignRoles.GlyphForeground, Part = DesignParts.IncreaseButton, State = DesignStates.Pressed)]
+[ControlTokenRole(nameof(HandleHoverBg), DesignRoles.HandleBackground, Part = DesignParts.IncreaseButton, State = DesignStates.Hover)]
+[ControlTokenRole(nameof(HandleActiveBg), DesignRoles.HandleBackground, Part = DesignParts.IncreaseButton, State = DesignStates.Pressed)]
+[ControlTokenRole(nameof(HandleIconSize), DesignRoles.GlyphSize, Part = DesignParts.IncreaseButton, Unit = DesignUnits.Dip)]
+[ControlTokenRole(nameof(HandleIconColor), DesignRoles.GlyphForeground, Part = DesignParts.DecreaseButton, State = DesignStates.Rest)]
+[ControlTokenRole(nameof(HandleHoverColor), DesignRoles.GlyphForeground, Part = DesignParts.DecreaseButton, State = DesignStates.Hover)]
+[ControlTokenRole(nameof(HandlePressedColor), DesignRoles.GlyphForeground, Part = DesignParts.DecreaseButton, State = DesignStates.Pressed)]
+[ControlTokenRole(nameof(HandleHoverBg), DesignRoles.HandleBackground, Part = DesignParts.DecreaseButton, State = DesignStates.Hover)]
+[ControlTokenRole(nameof(HandleActiveBg), DesignRoles.HandleBackground, Part = DesignParts.DecreaseButton, State = DesignStates.Pressed)]
+[ControlTokenRole(nameof(HandleIconSize), DesignRoles.GlyphSize, Part = DesignParts.DecreaseButton, Unit = DesignUnits.Dip)]
+#endif
 public sealed partial class ButtonSpinnerToken : AbstractButtonSpinnerToken
 {
     /// <summary>

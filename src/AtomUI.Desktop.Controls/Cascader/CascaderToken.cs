@@ -9,6 +9,15 @@ namespace AtomUI.Desktop.Controls;
 /// option column, and the look of an option in its candidate and expanded states.
 /// </summary>
 [ControlDesignToken]
+#if ATOMUI_AGENT_DOCS
+[ControlTokenRole(nameof(OptionHoverBg), DesignRoles.OptionBackground, Part = DesignParts.PopupListItem, State = DesignStates.CandidateSelected)]
+[ControlTokenRole(nameof(OptionSelectedBg), DesignRoles.OptionBackground, Part = DesignParts.PopupListItem, State = DesignStates.Expanded)]
+[ControlTokenRole(nameof(OptionSelectedColor), DesignRoles.OptionForeground, Part = DesignParts.PopupListItem, State = DesignStates.Expanded)]
+[ControlTokenRole(nameof(OptionSelectedFontWeight), DesignRoles.OptionFontWeight, Part = DesignParts.PopupListItem, State = DesignStates.Expanded)]
+[ControlTokenRole(nameof(OptionPadding), DesignRoles.OptionPadding, Part = DesignParts.PopupListItem, Unit = DesignUnits.Dip)]
+[ControlTokenRole(nameof(OptionMargin), DesignRoles.OptionMargin, Part = DesignParts.PopupListItem, Unit = DesignUnits.Dip)]
+[ControlTokenRole(nameof(HeaderHeight), DesignRoles.OptionMinHeight, Part = DesignParts.PopupListItem, Unit = DesignUnits.Dip)]
+#endif
 public sealed partial class CascaderToken : AbstractSelectInputToken
 {
     

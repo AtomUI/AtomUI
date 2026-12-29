@@ -7,6 +7,11 @@ namespace AtomUI.Desktop.Controls;
 /// Design tokens of the text box: the padding inside the box for each size.
 /// </summary>
 [ControlDesignToken]
+#if ATOMUI_AGENT_DOCS
+[ControlTokenRole(nameof(ContentPadding), DesignRoles.TextPadding, State = DesignStates.SizeTypeMiddle, Unit = DesignUnits.Dip)]
+[ControlTokenRole(nameof(ContentPaddingSM), DesignRoles.TextPadding, State = DesignStates.SizeTypeSmall, Unit = DesignUnits.Dip)]
+[ControlTokenRole(nameof(ContentPaddingLG), DesignRoles.TextPadding, State = DesignStates.SizeTypeLarge, Unit = DesignUnits.Dip)]
+#endif
 public sealed partial class TextBoxToken : AbstractControlDesignToken
 {
 

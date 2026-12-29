@@ -11,7 +11,9 @@ public partial class DesignToken
     /// W3C standard.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
-    [DesignTokenRole("colors", "text.primary")]
+#if ATOMUI_AGENT_DOCS
+    [DesignTokenRole(DesignSections.Colors, DesignRoles.TextPrimary)]
+#endif
     public partial Color ColorText { get; set; }
 
     /// <summary>
@@ -19,7 +21,9 @@ public partial class DesignToken
     /// menu text.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
-    [DesignTokenRole("colors", "text.secondary")]
+#if ATOMUI_AGENT_DOCS
+    [DesignTokenRole(DesignSections.Colors, DesignRoles.TextSecondary)]
+#endif
     public partial Color ColorTextSecondary { get; set; }
 
     /// <summary>
@@ -27,7 +31,9 @@ public partial class DesignToken
     /// description of a list item.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
-    [DesignTokenRole("colors", "text.tertiary")]
+#if ATOMUI_AGENT_DOCS
+    [DesignTokenRole(DesignSections.Colors, DesignRoles.TextTertiary)]
+#endif
     public partial Color ColorTextTertiary { get; set; }
 
     /// <summary>
@@ -41,7 +47,9 @@ public partial class DesignToken
     /// Default border color, used to separate elements, for example the divider of a form or of a card.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
-    [DesignTokenRole("colors", "border.primary")]
+#if ATOMUI_AGENT_DOCS
+    [DesignTokenRole(DesignSections.Colors, DesignRoles.BorderPrimary)]
+#endif
     public partial Color ColorBorder { get; set; }
 
     /// <summary>
@@ -49,7 +57,9 @@ public partial class DesignToken
     /// and it has the same value as <see cref="ColorSplit" />.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
-    [DesignTokenRole("colors", "border.secondary")]
+#if ATOMUI_AGENT_DOCS
+    [DesignTokenRole(DesignSections.Colors, DesignRoles.BorderSecondary)]
+#endif
     public partial Color ColorBorderSecondary { get; set; }
 
     // ----------   Fill   ---------- //
@@ -88,7 +98,9 @@ public partial class DesignToken
     /// the visual hierarchy; any other use is wrong.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
-    [DesignTokenRole("colors", "layout.background")]
+#if ATOMUI_AGENT_DOCS
+    [DesignTokenRole(DesignSections.Colors, DesignRoles.LayoutBackground)]
+#endif
     public partial Color ColorBgLayout { get; set; }
 
     /// <summary>
@@ -96,7 +108,9 @@ public partial class DesignToken
     /// Do not confuse it with <see cref="ColorBgElevated" />, the background of floating layers.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
-    [DesignTokenRole("colors", "container.background", State = "rest")]
+#if ATOMUI_AGENT_DOCS
+    [DesignTokenRole(DesignSections.Colors, DesignRoles.ContainerBackground, State = DesignStates.Rest)]
+#endif
     public partial Color ColorBgContainer { get; set; }
 
     /// <summary>
@@ -104,7 +118,9 @@ public partial class DesignToken
     /// In the dark theme it is lighter than <see cref="ColorBgContainer" />.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
-    [DesignTokenRole("colors", "elevated.background")]
+#if ATOMUI_AGENT_DOCS
+    [DesignTokenRole(DesignSections.Colors, DesignRoles.ElevatedBackground)]
+#endif
     public partial Color ColorBgElevated { get; set; }
 
     /// <summary>

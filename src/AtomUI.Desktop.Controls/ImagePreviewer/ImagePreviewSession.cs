@@ -88,6 +88,7 @@ internal sealed class ImagePreviewSession : IDisposable
             _bindings.Add(_viewer.Bind(TemplatedControl.BackgroundProperty, dialog.GetObservable(TemplatedControl.BackgroundProperty)));
             _bindings.Add(dialog.Bind(NativeWindow.TopmostProperty, _owner.GetObservable(AbstractImagePreviewer.IsDialogTopmostProperty)));
             dialog.TemplateApplied += HandleTemplateApplied;
+            dialog.PrepareStartupBounds(_topLevel);
             if (_topLevel is NativeWindow parent)
             {
                 parent.Closed += HandleParentClosed;

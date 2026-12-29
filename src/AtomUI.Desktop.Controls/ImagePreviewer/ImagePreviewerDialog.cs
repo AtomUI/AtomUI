@@ -8,7 +8,6 @@ internal sealed class ImagePreviewerDialog : Window
 {
     private readonly ImagePreviewSession _session;
     private readonly ImageViewer _viewer;
-    private bool _firstSizeCalculated;
     private int _windowResizeTransformSuppressionVersion;
 
     static ImagePreviewerDialog()
@@ -24,11 +23,22 @@ internal sealed class ImagePreviewerDialog : Window
 
     protected override Type StyleKeyOverride => typeof(ImagePreviewerDialog);
 
-    protected override Size MeasureOverride(Size availableSize)
+    internal void PrepareStartupBounds(TopLevel owner)
     {
-        var calculatedSize = CalculateWindowSize();
-        base.MeasureOverride(calculatedSize);
-        return calculatedSize;
+        // Avalonia assigns Owner after the first layout, so size the preview from the source top level.
+        var screen = owner.Screens?.ScreenFromTopLevel(owner)
+                     ?? Screens.ScreenFromWindow(this)
+                     ?? Screens.Primary;
+        if (screen is null)
+        {
+            return;
+        }
+
+        // Without a modal owner, CenterOwner centers on the screen containing the initial Position.
+        var area = screen.WorkingArea;
+        Position = area.Position;
+        var scale = screen.Scaling > 0 ? screen.Scaling : DesktopScaling;
+        ClientSize = area.Size.ToSize(scale) * 0.70;
     }
 
     protected override void OnClosing(WindowClosingEventArgs e)
@@ -80,30 +90,6 @@ internal sealed class ImagePreviewerDialog : Window
             bar[!ImagePreviewerTitleBar.IsFirstImageProperty] = _viewer[!ImageViewer.IsFirstImageProperty];
             bar[!ImagePreviewerTitleBar.IsLastImageProperty] = _viewer[!ImageViewer.IsLastImageProperty];
         }
-    }
-
-    private Size CalculateWindowSize()
-    {
-        if (!_firstSizeCalculated)
-        {
-            var screen = Screens.ScreenFromWindow(this) ?? Screens.Primary;
-            if (screen is null)
-            {
-                _firstSizeCalculated = true;
-                return ClientSize;
-            }
-
-            const double ratio     = 0.70d;
-            var workingArea        = screen.WorkingArea;
-            var scale              = DesktopScaling;
-            var logicalWorkingSize = new Size(workingArea.Width / scale, workingArea.Height / scale);
-            var width              = logicalWorkingSize.Width * ratio;
-            var height             = logicalWorkingSize.Height * ratio;
-            ClientSize             = new Size(width, height);
-            _firstSizeCalculated   = true;
-            return new Size(width, height);
-        }
-        return ClientSize;
     }
 
     private void SuppressResizeMotion()

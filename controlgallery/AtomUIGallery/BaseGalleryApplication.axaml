@@ -1,6 +1,7 @@
 <Application
     xmlns:atom="https://atomui.net"
     xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+    xmlns:views="using:AtomUIGallery.Workspace.Views"
     x:Class="AtomUIGallery.BaseGalleryApplication"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
@@ -15,6 +16,16 @@
         <Style Selector="gallery|GalleryNavigationView">
             <Setter Property="SelectionBrush" Value="{DynamicResource GuideAccent}" />
             <Setter Property="SelectionBackground" Value="{atom:SharedTokenResource ColorPrimaryBg}" />
+            <Style Selector="^ /template/ StackPanel#PART_Rows > :is(Button)">
+                <Setter Property="views:NavigationToolTip.IsEnabled" Value="True" />
+                <Style Selector="^:not(.nested-page)">
+                    <Setter Property="atom:ToolTip.Tip" Value="{CompiledBinding $self.(AutomationProperties.Name)}" />
+                    <Setter Property="atom:ToolTip.Placement" Value="Right" />
+                    <Style Selector="^:focus-visible">
+                        <Setter Property="atom:ToolTip.IsOpen" Value="True" />
+                    </Style>
+                </Style>
+            </Style>
         </Style>
     </Application.Styles>
 </Application>

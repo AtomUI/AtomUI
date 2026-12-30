@@ -31,6 +31,55 @@ public class TokenResourceKeyGeneratorTests
         output.SyntaxTrees.Count().ShouldBe(1);
     }
 
+    /// <summary>
+    /// Verifies that the provider enables role collection and preserves each part and Boolean gate.
+    /// </summary>
+    [Fact]
+    public void Collects_Grouped_Design_Roles_Only_With_The_Snapshot_Provider()
+    {
+        const string source = """
+            using Avalonia.Controls;
+            using AtomUI.Theme.DesignTokens;
+
+            namespace Demo
+            {
+                public sealed class Button : Control { }
+
+                [ControlDesignToken]
+                public sealed class ButtonToken : AbstractControlDesignToken
+                {
+                    public bool PressMoves { get; set; }
+                    public double Height { get; set; }
+                }
+            }
+            """;
+        var file = new InMemoryAdditionalText("Demo.design-roles.md", """
+            # Demo
+
+            ## Button (ButtonToken)
+
+            | Role | Token | When true |
+            | --- | --- | --- |
+            | feedback | PressMoves | PressMoves |
+
+            ### icon
+
+            | Token | Role | State | When false |
+            | --- | --- | --- | --- |
+            | Height | icon.height | pressed | PressMoves |
+            """);
+        var app = RunGenerator(CreateCompilation(source), out var diagnostics, file);
+        diagnostics.ShouldBeEmpty();
+        app.SyntaxTrees.Any(t => t.FilePath.EndsWith("GeneratedDesignRoles.g.cs", StringComparison.Ordinal)).ShouldBeFalse();
+
+        const string provider = "namespace AtomUI.Theme.DesignTokens { public sealed class DesignTokenSnapshot { } }";
+        var docs = RunGenerator(CreateCompilation(source + provider), out diagnostics, file);
+        diagnostics.ShouldBeEmpty();
+        var roles = GetGeneratedSource(docs, "GeneratedDesignRoles.g.cs");
+        roles.ShouldContain("\"feedback\", null, \"P:Demo.ButtonToken.PressMoves\", null, \"PressMoves\", null");
+        roles.ShouldContain("\"icon.height\", \"pressed\", \"P:Demo.ButtonToken.Height\", \"icon\", null, \"PressMoves\"");
+    }
+
     [Fact]
     public void Publishes_Configured_Control_Catalog_As_Assembly_Metadata()
     {

@@ -429,23 +429,38 @@ Token 与全局 Token。Ant Design 语言声明 `Desktop` 与 `Mobile`；主仓�
 
 ## 15. 设计语言文档的取值边界
 
-Agent Docs 按产品版本和设计语言生成 `design.md`，再按 Style 分页。K29 记录公开 Token、设计角色与语义部件之间的关系。页面上的值来自各语言默认主题的桌面变体，不包含命名主题、用户种子或局部覆盖。
+要查 Select 弹层中选中项的背景色，先打开对应版本和设计语言的 `design.md`，再选择项目使用的 Style。样式页列出控件部件、状态、对应的公开 Token，以及该 Token 在不同明暗模式和密度下的值。
+
+这些值来自各设计语言的默认桌面主题。命名主题、用户设置的种子值和控件局部覆盖都可能改变实际显示效果。
 
 ### 文档构建与普通构建
 
-[工程清单](../../../../agent-docs.json)选择参与抽取的项目和程序集。仅在 `AtomUIAgentDocsBuild=true` 时，[MSBuild 目标](../../../../build/AtomUI.Repository.targets)才按 `src/AgentDocs/$(MSBuildProjectName).k29.tsv` 查找角色表。表名取自项目文件名。找到表后，MSBuild 通过 `AdditionalFiles` 将其传给对应项目。
+[工程清单](../../../../agent-docs.json)选择参与抽取的项目和程序集。仅在 `AtomUIAgentDocsBuild=true` 时，[MSBuild 目标](../../../../build/AtomUI.Repository.targets)才会按项目名查找 `src/AgentDocs/<项目名>.design-roles.md`，并通过 `AdditionalFiles` 将匹配的表传给对应项目。
 
 文档构建将[快照求值器](../../../../src/AgentDocs/DesignTokenSnapshot.cs)编入 AtomUI.Core。[AntDesign 的 DataGrid 取值工程](../../../../src/DesignLanguages/AntDesign/AtomUI.Desktop.Controls.DataGrid.Themes.AntDesign/AtomUI.Desktop.Controls.DataGrid.Themes.AntDesign.csproj)编入[内置语言快照入口](../../../../src/AgentDocs/BuiltInDesktopSnapshot.cs)，并引入 PrimeNG 和 Shadcn 的取值依赖。
 
 文档构建使用[独立的输出和中间目录](../../../../build/OutputPaths.props)，禁用打包和发布。普通构建不读取角色表，不包含快照入口或角色收集代码。
 
-### 角色与部件
+### Token 用途与控件部件
 
-视觉角色按声明工程维护在[全局 Token 表](../../../../src/AgentDocs/AtomUI.Core.k29.tsv)、[通用控件表](../../../../src/AgentDocs/AtomUI.Controls.k29.tsv)、[桌面控件表](../../../../src/AgentDocs/AtomUI.Desktop.Controls.k29.tsv)和 [DataGrid 表](../../../../src/AgentDocs/AtomUI.Desktop.Controls.DataGrid.k29.tsv)中。表中只写映射，数值由主题编译器计算。语言内部的派生值不作为公开资源输出。新增角色时先核对实际模板或代码中的使用位置，无需修改 Token 类或新增公开 API。
+设计角色说明 Token 在界面中控制什么，例如选中项的背景色。按 Token 所属的工程，在[全局 Token 表](../../../../src/AgentDocs/AtomUI.Core.design-roles.md)、[通用控件表](../../../../src/AgentDocs/AtomUI.Controls.design-roles.md)、[桌面控件表](../../../../src/AgentDocs/AtomUI.Desktop.Controls.design-roles.md)和 [DataGrid 表](../../../../src/AgentDocs/AtomUI.Desktop.Controls.DataGrid.design-roles.md)中维护这些映射。先核对模板或代码实际使用的资源，再填写表格，无需修改 Token 类或新增公开 API。主题编译器负责计算数值。设计语言内部的派生值不作为公开资源输出。
 
-- `tokenSet` 和 `token` 指向集合内公开、未预留的属性。继承成员保留原属性的声明 ID。`part` 只能引用该控件公开的 [Semantic Part](semantic-parts.md)，控件整体角色留空。
-- 复用已有 `ControlTokenSurface` 时，留空 `token`，按 `role` 和 `state` 匹配显式声明的前景或背景。各通道的部件与条件分别写在表中。例如 DataGrid 的 `SelectedRow.background` 在 `body.row` 上将 `rest` 和 `hover` 分别映射到 `Selected` 和 `SelectedHover`。
-- `state` 供检索使用。生成条件样式还需要可写的 `setter` 和可核验的控件条件、部件条件或专用 Style 状态。例如 Select 的 `OptionSelectedBg` 关联 `popup.listItem` 的 `option.background`，表中显式指定 `setter=Background` 和 `styleState=Selected`。仅凭 `state=selected` 不能推导选择器。
+以 Select 弹层列表项的背景为例，[桌面控件表](../../../../src/AgentDocs/AtomUI.Desktop.Controls.design-roles.md)中对应的声明如下。
+
+```markdown
+## Select (SelectToken)
+
+### popup.listItem
+
+| Token | Role | State | Setter | Style state |
+| --- | --- | --- | --- | --- |
+| OptionSelectedBg | option.background | selected | Background | Selected |
+```
+
+- 二级标题给出控件和 Token 类型。直接放在该标题下的表描述控件整体。三级标题给出控件公开的 [Semantic Part](semantic-parts.md)。继承属性保留其原始声明 ID。
+- `State` 标识要查询的状态。生成样式还需要可写的 `Setter` 和控件条件、部件条件或专用 Style 的状态。示例中的 `Selected` 来自专用 Style 的公开枚举。
+- 复用 `ControlTokenSurface` 时，按 `Role` 和 `State` 关联工程已声明的前景或背景。整组都复用时可省略 `Token` 列。同一组还有其他 Token 时，只留空对应单元格。
+- 全局 Token 以 `Global (DesignToken)` 分组，三级标题表示颜色、排版等用途。每组只列实际需要的字段。
 
 ### 快照与变体
 
@@ -453,7 +468,7 @@ Agent Docs 按产品版本和设计语言生成 `design.md`，再按 Style 分�
 
 `BuiltInDesktopSnapshot.Export` 注册 AntDesign、PrimeNG 和 Shadcn 及各自的桌面与 DataGrid 取值包。`DesignTokenSnapshot.Export` 对每种语言注册的 Style 和密度分别执行浅色、深色启动编译。任一组合编译失败或返回的语言、变体与请求不符，整份快照失败。
 
-`whenTrue` 或 `whenFalse` 引用同一控件的布尔 Token，决定当前变体是否包含这条绑定。例如 Button 的 `PressMoves` 为真时记录按下位移，为假时才记录对应的按下颜色。该判断发生在快照求值时，与样式的交互条件分开。
+`When true` 或 `When false` 引用同一控件的布尔 Token，决定当前变体是否包含这条绑定。例如 Button 的 `PressMoves` 为真时记录按下位移，为假时才记录对应的按下颜色。该判断发生在快照求值时，与样式的交互条件分开。
 
 默认样式来自各语言的 `Axes.DefaultStyle`。AntDesign 默认样式保留 `day`、`night`、`day-compact`、`night-compact`。其他样式的 ID 带语言和样式前缀，例如 `prime-ng-aura-day`、`shadcn-nova-night-compact`。变体归属以快照中的维度和各语言的 `variantIds` 为准。
 

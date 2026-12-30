@@ -5,8 +5,8 @@
         <EmitCompilerGeneratedFiles>false</EmitCompilerGeneratedFiles>
     </PropertyGroup>
     <ItemGroup Condition="'$(AtomUIAgentDocsBuild)' == 'true'">
-        <AdditionalFiles Include="$(MSBuildThisFileDirectory)../src/AgentDocs/$(MSBuildProjectName).k29.tsv"
-                         Condition="Exists('$(MSBuildThisFileDirectory)../src/AgentDocs/$(MSBuildProjectName).k29.tsv')" />
+        <AdditionalFiles Include="$(MSBuildThisFileDirectory)../src/AgentDocs/$(MSBuildProjectName).design-roles.md"
+                         Condition="Exists('$(MSBuildThisFileDirectory)../src/AgentDocs/$(MSBuildProjectName).design-roles.md')" />
         <Compile Include="$(MSBuildThisFileDirectory)../src/AgentDocs/DesignTokenSnapshot.cs"
                  Condition="'$(MSBuildProjectName)' == 'AtomUI.Core'" Link="DesignTokenSnapshot.cs" />
     </ItemGroup>

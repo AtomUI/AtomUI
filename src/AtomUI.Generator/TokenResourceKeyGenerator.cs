@@ -50,7 +50,7 @@ public class TokenResourceKeyGenerator : IIncrementalGenerator
             .Where(static file => file.Path.EndsWith(AtomUI.Theme.Build.CompiledThemeInput.Extension, StringComparison.OrdinalIgnoreCase))
             .Select(static (file, token) => (file.Path, Text: file.GetText(token)?.ToString() ?? "")).Collect();
         var roleTables = initContext.AdditionalTextsProvider
-            .Where(static file => file.Path.EndsWith(".k29.tsv", StringComparison.Ordinal))
+            .Where(static file => file.Path.EndsWith(".design-roles.md", StringComparison.Ordinal))
             .Select(static (file, token) => file.GetText(token)?.ToString() ?? string.Empty)
             .Collect();
         var output = inputs.Combine(themeInputs).Combine(StartupReferenceReader.Create(initContext))

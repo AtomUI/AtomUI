@@ -1,6 +1,0 @@
-tokenSet	token	section	role	part	state	unit	setter	pairedSetter	ownerCondition	partCondition	styleState	whenTrue	whenFalse
-AvatarToken	AvatarBg	components	frame.background	frame	noImage		Background		:not(:loaded)
-AvatarToken	AvatarIconSizeLG	components	icon.size	icon	preset.SizeType=Large	DIP	Width	Height	[SizeType=Large][Size=NaN][IconSize=NaN]	[IsVisible=True]
-AvatarToken	AvatarIconSize	components	icon.size	icon	preset.SizeType=Middle	DIP	Width	Height	[SizeType=Middle][Size=NaN][IconSize=NaN]	[IsVisible=True]
-AvatarToken	AvatarIconSizeSM	components	icon.size	icon	preset.SizeType=Small	DIP	Width	Height	[SizeType=Small][Size=NaN][IconSize=NaN]	[IsVisible=True]
-AvatarToken	AvatarColor	components	text.foreground	text	textVisible		Foreground		:not(:loaded)	[IsVisible=True]

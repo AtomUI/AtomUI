@@ -429,19 +429,35 @@ Token 与全局 Token。Ant Design 语言声明 `Desktop` 与 `Mobile`；主仓�
 
 ## 15. 设计语言文档的取值边界
 
-Agent Docs 的 K29 设计页按产品版本和设计语言分别生成。页面展示语言默认主题在指定组合中的编译结果。原始种子、命名主题、应用配置和局部覆盖各有独立作用域，不能从这个基线推断某个运行中控件的实际颜色。
+Agent Docs 按产品版本和设计语言生成 `design.md`，再按 Style 分页。K29 记录公开 Token、设计角色与语义部件之间的关系。页面上的值来自各语言默认主题的桌面变体，不包含命名主题、用户种子或局部覆盖。
 
-文档构建使用 `AtomUIAgentDocsBuild=true`。仓库在该模式下定义 `ATOMUI_AGENT_DOCS`，将二进制文件和中间文件分开存放，并禁用打包与发布。普通构建不编译文档特性、角色常量、收集表和快照入口。应用运行时不注册或扫描这些信息。新增声明也必须遵守这一边界，不能用该开关改变主题值、模板、注册或控件行为。
+### 文档构建与普通构建
 
-- **声明视觉角色。** 在公开的全局 Token 属性上用 `DesignTokenRole` 标明章节、角色和可选状态或单位。使用 `DesignSections`、`DesignRoles`、`DesignStates`、`DesignParts` 和 `DesignUnits` 中的编译期常量。单个控件角色标在具体 Token 类上，例如 `[ControlTokenRole(nameof(OptionSelectedBg), DesignRoles.OptionBackground, Part = DesignParts.PopupListItem, State = DesignStates.Selected)]`。继承成员仍保留原属性的声明 ID，部件只归属于当前控件。
-- **核对部件与状态。** 对照实际模板或代码确认用途。只有同一控件公开的 `SemanticPart` 才能作为 `Part`。控件整体样式省略部件。已有 `ControlTokenSurface` 的前景和背景属于同一部件时，可以在文档构建中补充 `Part`。只收录显式声明的状态和本集合中的非预留字段。例如 `ToggleSwitchToken.CheckedTrack` 使用全局前景，快照只绑定控件自身的背景字段。
-- **生成并核对声明。** `AtomUI.Generator` 输出程序集契约以及按声明符号 ID 登记的 `GeneratedDesignRoles.Collect`。提取器独立解析属性、控件归属和公开资源，合并时逐项核对同一构建的快照。给角色增加状态时，只有该状态关联的 Token 可以提供对应数值。
-- **按已求值的行为选择角色。** 条件绑定用 `WhenTrue` 或 `WhenFalse` 引用同一控件的布尔 Token。每个组合都读取编译后的实际值。以 Button 为例，`PressMoves` 生效时，默认按下反馈采用位移，显式指定的按下颜色属于覆盖。启用 `DisabledByOpacity` 时使用 `DisabledOpacity`。仅当对应分支生效时才把这些用途加入设计页。Token 表中有一个计算值，并不表示每种样式都使用它。
-- **求值。** [内置语言快照入口](../../../../src/DesignLanguages/BuiltInDesktopSnapshot.cs)由 DataGrid 的 AntDesign 取值包在文档构建中编译。该入口显式注册 AntDesign、PrimeNG、Shadcn 及各自的桌面与 DataGrid 取值包。普通构建不引用其他设计语言。Core 的 `DesignTokenSnapshot.Export` 对每个请求执行启动编译，验证返回的语言和变体，再读取全局槽位与控件自有槽位。任一组合失败时整份快照失败。
+[工程清单](../../../../agent-docs.json)选择参与抽取的项目和程序集。仅在 `AtomUIAgentDocsBuild=true` 时，[MSBuild 目标](../../../../build/AtomUI.Repository.targets)才按 `src/AgentDocs/$(MSBuildProjectName).k29.tsv` 查找角色表。表名取自项目文件名。找到表后，MSBuild 通过 `AdditionalFiles` 将其传给对应项目。
 
-内置语言只取桌面形态的默认主题，逐个读取注册的样式和密度并求值浅色、深色。默认样式来自各语言的 `Axes.DefaultStyle`，优先列出。AntDesign 保留既有的 `day`、`night`、`day-compact`、`night-compact`。其他语言在这些 ID 前加语言目录键和样式，例如 `prime-ng-aura-day`、`shadcn-nova-night-compact`。变体归属以快照中的维度和每个语言记录的 `variantIds` 为准。移动端、命名主题及用户种子覆盖不在此次范围内。语言内部的派生值不作为全局或控件资源输出。
+文档构建将[快照求值器](../../../../src/AgentDocs/DesignTokenSnapshot.cs)编入 AtomUI.Core。[AntDesign 的 DataGrid 取值工程](../../../../src/DesignLanguages/AntDesign/AtomUI.Desktop.Controls.DataGrid.Themes.AntDesign/AtomUI.Desktop.Controls.DataGrid.Themes.AntDesign.csproj)编入[内置语言快照入口](../../../../src/AgentDocs/BuiltInDesktopSnapshot.cs)，并引入 PrimeNG 和 Shadcn 的取值依赖。
 
-新增语言的取值入口需要提供稳定的包 ID、目录键和实际求值的变体，并注册对应的控件角色表。每个取值产品只声明一个快照入口。`agent-docs.json` 选择参与构建的工程和程序集，所有数值均来自编译结果。
+文档构建使用[独立的输出和中间目录](../../../../build/OutputPaths.props)，禁用打包和发布。普通构建不读取角色表，不包含快照入口或角色收集代码。
+
+### 角色与部件
+
+视觉角色按声明工程维护在[全局 Token 表](../../../../src/AgentDocs/AtomUI.Core.k29.tsv)、[通用控件表](../../../../src/AgentDocs/AtomUI.Controls.k29.tsv)、[桌面控件表](../../../../src/AgentDocs/AtomUI.Desktop.Controls.k29.tsv)和 [DataGrid 表](../../../../src/AgentDocs/AtomUI.Desktop.Controls.DataGrid.k29.tsv)中。表中只写映射，数值由主题编译器计算。语言内部的派生值不作为公开资源输出。新增角色时先核对实际模板或代码中的使用位置，无需修改 Token 类或新增公开 API。
+
+- `tokenSet` 和 `token` 指向集合内公开、未预留的属性。继承成员保留原属性的声明 ID。`part` 只能引用该控件公开的 [Semantic Part](semantic-parts.md)，控件整体角色留空。
+- 复用已有 `ControlTokenSurface` 时，留空 `token`，按 `role` 和 `state` 匹配显式声明的前景或背景。各通道的部件与条件分别写在表中。例如 DataGrid 的 `SelectedRow.background` 在 `body.row` 上将 `rest` 和 `hover` 分别映射到 `Selected` 和 `SelectedHover`。
+- `state` 供检索使用。生成条件样式还需要可写的 `setter` 和可核验的控件条件、部件条件或专用 Style 状态。例如 Select 的 `OptionSelectedBg` 关联 `popup.listItem` 的 `option.background`，表中显式指定 `setter=Background` 和 `styleState=Selected`。仅凭 `state=selected` 不能推导选择器。
+
+### 快照与变体
+
+[角色生成器](../../../../src/AtomUI.Generator/DesignToken/DesignTokenRoleWriter.cs)按编译符号生成 `GeneratedDesignRoles.Collect`。AtomUI.Tools 独立读取同一份表，核对属性、资源、部件和条件，再将声明与同一源码提交的快照逐项匹配。
+
+`BuiltInDesktopSnapshot.Export` 注册 AntDesign、PrimeNG 和 Shadcn 及各自的桌面与 DataGrid 取值包。`DesignTokenSnapshot.Export` 对每种语言注册的 Style 和密度分别执行浅色、深色启动编译。任一组合编译失败或返回的语言、变体与请求不符，整份快照失败。
+
+`whenTrue` 或 `whenFalse` 引用同一控件的布尔 Token，决定当前变体是否包含这条绑定。例如 Button 的 `PressMoves` 为真时记录按下位移，为假时才记录对应的按下颜色。该判断发生在快照求值时，与样式的交互条件分开。
+
+默认样式来自各语言的 `Axes.DefaultStyle`。AntDesign 默认样式保留 `day`、`night`、`day-compact`、`night-compact`。其他样式的 ID 带语言和样式前缀，例如 `prime-ng-aura-day`、`shadcn-nova-night-compact`。变体归属以快照中的维度和各语言的 `variantIds` 为准。
+
+每个取值产品只声明一个快照入口。新增内置语言时，在该入口注册语言和取值包，补充包 ID、目录键和变体计划。同一组控件跨语言复用角色表。若新增提供控件 Token 的程序集，在快照入口调用该程序集的角色收集器。
 
 ## 相关文档
 

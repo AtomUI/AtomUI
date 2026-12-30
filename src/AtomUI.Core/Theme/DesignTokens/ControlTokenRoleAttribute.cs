@@ -40,6 +40,12 @@ public sealed class ControlTokenRoleAttribute(string token, string role) : Attri
     public string? Setter { get; set; }
 
     /// <summary>
+    /// Gets or sets a second public property on the same part that consumes this exact value,
+    /// for example the second dimension of a square icon.
+    /// </summary>
+    public string? PairedSetter { get; set; }
+
+    /// <summary>
     /// Gets or sets the selector predicates evaluated on the control owning the part.
     /// </summary>
     public string? OwnerCondition { get; set; }

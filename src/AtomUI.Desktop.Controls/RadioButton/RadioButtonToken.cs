@@ -11,7 +11,10 @@ namespace AtomUI.Desktop.Controls;
 [ControlDesignToken]
 [ControlTokenSurface("CheckedIndicator", nameof(RadioCheckedColor), nameof(RadioBgColor)
 #if ATOMUI_AGENT_DOCS
-    , Part = DesignParts.Icon
+    , Part = DesignParts.Icon,
+    RestOwnerCondition = DesignConditions.CheckedEnabled,
+    ForegroundSetter = DesignSetters.RadioInnerBackground,
+    BackgroundSetter = DesignSetters.Background
 #endif
 )]
 public sealed partial class RadioButtonToken : AbstractControlDesignToken

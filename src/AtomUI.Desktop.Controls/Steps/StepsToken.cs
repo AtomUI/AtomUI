@@ -11,7 +11,11 @@ namespace AtomUI.Desktop.Controls;
 [ControlDesignToken]
 [ControlTokenSurface("ProcessIndicator", nameof(ProcessIconSolidColor), nameof(ProcessIconBgColor), nameof(ProcessIconHoverBg)
 #if ATOMUI_AGENT_DOCS
-    , Part = DesignParts.ItemIcon
+    , Part = DesignParts.ItemIcon,
+    RestStyleState = Theme.Styling.StepsItemIconState.Process,
+    HoverStyleState = Theme.Styling.StepsItemIconState.ProcessHover,
+    ForegroundSetter = DesignSetters.Foreground,
+    BackgroundSetter = DesignSetters.Background
 #endif
 )]
 [ControlTokenSurface("WaitPanel", nameof(PanelWaitActiveTextColor), nameof(PanelWaitActiveBackground))]

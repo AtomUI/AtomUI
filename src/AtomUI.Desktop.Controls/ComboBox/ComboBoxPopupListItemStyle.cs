@@ -12,6 +12,10 @@ public enum ComboBoxPopupItemState
     /// An enabled, unselected item highlighted before the pending selection is committed.
     /// </summary>
     Candidate,
+    /// <summary>
+    /// An enabled, unselected item outside the pointer with no pending highlight.
+    /// </summary>
+    Rest,
 }
 
 /// <summary>
@@ -26,14 +30,15 @@ public sealed partial class ComboBoxPopupListItemStyle : Style
     {
         init
         {
-            if (value != ComboBoxPopupItemState.Candidate)
-            {
-                throw new ArgumentOutOfRangeException(nameof(value));
-            }
-
-            Selector = Selector.PropertyEquals(ComboBoxItem.IsSelectedProperty, false)
-                .PropertyEquals(ComboBoxItem.IsCandidateSelectedProperty, true)
+            var item = Selector.PropertyEquals(ComboBoxItem.IsSelectedProperty, false)
                 .Not(static s => s.Class(StdPseudoClass.Disabled));
+            Selector = value switch
+            {
+                ComboBoxPopupItemState.Candidate => item.PropertyEquals(ComboBoxItem.IsCandidateSelectedProperty, true),
+                ComboBoxPopupItemState.Rest => item.PropertyEquals(ComboBoxItem.IsCandidateSelectedProperty, false)
+                    .Not(static s => s.Class(StdPseudoClass.PointerOver)),
+                _ => throw new ArgumentOutOfRangeException(nameof(value))
+            };
         }
     }
 }

@@ -56,6 +56,21 @@ public sealed class ControlTokenSurfaceAttribute(string name, string foreground,
     public object? RestStyleState { get; set; }
 
     /// <summary>
+    /// Gets or sets the public control predicates required for the resting pair.
+    /// </summary>
+    public string? RestOwnerCondition { get; set; }
+
+    /// <summary>
+    /// Gets or sets the resting style state when the label occupies a separate element.
+    /// </summary>
+    public object? RestForegroundStyleState { get; set; }
+
+    /// <summary>
+    /// Gets or sets the resting style state when the fill occupies a separate element.
+    /// </summary>
+    public object? RestBackgroundStyleState { get; set; }
+
+    /// <summary>
     /// Gets or sets the semantic style state for the hovered pair.
     /// </summary>
     public object? HoverStyleState { get; set; }

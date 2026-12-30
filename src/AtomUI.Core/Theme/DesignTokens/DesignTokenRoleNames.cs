@@ -240,6 +240,16 @@ internal static class DesignConditions
     internal const string ItemRest = Unselected + Enabled + NoHover + NoPress;
     internal const string ItemHover = Unselected + Enabled + Hover + NoPress;
     internal const string ItemPressed = Unselected + Enabled + Pressed;
+    internal const string HandleRest = Enabled + NoHover + NoPress;
+    internal const string HandleHover = Enabled + Hover + NoPress;
+    internal const string HandlePressed = Enabled + Pressed;
+    internal const string IconOnlyLoading = ":icononly:loading";
+    internal const string VisibleBadge = "[IsBadgeVisible=True]";
+    internal const string Filled = "[StyleVariant=Filled]";
+    internal const string NotFilled = ":not([StyleVariant=Filled])";
+    internal const string UncheckedHover = ":not(:checked)" + Hover + Enabled;
+    internal const string Indeterminate = ":indeterminate" + Enabled;
+    internal const string CheckedEnabled = Checked + Enabled;
 
     // EffectiveColor and EffectiveVariant are internal. Only target explicit public choices.
     internal const string DefaultOutlined = "[Color=Default][Variant=Outlined][IsGhost=False]:not(:danger)" + Enabled;
@@ -249,10 +259,15 @@ internal static class DesignConditions
 internal static class DesignSetters
 {
     internal const string Background = "Background";
+    internal const string BadgeBackground = "atom:CountBadgeIndicatorStyle.Background";
+    internal const string BadgeForeground = "atom:CountBadgeIndicatorStyle.Foreground";
+    internal const string BorderBrush = "BorderBrush";
     internal const string DotSize = "DotSize";
     internal const string FontSize = "FontSize";
     internal const string FontWeight = "FontWeight";
     internal const string Foreground = "Foreground";
+    internal const string Height = "Height";
+    internal const string IconBrush = "IconBrush";
     internal const string IndicatorSize = "IndicatorSize";
     internal const string Margin = "Margin";
     internal const string MinHeight = "MinHeight";
@@ -260,7 +275,9 @@ internal static class DesignSetters
     internal const string NodeSelectedBackground = "atom:TreeSelectPopupListItemStyle.NodeSelectedBackground";
     internal const string NodeSelectedForeground = "atom:TreeSelectPopupListItemStyle.NodeSelectedForeground";
     internal const string Padding = "Padding";
+    internal const string RadioInnerBackground = "atom:RadioButtonIconStyle.RadioInnerBackground";
     internal const string TextFontSize = "TextElement.FontSize";
+    internal const string TristateMarkBrush = "atom:CheckBoxIconStyle.TristateMarkBrush";
     internal const string Width = "Width";
 }
 

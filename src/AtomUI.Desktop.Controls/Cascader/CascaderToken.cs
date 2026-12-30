@@ -11,9 +11,12 @@ namespace AtomUI.Desktop.Controls;
 [ControlDesignToken]
 #if ATOMUI_AGENT_DOCS
 [ControlTokenRole(nameof(OptionFontSize), DesignRoles.TagFontSize, Part = DesignParts.Item, Unit = DesignUnits.Dip)]
-[ControlTokenRole(nameof(MultipleItemBg), DesignRoles.TagBackground, Part = DesignParts.Item, State = DesignStates.Rest)]
-[ControlTokenRole(nameof(FilledMultipleItemBg), DesignRoles.TagBackground, Part = DesignParts.Item, State = DesignStates.StyleVariantFilled)]
-[ControlTokenRole(nameof(MultipleItemColorDisabled), DesignRoles.TagForeground, Part = DesignParts.Item, State = DesignStates.Disabled)]
+[ControlTokenRole(nameof(MultipleItemBg), DesignRoles.TagBackground, Part = DesignParts.Item, State = DesignStates.Rest,
+    Setter = DesignSetters.Background, OwnerCondition = DesignConditions.NotFilled, PartCondition = DesignConditions.Enabled)]
+[ControlTokenRole(nameof(FilledMultipleItemBg), DesignRoles.TagBackground, Part = DesignParts.Item, State = DesignStates.StyleVariantFilled,
+    Setter = DesignSetters.Background, OwnerCondition = DesignConditions.Filled, PartCondition = DesignConditions.Enabled)]
+[ControlTokenRole(nameof(MultipleItemColorDisabled), DesignRoles.TagForeground, Part = DesignParts.Item, State = DesignStates.Disabled,
+    Setter = DesignSetters.Foreground, PartCondition = DesignConditions.Disabled)]
 [ControlTokenRole(nameof(OptionHoverBg), DesignRoles.OptionBackground, Part = DesignParts.PopupListItem, State = DesignStates.CandidateSelected,
     Setter = DesignSetters.Background, StyleState = Theme.Styling.CascaderPopupItemState.Candidate)]
 [ControlTokenRole(nameof(OptionSelectedBg), DesignRoles.OptionBackground, Part = DesignParts.PopupListItem, State = DesignStates.Expanded,

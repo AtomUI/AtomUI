@@ -8,17 +8,27 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 [ControlDesignToken]
 #if ATOMUI_AGENT_DOCS
-[ControlTokenRole(nameof(HandleIconColor), DesignRoles.GlyphForeground, Part = DesignParts.IncreaseButton, State = DesignStates.Rest)]
-[ControlTokenRole(nameof(HandleHoverColor), DesignRoles.GlyphForeground, Part = DesignParts.IncreaseButton, State = DesignStates.Hover)]
-[ControlTokenRole(nameof(HandlePressedColor), DesignRoles.GlyphForeground, Part = DesignParts.IncreaseButton, State = DesignStates.Pressed)]
-[ControlTokenRole(nameof(HandleHoverBg), DesignRoles.HandleBackground, Part = DesignParts.IncreaseButton, State = DesignStates.Hover)]
-[ControlTokenRole(nameof(HandleActiveBg), DesignRoles.HandleBackground, Part = DesignParts.IncreaseButton, State = DesignStates.Pressed)]
+[ControlTokenRole(nameof(HandleIconColor), DesignRoles.GlyphForeground, Part = DesignParts.IncreaseButton, State = DesignStates.Rest,
+    Setter = DesignSetters.IconBrush, PartCondition = DesignConditions.HandleRest)]
+[ControlTokenRole(nameof(HandleHoverColor), DesignRoles.GlyphForeground, Part = DesignParts.IncreaseButton, State = DesignStates.Hover,
+    Setter = DesignSetters.IconBrush, PartCondition = DesignConditions.HandleHover)]
+[ControlTokenRole(nameof(HandlePressedColor), DesignRoles.GlyphForeground, Part = DesignParts.IncreaseButton, State = DesignStates.Pressed,
+    Setter = DesignSetters.IconBrush, PartCondition = DesignConditions.HandlePressed)]
+[ControlTokenRole(nameof(HandleHoverBg), DesignRoles.HandleBackground, Part = DesignParts.IncreaseButton, State = DesignStates.Hover,
+    Setter = DesignSetters.Background, PartCondition = DesignConditions.HandleHover)]
+[ControlTokenRole(nameof(HandleActiveBg), DesignRoles.HandleBackground, Part = DesignParts.IncreaseButton, State = DesignStates.Pressed,
+    Setter = DesignSetters.Background, PartCondition = DesignConditions.HandlePressed)]
 [ControlTokenRole(nameof(HandleIconSize), DesignRoles.GlyphSize, Part = DesignParts.IncreaseButton, Unit = DesignUnits.Dip)]
-[ControlTokenRole(nameof(HandleIconColor), DesignRoles.GlyphForeground, Part = DesignParts.DecreaseButton, State = DesignStates.Rest)]
-[ControlTokenRole(nameof(HandleHoverColor), DesignRoles.GlyphForeground, Part = DesignParts.DecreaseButton, State = DesignStates.Hover)]
-[ControlTokenRole(nameof(HandlePressedColor), DesignRoles.GlyphForeground, Part = DesignParts.DecreaseButton, State = DesignStates.Pressed)]
-[ControlTokenRole(nameof(HandleHoverBg), DesignRoles.HandleBackground, Part = DesignParts.DecreaseButton, State = DesignStates.Hover)]
-[ControlTokenRole(nameof(HandleActiveBg), DesignRoles.HandleBackground, Part = DesignParts.DecreaseButton, State = DesignStates.Pressed)]
+[ControlTokenRole(nameof(HandleIconColor), DesignRoles.GlyphForeground, Part = DesignParts.DecreaseButton, State = DesignStates.Rest,
+    Setter = DesignSetters.IconBrush, PartCondition = DesignConditions.HandleRest)]
+[ControlTokenRole(nameof(HandleHoverColor), DesignRoles.GlyphForeground, Part = DesignParts.DecreaseButton, State = DesignStates.Hover,
+    Setter = DesignSetters.IconBrush, PartCondition = DesignConditions.HandleHover)]
+[ControlTokenRole(nameof(HandlePressedColor), DesignRoles.GlyphForeground, Part = DesignParts.DecreaseButton, State = DesignStates.Pressed,
+    Setter = DesignSetters.IconBrush, PartCondition = DesignConditions.HandlePressed)]
+[ControlTokenRole(nameof(HandleHoverBg), DesignRoles.HandleBackground, Part = DesignParts.DecreaseButton, State = DesignStates.Hover,
+    Setter = DesignSetters.Background, PartCondition = DesignConditions.HandleHover)]
+[ControlTokenRole(nameof(HandleActiveBg), DesignRoles.HandleBackground, Part = DesignParts.DecreaseButton, State = DesignStates.Pressed,
+    Setter = DesignSetters.Background, PartCondition = DesignConditions.HandlePressed)]
 [ControlTokenRole(nameof(HandleIconSize), DesignRoles.GlyphSize, Part = DesignParts.DecreaseButton, Unit = DesignUnits.Dip)]
 #endif
 public sealed partial class ButtonSpinnerToken : AbstractButtonSpinnerToken

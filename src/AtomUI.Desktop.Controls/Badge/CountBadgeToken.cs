@@ -12,7 +12,12 @@ namespace AtomUI.Desktop.Controls;
 [ControlDesignToken]
 [ControlTokenSurface("IndicatorSurface", nameof(TextColor), nameof(IndicatorColor)
 #if ATOMUI_AGENT_DOCS
-    , Part = DesignParts.Indicator
+    , Part = DesignParts.Indicator,
+    RestOwnerCondition = DesignConditions.VisibleBadge,
+    RestForegroundStyleState = Theme.Styling.CountBadgeIndicatorState.Label,
+    RestBackgroundStyleState = Theme.Styling.CountBadgeIndicatorState.Surface,
+    ForegroundSetter = DesignSetters.BadgeForeground,
+    BackgroundSetter = DesignSetters.BadgeBackground
 #endif
 )]
 public sealed partial class CountBadgeToken : AbstractControlDesignToken

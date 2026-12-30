@@ -43,9 +43,15 @@ namespace AtomUI.Desktop.Controls;
     Setter = DesignSetters.FontSize, OwnerCondition = DesignConditions.Small)]
 [ControlTokenRole(nameof(ContentFontSizeLG), DesignRoles.TextFontSize, Part = DesignParts.Content, State = DesignStates.SizeTypeLarge, Unit = DesignUnits.Dip,
     Setter = DesignSetters.FontSize, OwnerCondition = DesignConditions.Large)]
-[ControlTokenRole(nameof(OnlyIconSize), DesignRoles.IconOnlyLoadingSize, Part = DesignParts.Icon, State = DesignStates.SizeTypeMiddle, Unit = DesignUnits.Dip)]
-[ControlTokenRole(nameof(OnlyIconSizeSM), DesignRoles.IconOnlyLoadingSize, Part = DesignParts.Icon, State = DesignStates.SizeTypeSmall, Unit = DesignUnits.Dip)]
-[ControlTokenRole(nameof(OnlyIconSizeLG), DesignRoles.IconOnlyLoadingSize, Part = DesignParts.Icon, State = DesignStates.SizeTypeLarge, Unit = DesignUnits.Dip)]
+[ControlTokenRole(nameof(OnlyIconSize), DesignRoles.IconOnlyLoadingSize, Part = DesignParts.Icon, State = DesignStates.SizeTypeMiddle, Unit = DesignUnits.Dip,
+    Setter = DesignSetters.Width, PairedSetter = DesignSetters.Height,
+    OwnerCondition = DesignConditions.IconOnlyLoading + DesignConditions.Middle)]
+[ControlTokenRole(nameof(OnlyIconSizeSM), DesignRoles.IconOnlyLoadingSize, Part = DesignParts.Icon, State = DesignStates.SizeTypeSmall, Unit = DesignUnits.Dip,
+    Setter = DesignSetters.Width, PairedSetter = DesignSetters.Height,
+    OwnerCondition = DesignConditions.IconOnlyLoading + DesignConditions.Small)]
+[ControlTokenRole(nameof(OnlyIconSizeLG), DesignRoles.IconOnlyLoadingSize, Part = DesignParts.Icon, State = DesignStates.SizeTypeLarge, Unit = DesignUnits.Dip,
+    Setter = DesignSetters.Width, PairedSetter = DesignSetters.Height,
+    OwnerCondition = DesignConditions.IconOnlyLoading + DesignConditions.Large)]
 #endif
 public sealed partial class ButtonToken : AbstractStandardButtonToken
 {

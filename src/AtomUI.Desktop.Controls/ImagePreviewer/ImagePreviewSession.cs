@@ -89,13 +89,21 @@ internal sealed class ImagePreviewSession : IDisposable
             _bindings.Add(dialog.Bind(NativeWindow.TopmostProperty, _owner.GetObservable(AbstractImagePreviewer.IsDialogTopmostProperty)));
             dialog.TemplateApplied += HandleTemplateApplied;
             dialog.PrepareStartupBounds(_topLevel);
-            if (_topLevel is NativeWindow parent)
+            var parent = _topLevel as NativeWindow;
+            if (parent is not null)
             {
                 parent.Closed += HandleParentClosed;
             }
-            if (_owner.IsDialogModal && _topLevel is NativeWindow modalOwner)
+            if (_owner.IsDialogModal && parent is not null)
             {
-                _ = dialog.ShowDialog(modalOwner);
+                _ = dialog.ShowDialog(parent);
+            }
+            else if (parent is { IsVisible: true } &&
+                     OperatingSystem.IsLinux() &&
+                     AbstractLinuxWindowChromeManager.IsWayland(dialog))
+            {
+                // Wayland ignores absolute positions. The compositor needs a mapped parent to choose the output.
+                dialog.Show(parent);
             }
             else
             {

@@ -34,7 +34,7 @@ internal sealed class ImagePreviewerDialog : Window
             return;
         }
 
-        // Without a modal owner, CenterOwner centers on the screen containing the initial Position.
+        // Without a window owner, CenterOwner centers on the screen containing the initial Position.
         var area = screen.WorkingArea;
         Position = area.Position;
         var scale = screen.Scaling > 0 ? screen.Scaling : DesktopScaling;
@@ -43,7 +43,9 @@ internal sealed class ImagePreviewerDialog : Window
 
     protected override void OnClosing(WindowClosingEventArgs e)
     {
-        if (!e.IsProgrammatic || CloseByClickCloseCaptionButton)
+        // An owner close can still be canceled. The session ends when the parent actually closes.
+        if (e.CloseReason != WindowCloseReason.OwnerWindowClosing &&
+            (!e.IsProgrammatic || CloseByClickCloseCaptionButton))
         {
             e.Cancel = true;
             // A native close callback must return before the session can close this window.

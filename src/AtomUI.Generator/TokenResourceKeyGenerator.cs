@@ -49,14 +49,19 @@ public class TokenResourceKeyGenerator : IIncrementalGenerator
         var themeInputs = initContext.AdditionalTextsProvider
             .Where(static file => file.Path.EndsWith(AtomUI.Theme.Build.CompiledThemeInput.Extension, StringComparison.OrdinalIgnoreCase))
             .Select(static (file, token) => (file.Path, Text: file.GetText(token)?.ToString() ?? "")).Collect();
+        var roleTables = initContext.AdditionalTextsProvider
+            .Where(static file => file.Path.EndsWith(".k29.tsv", StringComparison.Ordinal))
+            .Select(static (file, token) => file.GetText(token)?.ToString() ?? string.Empty)
+            .Collect();
         var output = inputs.Combine(themeInputs).Combine(StartupReferenceReader.Create(initContext))
-            .Combine(Localization.LocalizationCompilationProvider.Create(initContext))
+            .Combine(Localization.LocalizationCompilationProvider.Create(initContext)).Combine(roleTables)
             .Select(static (combined, cancellationToken) =>
         {
-            var input = combined.Left.Left.Left;
-            var themeInputs = combined.Left.Left.Right;
-            var references = combined.Left.Right;
-            var localization = combined.Right;
+            var tables = combined.Right;
+            var input = combined.Left.Left.Left.Left;
+            var themeInputs = combined.Left.Left.Left.Right;
+            var references = combined.Left.Left.Right;
+            var localization = combined.Left.Right;
             var compilation = input.Left.Left.Left;
             var options = input.Left.Left.Right;
             var declarations = input.Left.Right.Left;
@@ -206,7 +211,7 @@ public class TokenResourceKeyGenerator : IIncrementalGenerator
             if (info.SchemaTokens.Count > 0 || controlInfos.Count > 0)
             {
                 new GeneratedThemeSchemaWriter(context, assemblyName, info.SchemaTokens, controlInfos, ThemeBuildContracts.HasAbi(compilation)).Write();
-                DesignTokenRoleWriter.Write(context, compilation, catalog, info.SchemaTokens, controlInfos);
+                DesignTokenRoleWriter.Write(context, compilation, catalog, info.SchemaTokens, controlInfos, tables);
             }
             // The token schema digest that a value package records and the runtime compares.
             var tokenSchemaDigest = TokenSchemaDigestWriter.Write(context, compilation, controlInfos);

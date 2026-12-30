@@ -4,6 +4,12 @@
         <IsPublishable>false</IsPublishable>
         <EmitCompilerGeneratedFiles>false</EmitCompilerGeneratedFiles>
     </PropertyGroup>
+    <ItemGroup Condition="'$(AtomUIAgentDocsBuild)' == 'true'">
+        <AdditionalFiles Include="$(MSBuildThisFileDirectory)../src/AgentDocs/$(MSBuildProjectName).k29.tsv"
+                         Condition="Exists('$(MSBuildThisFileDirectory)../src/AgentDocs/$(MSBuildProjectName).k29.tsv')" />
+        <Compile Include="$(MSBuildThisFileDirectory)../src/AgentDocs/DesignTokenSnapshot.cs"
+                 Condition="'$(MSBuildProjectName)' == 'AtomUI.Core'" Link="DesignTokenSnapshot.cs" />
+    </ItemGroup>
     <PropertyGroup Condition="'$(IsCrossTargetingBuild)' == 'true' and '$(Configuration)' != 'Release' and
                               ('$(TargetFrameworks)' == '$(_AtomUIDefaultProductFrameworks)' or '$(IsAtomUIPerformanceProject)' == 'true')">
         <_AtomUIUseDevelopmentFramework>true</_AtomUIUseDevelopmentFramework>

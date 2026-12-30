@@ -11,9 +11,6 @@ public partial class DesignToken
     /// this token as the normal primary fill. The configuration retains the original seed value.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Seed)]
-#if ATOMUI_AGENT_DOCS
-    [DesignTokenRole(DesignSections.Colors, DesignRoles.PrimaryFill, State = DesignStates.Rest)]
-#endif
     public partial Color ColorPrimary { get; set; }
 
     /// <summary>
@@ -21,9 +18,6 @@ public partial class DesignToken
     /// successful operation, for example Result and Progress.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Seed)]
-#if ATOMUI_AGENT_DOCS
-    [DesignTokenRole(DesignSections.Colors, DesignRoles.StatusSuccess)]
-#endif
     public partial Color ColorSuccess { get; set; }
 
     /// <summary>
@@ -31,9 +25,6 @@ public partial class DesignToken
     /// warning, such as Notification and Alert, and which input components use in the warning state.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Seed)]
-#if ATOMUI_AGENT_DOCS
-    [DesignTokenRole(DesignSections.Colors, DesignRoles.StatusWarning)]
-#endif
     public partial Color ColorWarning { get; set; }
 
     /// <summary>
@@ -41,9 +32,6 @@ public partial class DesignToken
     /// operation, for example the button of a failed action or the error state of Result.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Seed)]
-#if ATOMUI_AGENT_DOCS
-    [DesignTokenRole(DesignSections.Colors, DesignRoles.StatusError)]
-#endif
     public partial Color ColorError { get; set; }
 
     /// <summary>
@@ -51,9 +39,6 @@ public partial class DesignToken
     /// for example Alert, Tag and Progress.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Seed)]
-#if ATOMUI_AGENT_DOCS
-    [DesignTokenRole(DesignSections.Colors, DesignRoles.StatusInfo)]
-#endif
     public partial Color ColorInfo { get; set; }
 
     /// <summary>
@@ -89,9 +74,6 @@ public partial class DesignToken
     /// to the interface fonts of each platform, so that text stays legible on every platform and display density.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Seed)]
-#if ATOMUI_AGENT_DOCS
-    [DesignTokenRole(DesignSections.Typography, DesignRoles.BodyFamily)]
-#endif
     public partial FontFamily? FontFamily { get; set; }
 
     /// <summary>
@@ -99,9 +81,6 @@ public partial class DesignToken
     /// heading sizes, is derived from it.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Seed)]
-#if ATOMUI_AGENT_DOCS
-    [DesignTokenRole(DesignSections.Typography, DesignRoles.BodySize, Unit = DesignUnits.Dip)]
-#endif
     public partial double FontSize { get; set; } = 14;
 
     //  ----------   Line   ---------- //
@@ -109,9 +88,6 @@ public partial class DesignToken
     /// The base line width, used for component borders and dividers.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Seed)]
-#if ATOMUI_AGENT_DOCS
-    [DesignTokenRole(DesignSections.Shapes, DesignRoles.BorderWidth, Unit = DesignUnits.Dip)]
-#endif
     public partial double LineWidth { get; set; } = 1;
 
     /// <summary>
@@ -154,9 +130,6 @@ public partial class DesignToken
     /// <see cref="ControlHeightSM" /> and <see cref="ControlHeightLG" /> are derived from it as fractions of it.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Seed)]
-#if ATOMUI_AGENT_DOCS
-    [DesignTokenRole(DesignSections.Layout, DesignRoles.ControlHeight, Unit = DesignUnits.Dip)]
-#endif
     public partial double ControlHeight { get; set; } = 32;
 
     //  ----------   zIndex   ---------- //

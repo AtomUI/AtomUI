@@ -43,46 +43,4 @@ public sealed class ControlTokenSurfaceAttribute(string name, string foreground,
     /// </summary>
     public string? Pressed { get; } = pressed;
 
-#if ATOMUI_AGENT_DOCS
-    /// <summary>
-    /// Gets or sets the public semantic part shared by the foreground and all declared fills.
-    /// Omit this when the surface does not belong to a single part.
-    /// </summary>
-    public string? Part { get; set; }
-
-    /// <summary>
-    /// Gets or sets the semantic style state for the resting pair.
-    /// </summary>
-    public object? RestStyleState { get; set; }
-
-    /// <summary>
-    /// Gets or sets the public control predicates required for the resting pair.
-    /// </summary>
-    public string? RestOwnerCondition { get; set; }
-
-    /// <summary>
-    /// Gets or sets the resting style state when the label occupies a separate element.
-    /// </summary>
-    public object? RestForegroundStyleState { get; set; }
-
-    /// <summary>
-    /// Gets or sets the resting style state when the fill occupies a separate element.
-    /// </summary>
-    public object? RestBackgroundStyleState { get; set; }
-
-    /// <summary>
-    /// Gets or sets the semantic style state for the hovered pair.
-    /// </summary>
-    public object? HoverStyleState { get; set; }
-
-    /// <summary>
-    /// Gets or sets the public semantic setter for the foreground token.
-    /// </summary>
-    public string? ForegroundSetter { get; set; }
-
-    /// <summary>
-    /// Gets or sets the public semantic setter for the background token.
-    /// </summary>
-    public string? BackgroundSetter { get; set; }
-#endif
 }

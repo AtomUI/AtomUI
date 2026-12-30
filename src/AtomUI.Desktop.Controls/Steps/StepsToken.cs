@@ -9,15 +9,7 @@ namespace AtomUI.Desktop.Controls;
 /// and the connector of a step, per step status, size and step form.
 /// </summary>
 [ControlDesignToken]
-[ControlTokenSurface("ProcessIndicator", nameof(ProcessIconSolidColor), nameof(ProcessIconBgColor), nameof(ProcessIconHoverBg)
-#if ATOMUI_AGENT_DOCS
-    , Part = DesignParts.ItemIcon,
-    RestStyleState = Theme.Styling.StepsItemIconState.Process,
-    HoverStyleState = Theme.Styling.StepsItemIconState.ProcessHover,
-    ForegroundSetter = DesignSetters.Foreground,
-    BackgroundSetter = DesignSetters.Background
-#endif
-)]
+[ControlTokenSurface("ProcessIndicator", nameof(ProcessIconSolidColor), nameof(ProcessIconBgColor), nameof(ProcessIconHoverBg))]
 [ControlTokenSurface("WaitPanel", nameof(PanelWaitActiveTextColor), nameof(PanelWaitActiveBackground))]
 [ControlTokenSurface("ProcessPanel", nameof(PanelProcessActiveTextColor), nameof(PanelProcessActiveBackground))]
 [ControlTokenSurface("FinishPanel", nameof(PanelFinishActiveTextColor), nameof(PanelFinishActiveBackground))]

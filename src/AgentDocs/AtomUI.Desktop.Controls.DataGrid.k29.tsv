@@ -1,0 +1,33 @@
+tokenSet	token	section	role	part	state	unit	setter	pairedSetter	ownerCondition	partCondition	styleState	whenTrue	whenFalse
+DataGridToken	TableFontSize	components	cell.fontSize	body.cell	SizeType=Large	DIP	FontSize		[SizeType=Large]
+DataGridToken	TableFontSizeMiddle	components	cell.fontSize	body.cell	SizeType=Middle	DIP	FontSize		[SizeType=Middle]
+DataGridToken	TableFontSizeSmall	components	cell.fontSize	body.cell	SizeType=Small	DIP	FontSize		[SizeType=Small]
+DataGridToken	TablePadding	components	cell.padding	body.cell	SizeType=Large	DIP	Padding		[SizeType=Large]
+DataGridToken	TablePaddingMiddle	components	cell.padding	body.cell	SizeType=Middle	DIP	Padding		[SizeType=Middle]
+DataGridToken	TablePaddingSmall	components	cell.padding	body.cell	SizeType=Small	DIP	Padding		[SizeType=Small]
+DataGridToken		components	SelectedRow.background	body.row	hover		Background				SelectedHover
+DataGridToken		components	SelectedRow.background	body.row	rest		Background				Selected
+DataGridToken		components	SelectedRow.foreground	body.row	hover		Foreground				SelectedHover
+DataGridToken		components	SelectedRow.foreground	body.row	rest		Foreground				Selected
+DataGridToken	TableRowHoverBg	components	row.background	body.row	hover		Background				Hover
+DataGridToken	TableBg	components	row.background	body.row	rest		Background				Rest
+DataGridToken	TableFooterBg	components	footer.background	footer
+DataGridToken	TableFontSize	components	footer.fontSize	footer	SizeType=Large	DIP	FontSize		[SizeType=Large]
+DataGridToken	TableFontSizeMiddle	components	footer.fontSize	footer	SizeType=Middle	DIP	FontSize		[SizeType=Middle]
+DataGridToken	TableFontSizeSmall	components	footer.fontSize	footer	SizeType=Small	DIP	FontSize		[SizeType=Small]
+DataGridToken	TableFooterTextColor	components	footer.foreground	footer
+DataGridToken	TablePadding	components	footer.padding	footer	SizeType=Large	DIP	Padding		[SizeType=Large]
+DataGridToken	TablePaddingMiddle	components	footer.padding	footer	SizeType=Middle	DIP	Padding		[SizeType=Middle]
+DataGridToken	TablePaddingSmall	components	footer.padding	footer	SizeType=Small	DIP	Padding		[SizeType=Small]
+DataGridToken	TableFontSize	components	header.fontSize	header.cell	SizeType=Large	DIP	FontSize		[SizeType=Large]
+DataGridToken	TableFontSizeMiddle	components	header.fontSize	header.cell	SizeType=Middle	DIP	FontSize		[SizeType=Middle]
+DataGridToken	TableFontSizeSmall	components	header.fontSize	header.cell	SizeType=Small	DIP	FontSize		[SizeType=Small]
+DataGridToken	TableHeaderTextColor	components	header.foreground	header.cell
+DataGridToken	TablePadding	components	header.padding	header.cell	SizeType=Large	DIP	Padding		[SizeType=Large]
+DataGridToken	TablePaddingMiddle	components	header.padding	header.cell	SizeType=Middle	DIP	Padding		[SizeType=Middle]
+DataGridToken	TablePaddingSmall	components	header.padding	header.cell	SizeType=Small	DIP	Padding		[SizeType=Small]
+DataGridToken	TableHeaderBg	components	header.background	header.wrapper
+DataGridToken	PaginationMargin	components	pagination.margin	pagination.root	SizeType=Large	DIP	Margin		[SizeType=Large]
+DataGridToken	PaginationMargin	components	pagination.margin	pagination.root	SizeType=Middle	DIP	Margin		[SizeType=Middle]
+DataGridToken	PaginationMarginSM	components	pagination.margin	pagination.root	SizeType=Small	DIP	Margin		[SizeType=Small]
+DataGridToken	TableRadius	components	section.radius	section		DIP

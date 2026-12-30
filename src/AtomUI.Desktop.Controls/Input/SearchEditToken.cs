@@ -6,10 +6,6 @@ namespace AtomUI.Desktop.Controls;
 /// Design tokens of the search box: the font size of the text in a small search box.
 /// </summary>
 [ControlDesignToken]
-#if ATOMUI_AGENT_DOCS
-[ControlTokenRole(nameof(InputFontSizeSM), DesignRoles.TextFontSize, Part = DesignParts.Input, State = DesignStates.PresetSmall, Unit = DesignUnits.Dip,
-    Setter = DesignSetters.TextFontSize, OwnerCondition = DesignConditions.PresetSmall)]
-#endif
 public sealed partial class SearchEditToken : AbstractControlDesignToken
 {
     /// <summary>

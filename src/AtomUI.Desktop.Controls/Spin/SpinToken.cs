@@ -7,20 +7,6 @@ namespace AtomUI.Desktop.Controls;
 /// preset, and the duration of one cycle of the loading animation.
 /// </summary>
 [ControlDesignToken]
-#if ATOMUI_AGENT_DOCS
-[ControlTokenRole(nameof(IndicatorSizeSM), DesignRoles.IndicatorSize, Part = DesignParts.Indicator, State = DesignStates.SizeTypeSmall, Unit = DesignUnits.Dip,
-    Setter = DesignSetters.IndicatorSize, OwnerCondition = DesignConditions.Small)]
-[ControlTokenRole(nameof(IndicatorSize), DesignRoles.IndicatorSize, Part = DesignParts.Indicator, State = DesignStates.SizeTypeMiddle, Unit = DesignUnits.Dip,
-    Setter = DesignSetters.IndicatorSize, OwnerCondition = DesignConditions.Middle)]
-[ControlTokenRole(nameof(IndicatorSizeLG), DesignRoles.IndicatorSize, Part = DesignParts.Indicator, State = DesignStates.SizeTypeLarge, Unit = DesignUnits.Dip,
-    Setter = DesignSetters.IndicatorSize, OwnerCondition = DesignConditions.Large)]
-[ControlTokenRole(nameof(DotSizeSM), DesignRoles.DotSize, Part = DesignParts.Indicator, State = DesignStates.SizeTypeSmall, Unit = DesignUnits.Dip,
-    Setter = DesignSetters.DotSize, OwnerCondition = DesignConditions.Small)]
-[ControlTokenRole(nameof(DotSize), DesignRoles.DotSize, Part = DesignParts.Indicator, State = DesignStates.SizeTypeMiddle, Unit = DesignUnits.Dip,
-    Setter = DesignSetters.DotSize, OwnerCondition = DesignConditions.Middle)]
-[ControlTokenRole(nameof(DotSizeLG), DesignRoles.DotSize, Part = DesignParts.Indicator, State = DesignStates.SizeTypeLarge, Unit = DesignUnits.Dip,
-    Setter = DesignSetters.DotSize, OwnerCondition = DesignConditions.Large)]
-#endif
 public sealed partial class SpinToken : AbstractControlDesignToken
 {
 

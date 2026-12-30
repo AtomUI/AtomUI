@@ -9,67 +9,7 @@ namespace AtomUI.Desktop.Controls;
 /// header, rows, cells, footer, sort and filter indicators, frozen column shadows and pagination.
 /// </summary>
 [ControlDesignToken]
-[ControlTokenSurface("SelectedRow", nameof(RowSelectedColor), nameof(SelectedRowBackground), nameof(TableSelectedRowHoverBg)
-#if ATOMUI_AGENT_DOCS
-    , Part = DesignParts.BodyRow,
-    RestStyleState = Theme.Styling.DataGridBodyRowState.Selected,
-    HoverStyleState = Theme.Styling.DataGridBodyRowState.SelectedHover,
-    ForegroundSetter = DesignSetters.Foreground, BackgroundSetter = DesignSetters.Background
-#endif
-)]
-#if ATOMUI_AGENT_DOCS
-[ControlTokenRole(nameof(TableBg), DesignRoles.RowBackground, Part = DesignParts.BodyRow, State = DesignStates.Rest,
-    Setter = DesignSetters.Background, StyleState = Theme.Styling.DataGridBodyRowState.Rest)]
-[ControlTokenRole(nameof(TableRowHoverBg), DesignRoles.RowBackground, Part = DesignParts.BodyRow, State = DesignStates.Hover,
-    Setter = DesignSetters.Background, StyleState = Theme.Styling.DataGridBodyRowState.Hover)]
-[ControlTokenRole(nameof(TableHeaderBg), DesignRoles.HeaderBackground, Part = DesignParts.HeaderWrapper)]
-[ControlTokenRole(nameof(TableHeaderTextColor), DesignRoles.HeaderForeground, Part = DesignParts.HeaderCell)]
-[ControlTokenRole(nameof(TableFooterBg), DesignRoles.FooterBackground, Part = DesignParts.Footer)]
-[ControlTokenRole(nameof(TableFooterTextColor), DesignRoles.FooterForeground, Part = DesignParts.Footer)]
-[ControlTokenRole(nameof(TableRadius), DesignRoles.SectionRadius, Part = DesignParts.Section, Unit = DesignUnits.Dip)]
-[ControlTokenRole(nameof(TablePaddingSmall), DesignRoles.CellPadding, Part = DesignParts.BodyCell, State = DesignStates.SizeTypeSmall, Unit = DesignUnits.Dip,
-    Setter = DesignSetters.Padding, OwnerCondition = DesignConditions.Small)]
-[ControlTokenRole(nameof(TableFontSizeSmall), DesignRoles.CellFontSize, Part = DesignParts.BodyCell, State = DesignStates.SizeTypeSmall, Unit = DesignUnits.Dip,
-    Setter = DesignSetters.FontSize, OwnerCondition = DesignConditions.Small)]
-[ControlTokenRole(nameof(TablePaddingSmall), DesignRoles.HeaderPadding, Part = DesignParts.HeaderCell, State = DesignStates.SizeTypeSmall, Unit = DesignUnits.Dip,
-    Setter = DesignSetters.Padding, OwnerCondition = DesignConditions.Small)]
-[ControlTokenRole(nameof(TableFontSizeSmall), DesignRoles.HeaderFontSize, Part = DesignParts.HeaderCell, State = DesignStates.SizeTypeSmall, Unit = DesignUnits.Dip,
-    Setter = DesignSetters.FontSize, OwnerCondition = DesignConditions.Small)]
-[ControlTokenRole(nameof(TablePaddingSmall), DesignRoles.FooterPadding, Part = DesignParts.Footer, State = DesignStates.SizeTypeSmall, Unit = DesignUnits.Dip,
-    Setter = DesignSetters.Padding, OwnerCondition = DesignConditions.Small)]
-[ControlTokenRole(nameof(TableFontSizeSmall), DesignRoles.FooterFontSize, Part = DesignParts.Footer, State = DesignStates.SizeTypeSmall, Unit = DesignUnits.Dip,
-    Setter = DesignSetters.FontSize, OwnerCondition = DesignConditions.Small)]
-[ControlTokenRole(nameof(PaginationMarginSM), DesignRoles.PaginationMargin, Part = DesignParts.PaginationRoot, State = DesignStates.SizeTypeSmall, Unit = DesignUnits.Dip,
-    Setter = DesignSetters.Margin, OwnerCondition = DesignConditions.Small)]
-[ControlTokenRole(nameof(TablePaddingMiddle), DesignRoles.CellPadding, Part = DesignParts.BodyCell, State = DesignStates.SizeTypeMiddle, Unit = DesignUnits.Dip,
-    Setter = DesignSetters.Padding, OwnerCondition = DesignConditions.Middle)]
-[ControlTokenRole(nameof(TableFontSizeMiddle), DesignRoles.CellFontSize, Part = DesignParts.BodyCell, State = DesignStates.SizeTypeMiddle, Unit = DesignUnits.Dip,
-    Setter = DesignSetters.FontSize, OwnerCondition = DesignConditions.Middle)]
-[ControlTokenRole(nameof(TablePaddingMiddle), DesignRoles.HeaderPadding, Part = DesignParts.HeaderCell, State = DesignStates.SizeTypeMiddle, Unit = DesignUnits.Dip,
-    Setter = DesignSetters.Padding, OwnerCondition = DesignConditions.Middle)]
-[ControlTokenRole(nameof(TableFontSizeMiddle), DesignRoles.HeaderFontSize, Part = DesignParts.HeaderCell, State = DesignStates.SizeTypeMiddle, Unit = DesignUnits.Dip,
-    Setter = DesignSetters.FontSize, OwnerCondition = DesignConditions.Middle)]
-[ControlTokenRole(nameof(TablePaddingMiddle), DesignRoles.FooterPadding, Part = DesignParts.Footer, State = DesignStates.SizeTypeMiddle, Unit = DesignUnits.Dip,
-    Setter = DesignSetters.Padding, OwnerCondition = DesignConditions.Middle)]
-[ControlTokenRole(nameof(TableFontSizeMiddle), DesignRoles.FooterFontSize, Part = DesignParts.Footer, State = DesignStates.SizeTypeMiddle, Unit = DesignUnits.Dip,
-    Setter = DesignSetters.FontSize, OwnerCondition = DesignConditions.Middle)]
-[ControlTokenRole(nameof(PaginationMargin), DesignRoles.PaginationMargin, Part = DesignParts.PaginationRoot, State = DesignStates.SizeTypeMiddle, Unit = DesignUnits.Dip,
-    Setter = DesignSetters.Margin, OwnerCondition = DesignConditions.Middle)]
-[ControlTokenRole(nameof(TablePadding), DesignRoles.CellPadding, Part = DesignParts.BodyCell, State = DesignStates.SizeTypeLarge, Unit = DesignUnits.Dip,
-    Setter = DesignSetters.Padding, OwnerCondition = DesignConditions.Large)]
-[ControlTokenRole(nameof(TableFontSize), DesignRoles.CellFontSize, Part = DesignParts.BodyCell, State = DesignStates.SizeTypeLarge, Unit = DesignUnits.Dip,
-    Setter = DesignSetters.FontSize, OwnerCondition = DesignConditions.Large)]
-[ControlTokenRole(nameof(TablePadding), DesignRoles.HeaderPadding, Part = DesignParts.HeaderCell, State = DesignStates.SizeTypeLarge, Unit = DesignUnits.Dip,
-    Setter = DesignSetters.Padding, OwnerCondition = DesignConditions.Large)]
-[ControlTokenRole(nameof(TableFontSize), DesignRoles.HeaderFontSize, Part = DesignParts.HeaderCell, State = DesignStates.SizeTypeLarge, Unit = DesignUnits.Dip,
-    Setter = DesignSetters.FontSize, OwnerCondition = DesignConditions.Large)]
-[ControlTokenRole(nameof(TablePadding), DesignRoles.FooterPadding, Part = DesignParts.Footer, State = DesignStates.SizeTypeLarge, Unit = DesignUnits.Dip,
-    Setter = DesignSetters.Padding, OwnerCondition = DesignConditions.Large)]
-[ControlTokenRole(nameof(TableFontSize), DesignRoles.FooterFontSize, Part = DesignParts.Footer, State = DesignStates.SizeTypeLarge, Unit = DesignUnits.Dip,
-    Setter = DesignSetters.FontSize, OwnerCondition = DesignConditions.Large)]
-[ControlTokenRole(nameof(PaginationMargin), DesignRoles.PaginationMargin, Part = DesignParts.PaginationRoot, State = DesignStates.SizeTypeLarge, Unit = DesignUnits.Dip,
-    Setter = DesignSetters.Margin, OwnerCondition = DesignConditions.Large)]
-#endif
+[ControlTokenSurface("SelectedRow", nameof(RowSelectedColor), nameof(SelectedRowBackground), nameof(TableSelectedRowHoverBg))]
 public sealed partial class DataGridToken : AbstractControlDesignToken
 {
 

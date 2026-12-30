@@ -9,19 +9,6 @@ namespace AtomUI.Desktop.Controls;
 /// Padding, the status icon size and its margin have separate values for alerts with and without a description.
 /// </summary>
 [ControlDesignToken]
-#if ATOMUI_AGENT_DOCS
-[ControlTokenRole(nameof(DefaultIconSize), DesignRoles.IconSize, Part = DesignParts.Icon, State = DesignStates.NoDescription, Unit = DesignUnits.Dip,
-    Setter = DesignSetters.Width, OwnerCondition = DesignConditions.NoDescription)]
-[ControlTokenRole(nameof(WithDescriptionIconSize), DesignRoles.IconSize, Part = DesignParts.Icon, State = DesignStates.HasDescription, Unit = DesignUnits.Dip,
-    Setter = DesignSetters.Width, OwnerCondition = DesignConditions.HasDescription)]
-[ControlTokenRole(nameof(IconDefaultMargin), DesignRoles.IconMargin, Part = DesignParts.Icon, State = DesignStates.NoDescription, Unit = DesignUnits.Dip,
-    Setter = DesignSetters.Margin, OwnerCondition = DesignConditions.NoDescription)]
-[ControlTokenRole(nameof(IconWithDescriptionMargin), DesignRoles.IconMargin, Part = DesignParts.Icon, State = DesignStates.HasDescription, Unit = DesignUnits.Dip,
-    Setter = DesignSetters.Margin, OwnerCondition = DesignConditions.HasDescription)]
-[ControlTokenRole(nameof(DescriptionLabelMargin), DesignRoles.DescriptionMargin, Part = DesignParts.Description, State = DesignStates.HasMessageAndDescription, Unit = DesignUnits.Dip,
-    Setter = DesignSetters.Margin, OwnerCondition = DesignConditions.HasMessageAndDescription)]
-[ControlTokenRole(nameof(CloseIconSize), DesignRoles.CloseIconSize, Part = DesignParts.Close, Unit = DesignUnits.Dip)]
-#endif
 public sealed partial class AlertToken : AbstractControlDesignToken
 {
     /// <summary>

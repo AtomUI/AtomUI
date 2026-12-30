@@ -7,7 +7,6 @@ internal static class TargetMarkConstants
     public const string AbstractControlDesignToken = "AtomUI.Theme.DesignTokens.AbstractControlDesignToken";
     public const string SemanticPartAttribute = "AtomUI.Theme.SemanticPartAttribute";
     public const string ControlTokenSurfaceAttribute = "AtomUI.Theme.DesignTokens.ControlTokenSurfaceAttribute";
-    public const string ControlTokenRoleAttribute = "AtomUI.Theme.DesignTokens.ControlTokenRoleAttribute";
     public const string DesignTokenKindAttribute = "AtomUI.Theme.DesignTokens.DesignTokenKindAttribute";
     public const string NotTokenDefinitionAttribute = "AtomUI.Theme.DesignTokens.NotTokenDefinitionAttribute";
     public const string ReservedTokenAttribute = "AtomUI.Theme.DesignTokens.ReservedTokenAttribute";

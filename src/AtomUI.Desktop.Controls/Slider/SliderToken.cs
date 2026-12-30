@@ -11,18 +11,6 @@ namespace AtomUI.Desktop.Controls;
 /// and mark dots and the thumb circle, plus the padding of the track layout in both orientations.
 /// </summary>
 [ControlDesignToken]
-#if ATOMUI_AGENT_DOCS
-[ControlTokenRole(nameof(RailBg), DesignRoles.RailBackground, Part = DesignParts.Rail, State = DesignStates.Rest,
-    Setter = DesignSetters.Background, OwnerCondition = DesignConditions.NoHover)]
-[ControlTokenRole(nameof(RailHoverBg), DesignRoles.RailBackground, Part = DesignParts.Rail, State = DesignStates.Hover,
-    Setter = DesignSetters.Background, OwnerCondition = DesignConditions.Hover)]
-[ControlTokenRole(nameof(TrackBg), DesignRoles.TrackBackground, Part = DesignParts.Track, State = DesignStates.Rest,
-    Setter = DesignSetters.Background, OwnerCondition = DesignConditions.Enabled + DesignConditions.NoHover)]
-[ControlTokenRole(nameof(TrackHoverBg), DesignRoles.TrackBackground, Part = DesignParts.Track, State = DesignStates.Hover,
-    Setter = DesignSetters.Background, OwnerCondition = DesignConditions.Enabled + DesignConditions.Hover)]
-[ControlTokenRole(nameof(TrackBgDisabled), DesignRoles.TrackBackground, Part = DesignParts.Track, State = DesignStates.Disabled,
-    Setter = DesignSetters.Background, OwnerCondition = DesignConditions.Disabled)]
-#endif
 public sealed partial class SliderToken : AbstractControlDesignToken
 {
 

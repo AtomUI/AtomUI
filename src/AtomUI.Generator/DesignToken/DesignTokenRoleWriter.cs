@@ -11,14 +11,13 @@ namespace AtomUI.Generator;
 /// </summary>
 internal static class DesignTokenRoleWriter
 {
-    private const string Role = "AtomUI.Theme.DesignTokens.DesignTokenRoleAttribute";
     private const string Collector = "AtomUI.Theme.DesignTokens.DesignTokenSnapshot";
 
     internal static void Write(GenerationOutput output, Compilation compilation, string catalog,
-        IEnumerable<SchemaTokenInfo> globals, IEnumerable<ControlThemeInfo> controls)
+        IEnumerable<SchemaTokenInfo> globals, IEnumerable<ControlThemeInfo> controls,
+        IReadOnlyList<string> tables)
     {
-        if (compilation.GetTypeByMetadataName(Role) is not { } attribute ||
-            compilation.GetTypeByMetadataName(Collector) is null)
+        if (compilation.GetTypeByMetadataName(Collector) is not { } collector)
         {
             return;
         }
@@ -30,7 +29,7 @@ internal static class DesignTokenRoleWriter
                   .Append(Literal("AtomUIAgent." + name)).Append(", ").Append(Literal(type)).AppendLine(")]");
         }
 
-        if (SymbolEqualityComparer.Default.Equals(attribute.ContainingAssembly, compilation.Assembly))
+        if (SymbolEqualityComparer.Default.Equals(collector.ContainingAssembly, compilation.Assembly))
         {
             Map("Theme.ContractVersion", "1");
             Map("Theme.SemanticPartAttribute", TargetMarkConstants.SemanticPartAttribute);
@@ -42,18 +41,10 @@ internal static class DesignTokenRoleWriter
             Map("Theme.TokenResourceExtension", "AtomUI.Theme.Resources.TokenResourceExtension`1");
             Map("Theme.GlobalTokenKindType", "AtomUI.Theme.Resources.SharedTokenKey");
         }
-        Map("Design.RoleAttribute", Role);
-        var controlRole = compilation.GetTypeByMetadataName(TargetMarkConstants.ControlTokenRoleAttribute);
-        if (controlRole is not null)
-        {
-            Map("Design.ControlRoleAttribute", TargetMarkConstants.ControlTokenRoleAttribute);
-        }
         Map("Design.SurfaceAttribute", TargetMarkConstants.ControlTokenSurfaceAttribute);
         Map("Design.ReservedAttribute", TargetMarkConstants.ReservedTokenAttribute);
 
-        static string? Named(AttributeData data, string key) =>
-            data.NamedArguments.FirstOrDefault(p => p.Key == key).Value.Value as string;
-
+        var rows = ReadRows(tables).ToLookup(static row => row.TokenSet, StringComparer.Ordinal);
         var calls = new StringBuilder();
         foreach (var token in globals.OrderBy(static item => item.Name, StringComparer.Ordinal))
         {
@@ -65,18 +56,11 @@ internal static class DesignTokenRoleWriter
             {
                 continue;
             }
-            foreach (var role in property.GetAttributes().Where(a => SymbolEqualityComparer.Default.Equals(a.AttributeClass, attribute)))
+            foreach (var row in rows[type!.Name].Where(row => row.Token == property.Name))
             {
-                if (role.ConstructorArguments.Length != 2 ||
-                    role.ConstructorArguments[0].Value is not string section ||
-                    role.ConstructorArguments[1].Value is not string name)
-                {
-                    continue;
-                }
-                var state = Named(role, "State");
                 calls.Append("        snapshot.AddGlobal(").Append(Literal(token.Name)).Append(", ")
-                     .Append(Literal(section)).Append(", ").Append(Literal(name)).Append(", ")
-                     .Append(state is null ? "null" : Literal(state)).Append(", ").Append(Literal(evidence)).AppendLine(");");
+                     .Append(Literal(row.Section)).Append(", ").Append(Literal(row.Role)).Append(", ")
+                     .Append(row.State is null ? "null" : Literal(row.State)).Append(", ").Append(Literal(evidence)).AppendLine(");");
             }
         }
 
@@ -90,16 +74,11 @@ internal static class DesignTokenRoleWriter
             }
 
             var attributes = type.GetAttributes();
-            if (controlRole is not null)
+            foreach (var row in rows[type.Name])
             {
-                foreach (var declaration in attributes.Where(a => SymbolEqualityComparer.Default.Equals(a.AttributeClass, controlRole)))
+                if (row.Token is { } name)
                 {
-                    var args = declaration.ConstructorArguments;
-                    if (args.Length == 2 && args[0].Value is string member && args[1].Value is string role)
-                    {
-                        Add(member, role, Named(declaration, "State"), Named(declaration, "Part"),
-                            Named(declaration, "WhenTrue"), Named(declaration, "WhenFalse"));
-                    }
+                    Add(name, row.Role, row.State, row.Part, row.WhenTrue, row.WhenFalse);
                 }
             }
 
@@ -114,17 +93,22 @@ internal static class DesignTokenRoleWriter
                 {
                     continue;
                 }
-                var part = Named(declaration, "Part");
                 for (var i = 1; i < surface.Members.Length; i++)
                 {
                     var state = i == 1 ? "rest" : i == 2 ? "hover" : "pressed";
                     if (!surface.Global[0])
                     {
-                        Add(surface.Members[0], surface.Name + ".foreground", state, part);
+                        AddChannel(surface.Members[0], surface.Name + ".foreground");
                     }
                     if (!surface.Global[i])
                     {
-                        Add(surface.Members[i], surface.Name + ".background", state, part);
+                        AddChannel(surface.Members[i], surface.Name + ".background");
+                    }
+
+                    void AddChannel(string member, string role)
+                    {
+                        var row = rows[type.Name].SingleOrDefault(r => r.Token == null && r.Role == role && r.State == state);
+                        Add(member, role, state, row?.Part);
                     }
                 }
             }
@@ -174,5 +158,50 @@ internal static class DesignTokenRoleWriter
             source.AppendLine("}");
         }
         output.AddSource("GeneratedDesignRoles.g.cs", GeneratedSourceText.From(source.ToString()));
+    }
+
+    // Only fields needed by the snapshot cross this boundary. The documentation extractor
+    // checks the full table against the compiled properties, style contracts and resources.
+    private sealed record Row(string TokenSet, string? Token, string Section, string Role,
+        string? Part, string? State, string? WhenTrue, string? WhenFalse);
+
+    private static IEnumerable<Row> ReadRows(IReadOnlyList<string> tables)
+    {
+        if (tables.Count == 0)
+        {
+            yield break;
+        }
+        if (tables.Count != 1)
+        {
+            throw new InvalidOperationException("Expected one K29 table per assembly.");
+        }
+
+        var lines = tables[0].Replace("\r", "").Split('\n');
+        const string header = "tokenSet\ttoken\tsection\trole\tpart\tstate\tunit\tsetter\tpairedSetter\townerCondition\tpartCondition\tstyleState\twhenTrue\twhenFalse";
+        if (lines[0] != header)
+        {
+            throw new InvalidOperationException("Unexpected K29 table header.");
+        }
+        var columns = header.Split('\t');
+        foreach (var line in lines.Skip(1))
+        {
+            if (string.IsNullOrWhiteSpace(line))
+            {
+                continue;
+            }
+            var cells = line.Split('\t');
+            if (cells.Length < 4 || cells.Length > columns.Length || cells.Any(cell => cell != cell.Trim()))
+            {
+                throw new InvalidOperationException("Invalid K29 column count.");
+            }
+            string? Get(string key)
+            {
+                var index = Array.IndexOf(columns, key);
+                return index >= cells.Length || cells[index] is "" or "-" ? null : cells[index];
+            }
+            string Required(string key) => Get(key) ?? throw new InvalidOperationException($"Missing K29 {key}.");
+            yield return new Row(Required("tokenSet"), Get("token"), Required("section"), Required("role"),
+                Get("part"), Get("state"), Get("whenTrue"), Get("whenFalse"));
+        }
     }
 }

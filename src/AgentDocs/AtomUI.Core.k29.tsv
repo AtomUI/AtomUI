@@ -1,0 +1,66 @@
+tokenSet	token	section	role	part	state	unit	setter	pairedSetter	ownerCondition	partCondition	styleState	whenTrue	whenFalse
+DesignToken	ColorFocusBorder	colors	border.focus		focused
+DesignToken	ColorBorder	colors	border.primary
+DesignToken	ColorBorderSecondary	colors	border.secondary
+DesignToken	ColorBgContainerDisabled	colors	container.background		disabled
+DesignToken	ColorBgContainer	colors	container.background		rest
+DesignToken	ColorBgElevated	colors	elevated.background
+DesignToken	ColorBgLayout	colors	layout.background
+DesignToken	ColorBgMask	colors	overlay.mask
+DesignToken	ColorPrimaryBorder	colors	primary.border
+DesignToken	ColorPrimaryHover	colors	primary.fill		hover
+DesignToken	ColorPrimaryActive	colors	primary.fill		pressed
+DesignToken	ColorPrimary	colors	primary.fill		rest
+DesignToken	ColorPrimaryBgHover	colors	primary.tint		hover
+DesignToken	ColorPrimaryBg	colors	primary.tint		rest
+DesignToken	ColorError	colors	status.error
+DesignToken	ColorInfo	colors	status.info
+DesignToken	ColorSuccess	colors	status.success
+DesignToken	ColorWarning	colors	status.warning
+DesignToken	ColorTextLightSolid	colors	text.onSolid
+DesignToken	ColorTextPlaceholder	colors	text.placeholder
+DesignToken	ColorText	colors	text.primary
+DesignToken	ColorTextDisabled	colors	text.primary		disabled
+DesignToken	ColorTextSecondary	colors	text.secondary
+DesignToken	ColorTextTertiary	colors	text.tertiary
+DesignToken	BoxShadows	elevation	shadow.level1
+DesignToken	BoxShadowsSecondary	elevation	shadow.level2
+DesignToken	BoxShadowsTertiary	elevation	shadow.level3
+DesignToken	WindowFrameShadows	elevation	shadow.window
+DesignToken	ControlHeight	layout	control.height			DIP
+DesignToken	ControlHeightXS	layout	control.height.extraSmall			DIP
+DesignToken	ControlHeightLG	layout	control.height.large			DIP
+DesignToken	ControlHeightSM	layout	control.height.small			DIP
+DesignToken	IconSize	layout	icon.size			DIP
+DesignToken	UniformlyPadding	layout	padding.base			DIP
+DesignToken	UniformlyPaddingLG	layout	padding.lg			DIP
+DesignToken	UniformlyPaddingMD	layout	padding.md			DIP
+DesignToken	UniformlyPaddingSM	layout	padding.sm			DIP
+DesignToken	UniformlyPaddingXL	layout	padding.xl			DIP
+DesignToken	UniformlyPaddingXS	layout	padding.xs			DIP
+DesignToken	UniformlyPaddingXXS	layout	padding.xxs			DIP
+DesignToken	MotionDurationFast	motion	duration.fast
+DesignToken	MotionDurationMid	motion	duration.mid
+DesignToken	MotionDurationSlow	motion	duration.slow
+DesignToken	MotionDurationVerySlow	motion	duration.verySlow
+DesignToken	MotionEaseIn	motion	easing.in
+DesignToken	MotionEaseInOut	motion	easing.inOut
+DesignToken	MotionEaseOut	motion	easing.out
+DesignToken	LineWidth	shapes	border.width			DIP
+DesignToken	ControlOutlineWidth	shapes	input.outline.width			DIP
+DesignToken	BorderRadiusLG	shapes	radius.lg			DIP
+DesignToken	BorderRadiusMD	shapes	radius.md			DIP
+DesignToken	BorderRadiusOuter	shapes	radius.outer			DIP
+DesignToken	BorderRadiusSM	shapes	radius.sm			DIP
+DesignToken	BorderRadiusXS	shapes	radius.xs			DIP
+DesignToken	FontFamily	typography	body.family
+DesignToken	RelativeLineHeight	typography	body.lineHeight			ratio
+DesignToken	FontSize	typography	body.size			DIP
+DesignToken	FontSizeHeading1	typography	heading1.size			DIP
+DesignToken	FontSizeHeading2	typography	heading2.size			DIP
+DesignToken	FontSizeHeading3	typography	heading3.size			DIP
+DesignToken	FontSizeHeading4	typography	heading4.size			DIP
+DesignToken	FontSizeHeading5	typography	heading5.size			DIP
+DesignToken	FontSizeLG	typography	large.size			DIP
+DesignToken	FontSizeSM	typography	small.size			DIP
+DesignToken	FontWeightStrong	typography	strong.weight

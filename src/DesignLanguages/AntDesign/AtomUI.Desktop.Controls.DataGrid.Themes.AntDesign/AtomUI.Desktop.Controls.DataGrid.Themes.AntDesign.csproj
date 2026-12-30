@@ -17,7 +17,7 @@
     <!-- One product snapshot entry point. These references exist only in the isolated,
          non-packable documentation build, never in the Ant Design value package. -->
     <ItemGroup Condition="'$(AtomUIAgentDocsBuild)' == 'true'">
-        <Compile Include="../../BuiltInDesktopSnapshot.cs" Link="BuiltInDesktopSnapshot.cs" />
+        <Compile Include="../../../AgentDocs/BuiltInDesktopSnapshot.cs" Link="BuiltInDesktopSnapshot.cs" />
         <ProjectReference Include="../../PrimeNG/AtomUI.DesignLanguages.PrimeNG/AtomUI.DesignLanguages.PrimeNG.csproj" PrivateAssets="all" />
         <ProjectReference Include="../../PrimeNG/AtomUI.Desktop.Controls.DataGrid.Themes.PrimeNG/AtomUI.Desktop.Controls.DataGrid.Themes.PrimeNG.csproj" PrivateAssets="all" />
         <ProjectReference Include="../../Shadcn/AtomUI.DesignLanguages.Shadcn/AtomUI.DesignLanguages.Shadcn.csproj" PrivateAssets="all" />

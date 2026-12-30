@@ -30,9 +30,6 @@ public partial class DesignToken
     /// Background of a container while it is disabled.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Alias)]
-#if ATOMUI_AGENT_DOCS
-    [DesignTokenRole(DesignSections.Colors, DesignRoles.ContainerBackground, State = DesignStates.Disabled)]
-#endif
     public partial Color ColorBgContainerDisabled { get; set; }
 
     /// <summary>
@@ -66,18 +63,12 @@ public partial class DesignToken
     /// Color of the placeholder text shown by an empty input.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Alias)]
-#if ATOMUI_AGENT_DOCS
-    [DesignTokenRole(DesignSections.Colors, DesignRoles.TextPlaceholder)]
-#endif
     public partial Color ColorTextPlaceholder { get; set; }
 
     /// <summary>
     /// Text color while the control is disabled.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Alias)]
-#if ATOMUI_AGENT_DOCS
-    [DesignTokenRole(DesignSections.Colors, DesignRoles.TextPrimary, State = DesignStates.Disabled)]
-#endif
     public partial Color ColorTextDisabled { get; set; }
 
     /// <summary>
@@ -102,9 +93,6 @@ public partial class DesignToken
     /// Preferred foreground on the solid primary background, for example the label of a primary button.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Alias)]
-#if ATOMUI_AGENT_DOCS
-    [DesignTokenRole(DesignSections.Colors, DesignRoles.TextOnSolid)]
-#endif
     public partial Color ColorTextLightSolid { get; set; }
 
     /// <summary>
@@ -171,9 +159,6 @@ public partial class DesignToken
     /// Normal size in the scale of inline icons.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Alias)]
-#if ATOMUI_AGENT_DOCS
-    [DesignTokenRole(DesignSections.Layout, DesignRoles.IconSize, Unit = DesignUnits.Dip)]
-#endif
     public partial double IconSize { get; set; }
 
     /// <summary>
@@ -186,9 +171,6 @@ public partial class DesignToken
     /// Font weight of headings and of selected items.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Alias)]
-#if ATOMUI_AGENT_DOCS
-    [DesignTokenRole(DesignSections.Typography, DesignRoles.StrongWeight)]
-#endif
     public partial FontWeight FontWeightStrong { get; set; }
 
     // Control
@@ -197,9 +179,6 @@ public partial class DesignToken
     /// <see cref="ColorControlOutline" /> supplies its color.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Alias)]
-#if ATOMUI_AGENT_DOCS
-    [DesignTokenRole(DesignSections.Shapes, DesignRoles.InputOutlineWidth, Unit = DesignUnits.Dip)]
-#endif
     public partial double ControlOutlineWidth { get; set; }
 
     /// <summary>
@@ -312,9 +291,6 @@ public partial class DesignToken
     /// <see cref="FocusVisualBorderThickness" /> sets its thickness.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Alias)]
-#if ATOMUI_AGENT_DOCS
-    [DesignTokenRole(DesignSections.Colors, DesignRoles.BorderFocus, State = DesignStates.Focused)]
-#endif
     public partial Color ColorFocusBorder { get; set; }
 
     /// <summary>
@@ -346,9 +322,6 @@ public partial class DesignToken
     /// Extra-extra-small (XXS) step of the padding scale, as a single value for all four sides.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Alias)]
-#if ATOMUI_AGENT_DOCS
-    [DesignTokenRole(DesignSections.Layout, DesignRoles.PaddingXxs, Unit = DesignUnits.Dip)]
-#endif
     public partial double UniformlyPaddingXXS { get; set; }
     
     // Padding
@@ -362,9 +335,6 @@ public partial class DesignToken
     /// Extra-small (XS) step of the padding scale, as a single value for all four sides.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Alias)]
-#if ATOMUI_AGENT_DOCS
-    [DesignTokenRole(DesignSections.Layout, DesignRoles.PaddingXs, Unit = DesignUnits.Dip)]
-#endif
     public partial double UniformlyPaddingXS { get; set; }
     
     /// <summary>
@@ -377,9 +347,6 @@ public partial class DesignToken
     /// Small (SM) step of the padding scale, as a single value for all four sides.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Alias)]
-#if ATOMUI_AGENT_DOCS
-    [DesignTokenRole(DesignSections.Layout, DesignRoles.PaddingSm, Unit = DesignUnits.Dip)]
-#endif
     public partial double UniformlyPaddingSM { get; set; }
     
     /// <summary>
@@ -392,9 +359,6 @@ public partial class DesignToken
     /// Base step of the padding scale, as a single value for all four sides.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Alias)]
-#if ATOMUI_AGENT_DOCS
-    [DesignTokenRole(DesignSections.Layout, DesignRoles.PaddingBase, Unit = DesignUnits.Dip)]
-#endif
     public partial double UniformlyPadding { get; set; }
     
     /// <summary>
@@ -407,9 +371,6 @@ public partial class DesignToken
     /// Medium (MD) step of the padding scale, as a single value for all four sides.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Alias)]
-#if ATOMUI_AGENT_DOCS
-    [DesignTokenRole(DesignSections.Layout, DesignRoles.PaddingMd, Unit = DesignUnits.Dip)]
-#endif
     public partial double UniformlyPaddingMD { get; set; }
     
     /// <summary>
@@ -422,9 +383,6 @@ public partial class DesignToken
     /// Large (LG) step of the padding scale, as a single value for all four sides.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Alias)]
-#if ATOMUI_AGENT_DOCS
-    [DesignTokenRole(DesignSections.Layout, DesignRoles.PaddingLg, Unit = DesignUnits.Dip)]
-#endif
     public partial double UniformlyPaddingLG { get; set; }
     
     /// <summary>
@@ -437,9 +395,6 @@ public partial class DesignToken
     /// Extra-large (XL) step of the padding scale, as a single value for all four sides.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Alias)]
-#if ATOMUI_AGENT_DOCS
-    [DesignTokenRole(DesignSections.Layout, DesignRoles.PaddingXl, Unit = DesignUnits.Dip)]
-#endif
     public partial double UniformlyPaddingXL { get; set; }
     
     /// <summary>
@@ -639,9 +594,6 @@ public partial class DesignToken
     /// Default outer shadow drawn by a desktop window, using the three-layer Ant Design window shadow.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Alias)]
-#if ATOMUI_AGENT_DOCS
-    [DesignTokenRole(DesignSections.Elevation, DesignRoles.ShadowWindow)]
-#endif
     public partial BoxShadows WindowFrameShadows { get; set; }
 
     // =============== Legacy: should be remove ===============
@@ -655,27 +607,18 @@ public partial class DesignToken
     /// First-level box shadow of an element.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Alias)]
-#if ATOMUI_AGENT_DOCS
-    [DesignTokenRole(DesignSections.Elevation, DesignRoles.ShadowLevel1)]
-#endif
     public partial BoxShadows BoxShadows { get; set; }
 
     /// <summary>
     /// Second-level box shadow of an element.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Alias)]
-#if ATOMUI_AGENT_DOCS
-    [DesignTokenRole(DesignSections.Elevation, DesignRoles.ShadowLevel2)]
-#endif
     public partial BoxShadows BoxShadowsSecondary { get; set; }
 
     /// <summary>
     /// Third-level box shadow of an element.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Alias)]
-#if ATOMUI_AGENT_DOCS
-    [DesignTokenRole(DesignSections.Elevation, DesignRoles.ShadowLevel3)]
-#endif
     public partial BoxShadows BoxShadowsTertiary { get; set; }
 
     /// <summary>

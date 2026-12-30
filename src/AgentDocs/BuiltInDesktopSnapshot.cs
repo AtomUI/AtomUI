@@ -1,4 +1,3 @@
-#if ATOMUI_AGENT_DOCS
 using System.ComponentModel;
 using System.Reflection;
 using AtomUI.DesignLanguages.AntDesign;
@@ -58,6 +57,7 @@ public static class BuiltInDesktopSnapshot
             Plan,
             static snapshot =>
             {
+                Generated.AtomUIControls.GeneratedDesignRoles.Collect(snapshot);
                 Generated.AtomUIDesktopControls.GeneratedDesignRoles.Collect(snapshot);
                 Generated.AtomUIDesktopControlsDataGrid.GeneratedDesignRoles.Collect(snapshot);
             });
@@ -91,4 +91,3 @@ public static class BuiltInDesktopSnapshot
         return new DesignTokenSnapshot.LanguagePlan(packageId, key, variants);
     }
 }
-#endif

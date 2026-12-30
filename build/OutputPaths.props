@@ -3,7 +3,6 @@
         <!-- Agent Docs evaluates and compiles the same product sources with documentation-only
              declarations. Keep its binaries and compiler caches away from application builds. -->
         <_AtomUIDocsPath Condition="'$(AtomUIAgentDocsBuild)' == 'true'">AgentDocs/</_AtomUIDocsPath>
-        <DefineConstants Condition="'$(AtomUIAgentDocsBuild)' == 'true'">$(DefineConstants);ATOMUI_AGENT_DOCS</DefineConstants>
         <PackageOutputPath>$(MSBuildThisFileDirectory)../.artifacts/Nuget/$(Configuration)</PackageOutputPath>
         <OutputPathWithoutFramework>$(MSBuildThisFileDirectory)../.artifacts/bin/$(_AtomUIDocsPath)$(Configuration)</OutputPathWithoutFramework>
         <OutputPath>$(OutputPathWithoutFramework)</OutputPath>

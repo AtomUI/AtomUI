@@ -12,9 +12,6 @@ public partial class DesignToken
     /// The Ant Design language derives it from the palette generated for <see cref="ColorPrimary" />.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
-#if ATOMUI_AGENT_DOCS
-    [DesignTokenRole(DesignSections.Colors, DesignRoles.PrimaryTint, State = DesignStates.Rest)]
-#endif
     public partial Color ColorPrimaryBg { get; set; }
 
     /// <summary>
@@ -22,9 +19,6 @@ public partial class DesignToken
     /// The Ant Design language derives it from the palette generated for <see cref="ColorPrimary" />.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
-#if ATOMUI_AGENT_DOCS
-    [DesignTokenRole(DesignSections.Colors, DesignRoles.PrimaryTint, State = DesignStates.Hover)]
-#endif
     public partial Color ColorPrimaryBgHover { get; set; }
 
     /// <summary>
@@ -32,9 +26,6 @@ public partial class DesignToken
     /// The Ant Design language derives it from the palette generated for <see cref="ColorPrimary" />.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
-#if ATOMUI_AGENT_DOCS
-    [DesignTokenRole(DesignSections.Colors, DesignRoles.PrimaryBorder)]
-#endif
     public partial Color ColorPrimaryBorder { get; set; }
 
     /// <summary>
@@ -49,9 +40,6 @@ public partial class DesignToken
     /// The Ant Design language derives it from the palette generated for <see cref="ColorPrimary" />.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
-#if ATOMUI_AGENT_DOCS
-    [DesignTokenRole(DesignSections.Colors, DesignRoles.PrimaryFill, State = DesignStates.Hover)]
-#endif
     public partial Color ColorPrimaryHover { get; set; }
 
     /// <summary>
@@ -59,9 +47,6 @@ public partial class DesignToken
     /// The Ant Design language derives it from the palette generated for <see cref="ColorPrimary" />.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
-#if ATOMUI_AGENT_DOCS
-    [DesignTokenRole(DesignSections.Colors, DesignRoles.PrimaryFill, State = DesignStates.Pressed)]
-#endif
     public partial Color ColorPrimaryActive { get; set; }
 
     /// <summary>

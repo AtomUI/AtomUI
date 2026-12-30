@@ -16,9 +16,6 @@ public partial class DesignToken
     /// The masks of Drawer, overlay dialogs and other masked components read this token.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Map)]
-#if ATOMUI_AGENT_DOCS
-    [DesignTokenRole(DesignSections.Colors, DesignRoles.OverlayMask)]
-#endif
     public partial Color ColorBgMask { get; set; }
 
     /// <summary>

@@ -1,4 +1,3 @@
-#if ATOMUI_AGENT_DOCS
 using System.ComponentModel;
 using System.Text;
 using System.Text.Json;
@@ -350,4 +349,3 @@ public sealed class DesignTokenSnapshot
         return (token, values.GetValue(token.Slot));
     }
 }
-#endif

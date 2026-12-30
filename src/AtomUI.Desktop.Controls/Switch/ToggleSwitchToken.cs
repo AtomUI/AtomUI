@@ -11,18 +11,6 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 [ControlDesignToken]
 [ControlTokenSurface("CheckedTrack", nameof(DesignToken.ColorTextLightSolid), nameof(TrackCheckedBg), nameof(TrackCheckedHoverBg))]
-#if ATOMUI_AGENT_DOCS
-[ControlTokenRole(nameof(HandleBg), DesignRoles.HandleBackground, Part = DesignParts.Indicator, State = DesignStates.Unchecked,
-    Setter = DesignSetters.Background, OwnerCondition = DesignConditions.Unchecked + DesignConditions.NoHover)]
-[ControlTokenRole(nameof(HandleHoverBg), DesignRoles.HandleBackground, Part = DesignParts.Indicator, State = DesignStates.UncheckedHover,
-    Setter = DesignSetters.Background, OwnerCondition = DesignConditions.Unchecked + DesignConditions.Hover + DesignConditions.Enabled)]
-[ControlTokenRole(nameof(HandleCheckedBg), DesignRoles.HandleBackground, Part = DesignParts.Indicator, State = DesignStates.Checked,
-    Setter = DesignSetters.Background, OwnerCondition = DesignConditions.Checked + DesignConditions.NoHover)]
-[ControlTokenRole(nameof(HandleCheckedHoverBg), DesignRoles.HandleBackground, Part = DesignParts.Indicator, State = DesignStates.CheckedHover,
-    Setter = DesignSetters.Background, OwnerCondition = DesignConditions.Checked + DesignConditions.Hover + DesignConditions.Enabled)]
-[ControlTokenRole(nameof(ExtraInfoFontSizeSM), DesignRoles.TextFontSize, Part = DesignParts.Content, State = DesignStates.SizeTypeSmall, Unit = DesignUnits.Dip,
-    Setter = DesignSetters.FontSize, OwnerCondition = DesignConditions.Small)]
-#endif
 public sealed partial class ToggleSwitchToken : AbstractControlDesignToken
 {
 

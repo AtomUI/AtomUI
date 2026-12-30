@@ -3,6 +3,12 @@
 本目录按版本维护公共 API 变化和迁移示例。正式发布摘要继续由仓库根目录的 `CHANGELOG.md` 与
 `CHANGELOG.zh-CN.md` 维护。
 
+## 6.4.2
+
+[Migration guide](6.4.2-api-changes.md) · [迁移指南](6.4.2-api-changes.zh-CN.md) · [API Breaks · 机器清单](6.4.2-api-breaks.json)
+
+从 6.4.1 升级时，请重新生成注册代码并编译应用和扩展。若父控件监听 Segmented 或 ComboBox 的按下事件，请检查是否需要接收已处理的事件。
+
 ## 6.4.1
 
 [Migration guide](6.4.1-api-changes.md) · [迁移指南](6.4.1-api-changes.zh-CN.md) · [API Breaks · 机器清单](6.4.1-api-breaks.json)

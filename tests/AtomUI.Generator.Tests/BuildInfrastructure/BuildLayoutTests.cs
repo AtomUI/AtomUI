@@ -279,9 +279,12 @@ public sealed class BuildLayoutTests
         outputPaths.Descendants("PackageOutputPath")
                    .ShouldHaveSingleItem()
                    .Value.ShouldBe("$(MSBuildThisFileDirectory)../.artifacts/Nuget/$(Configuration)");
+        var docsPath = outputPaths.Descendants("_AtomUIDocsPath").ShouldHaveSingleItem();
+        ((string?)docsPath.Attribute("Condition")).ShouldBe("'$(AtomUIAgentDocsBuild)' == 'true'");
+        docsPath.Value.ShouldBe("AgentDocs/");
         outputPaths.Descendants("OutputPathWithoutFramework")
                    .ShouldHaveSingleItem()
-                   .Value.ShouldBe("$(MSBuildThisFileDirectory)../.artifacts/bin/$(Configuration)");
+                   .Value.ShouldBe("$(MSBuildThisFileDirectory)../.artifacts/bin/$(_AtomUIDocsPath)$(Configuration)");
         outputPaths.Descendants("OutputPath")
                    .ShouldHaveSingleItem()
                    .Value.ShouldBe("$(OutputPathWithoutFramework)");
@@ -290,6 +293,9 @@ public sealed class BuildLayoutTests
                    .ShouldHaveSingleItem()
                    .Value.ShouldBe(
                        "$(MSBuildThisFileDirectory)../.artifacts/$(MSBuildProjectName)/obj");
+        outputPaths.Descendants("IntermediateOutputPath")
+                   .ShouldHaveSingleItem()
+                   .Value.ShouldBe("$(BaseIntermediateOutputPath)/$(_AtomUIDocsPath)$(Configuration)");
     }
 
     [Fact]

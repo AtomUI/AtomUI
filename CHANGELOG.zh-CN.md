@@ -6,6 +6,24 @@ AtomUI 的重要变更记录在此文件中。
 
 英文版本见 [CHANGELOG.md](CHANGELOG.md)。
 
+## 6.4.2
+
+`2026-12-30`
+
+- Breaking Changes
+  - 五个自动生成的 `ControlPackageGroup_*` 类型已更名。请一并重新编译应用和扩展，使用裁剪或 NativeAOT 的应用还需重新发布。[生成的注册类型](docs/releases/6.4.2-api-changes.zh-CN.md#generated-groups)
+  - Segmented 选项和 ComboBox 输入框现在会处理鼠标左键按下事件。需要监听这些事件的父控件应显式接收已处理的事件。[Segmented](docs/releases/6.4.2-api-changes.zh-CN.md#segmented-press) · [ComboBox](docs/releases/6.4.2-api-changes.zh-CN.md#combo-box-press)
+- 控件
+  - 恢复自定义标题栏中控件的点击、焦点、快捷键和剪贴板功能。#588
+  - ImagePreviewer 在宿主窗口所在的屏幕上打开，并按该屏幕的工作区和缩放比例设置初始大小。在 Wayland 下，非模态预览会关联可见的宿主窗口。#589
+  - 修复单行输入框中文字、光标和选区在不同行高和显示缩放比例下偏离垂直中心的问题。#590
+- 主题
+  - AutoComplete、Cascader、ComboBox、Select 和 TreeSelect 的弹层选项样式支持用可选的 `State` 筛选状态。DataGrid 行样式可以区分已选中行是否处于悬停状态。
+  - 支持分别设置计数徽标的底色和文字样式，匹配进行中的 Steps 图标和自动宽度的 OtpLineEdit 单元格。可通过图标样式设置 CheckBox 半选标记和 RadioButton 内圆的画刷。
+  - Agent Docs 构建可以导出 Ant Design、PrimeNG 和 Shadcn 的桌面 Token 值及其与语义部件的对应关系。
+- Gallery（独立发布）
+  - 同步各处的品牌色选择，改善文字对比度，并为显示不全的导航标签提供悬浮提示。
+
 ## 6.4.1
 
 `2026-12-27`

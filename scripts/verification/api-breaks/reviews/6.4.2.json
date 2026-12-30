@@ -1,0 +1,58 @@
+{
+  "6.4.1": {
+    "commit": "4c0fdea5b5a779f05d9e29a2d741b6fa9d4c99f5",
+    "comparison": {
+      "count": 5,
+      "sha256": "808d0b79d2cc33ae930fb5469d29ad7c0f5173aeb7bad07c50ea99a09aa1e5ca"
+    },
+    "reviewed": {
+      "combo-box-press": "bc59895c008912c567dbe23c2d380c4c06692315290f8b734e0ecfe053282c33",
+      "generated-groups": "36ff605ae9dad24dbdb50a320aaf40495435f180ad894d352f0a7ed481acf75d",
+      "segmented-press": "1612f772784be40decb254fb3ae3de020e9f1a8249f235eb068c8615697d840f"
+    },
+    "routes": {
+      "AtomUI.Controls.Shared": "segmented-press",
+      "AtomUI.Controls.Themes.PrimeNG": "generated-groups",
+      "AtomUI.Core": "segmented-press",
+      "AtomUI.Desktop.Controls.ColorPicker": "combo-box-press",
+      "AtomUI.Desktop.Controls.DataGrid": "generated-groups",
+      "AtomUI.Desktop.Controls.DataGrid.Themes.AntDesign": "generated-groups",
+      "AtomUI.Desktop.Controls.DataGrid.Themes.PrimeNG": "generated-groups",
+      "AtomUI.Desktop.Controls.Themes.PrimeNG": "generated-groups",
+      "AtomUI.Desktop.Controls.Themes.Shadcn": "generated-groups",
+      "AtomUI.Generator": "generated-groups",
+      "build": "generated-groups"
+    },
+    "rules": {
+      "combo-box-press": {
+        "package": "AtomUI.Desktop.Controls",
+        "verify": [
+          "comboBoxPress"
+        ]
+      },
+      "generated-groups": {
+        "review": {
+          "T:AtomUI.Generated.AtomUIControls.ControlPackageGroup_92CC8BBCE32EDE45": "T:AtomUI.Generated.AtomUIControls.ControlPackageGroup_1BA7CF0344A616D4",
+          "T:AtomUI.Generated.AtomUIDesktopControls.ControlPackageGroup_1F437747862949F3": "T:AtomUI.Generated.AtomUIDesktopControls.ControlPackageGroup_5876B35BCFECF036",
+          "T:AtomUI.Generated.AtomUIDesktopControlsColorPicker.ControlPackageGroup_57E24C89FED31892": "T:AtomUI.Generated.AtomUIDesktopControlsColorPicker.ControlPackageGroup_98F6CECFADDB0B9F",
+          "T:AtomUI.Generated.AtomUIDesktopControlsDataGrid.ControlPackageGroup_41F13337B8573BA1": "T:AtomUI.Generated.AtomUIDesktopControlsDataGrid.ControlPackageGroup_B63C35601E011210",
+          "T:AtomUI.Generated.AtomUIDesktopControlsThemesShadcn.ControlPackageGroup_284E72C45A85EB90": "T:AtomUI.Generated.AtomUIDesktopControlsThemesShadcn.ControlPackageGroup_B403709BF4DC1521"
+        },
+        "verify": [
+          "rebuildRegistrations"
+        ]
+      },
+      "segmented-press": {
+        "package": "AtomUI.Controls",
+        "verify": [
+          "segmentedPress"
+        ]
+      }
+    },
+    "sources": {
+      "combo-box-press": "1de18aaffea99ce541fd0455e9d8ca4c1ca06ac0bd90bcc8804963b62ae24f06",
+      "generated-groups": "5a396b3358646490fae9e894f33528c181f4be56f23b2f1dedb0fdff78ee02c4",
+      "segmented-press": "20e409f734a9bb628f632ded43c2159b201da52e22877dd9dc5b483474bb2426"
+    }
+  }
+}

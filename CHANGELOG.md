@@ -4,6 +4,24 @@ All notable changes to AtomUI are documented in this file.
 
 `AtomUI` follows Semantic Versioning 2.0.0.
 
+## 6.4.2
+
+`2026-12-30`
+
+- Breaking Changes
+  - Five generated `ControlPackageGroup_*` types have new names. Rebuild applications and extensions together and republish trimmed and NativeAOT builds. [Generated registrations](docs/releases/6.4.2-api-changes.md#generated-groups)
+  - Segmented items and the ComboBox input frame now handle left-button presses. Parent controls that monitor these presses should opt in to handled events. [Segmented](docs/releases/6.4.2-api-changes.md#segmented-press) · [ComboBox](docs/releases/6.4.2-api-changes.md#combo-box-press)
+- Controls
+  - Restore clicks, focus, keyboard shortcuts and clipboard access for controls in custom title bars. #588
+  - Open ImagePreviewer on the host window's display using its working area and scale. On Wayland, keep non-modal previews associated with the visible host. #589
+  - Keep single-line input text, the caret and selection vertically centered at different line heights and display scales. #590
+- Theme
+  - Use the optional `State` filter on Semantic Part styles for AutoComplete, Cascader, ComboBox, Select and TreeSelect popup items. DataGrid row styles can distinguish selected rows under the pointer from other selected rows.
+  - Style the count badge surface and label separately, target in-progress Steps icons and match automatically sized OtpLineEdit cells. Set brushes for the CheckBox indeterminate mark and the RadioButton inner circle through their icon styles.
+  - Agent Docs builds can export desktop token values and their Semantic Part mappings for Ant Design, PrimeNG and Shadcn.
+- Gallery (separate release)
+  - Keep brand color selections in sync, improve text contrast and show tooltips for truncated navigation labels.
+
 ## 6.4.1
 
 `2026-12-27`

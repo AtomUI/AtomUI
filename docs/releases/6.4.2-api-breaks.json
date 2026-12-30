@@ -1,0 +1,32 @@
+{
+  "baselines": {
+    "6.4.1": {
+      "combo-box-press": {
+        "package": "AtomUI.Desktop.Controls",
+        "verify": [
+          "comboBoxPress"
+        ]
+      },
+      "generated-groups": {
+        "review": {
+          "T:AtomUI.Generated.AtomUIControls.ControlPackageGroup_92CC8BBCE32EDE45": "T:AtomUI.Generated.AtomUIControls.ControlPackageGroup_1BA7CF0344A616D4",
+          "T:AtomUI.Generated.AtomUIDesktopControls.ControlPackageGroup_1F437747862949F3": "T:AtomUI.Generated.AtomUIDesktopControls.ControlPackageGroup_5876B35BCFECF036",
+          "T:AtomUI.Generated.AtomUIDesktopControlsColorPicker.ControlPackageGroup_57E24C89FED31892": "T:AtomUI.Generated.AtomUIDesktopControlsColorPicker.ControlPackageGroup_98F6CECFADDB0B9F",
+          "T:AtomUI.Generated.AtomUIDesktopControlsDataGrid.ControlPackageGroup_41F13337B8573BA1": "T:AtomUI.Generated.AtomUIDesktopControlsDataGrid.ControlPackageGroup_B63C35601E011210",
+          "T:AtomUI.Generated.AtomUIDesktopControlsThemesShadcn.ControlPackageGroup_284E72C45A85EB90": "T:AtomUI.Generated.AtomUIDesktopControlsThemesShadcn.ControlPackageGroup_B403709BF4DC1521"
+        },
+        "verify": [
+          "rebuildRegistrations"
+        ]
+      },
+      "segmented-press": {
+        "package": "AtomUI.Controls",
+        "verify": [
+          "segmentedPress"
+        ]
+      }
+    }
+  },
+  "schema": 1,
+  "target": "6.4.2"
+}

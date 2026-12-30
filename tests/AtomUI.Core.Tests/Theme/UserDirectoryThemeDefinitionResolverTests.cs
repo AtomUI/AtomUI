@@ -1,9 +1,12 @@
-using AtomUI.DesignLanguages.AntDesign;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
+using System.Text;
+using AtomUI.DesignLanguages.AntDesign;
 using AtomUI.Theme;
 using AtomUI.Theme.Definitions;
 using Avalonia;
+using Microsoft.Win32.SafeHandles;
 using Shouldly;
 using Xunit;
 
@@ -81,14 +84,7 @@ public class UserDirectoryThemeDefinitionResolverTests
         var target = System.IO.Path.Combine(directory.Path, "target.xml");
         var link = System.IO.Path.Combine(directory.Path, "linked.theme.xml");
         File.WriteAllText(target, ThemeXml("Linked"));
-        try
-        {
-            File.CreateSymbolicLink(link, target);
-        }
-        catch (Exception exception) when (exception is PlatformNotSupportedException or UnauthorizedAccessException)
-        {
-            return;
-        }
+        CreateTestLink(new FileInfo(link), target);
 
         var result = new UserDirectoryThemeDefinitionResolver(directory.Path).Resolve(Context());
 
@@ -104,16 +100,14 @@ public class UserDirectoryThemeDefinitionResolverTests
         var target = System.IO.Path.Combine(directory.Path, "target.theme.xml");
         var link = System.IO.Path.Combine(directory.Path, "linked.theme.xml");
         File.WriteAllText(target, ThemeXml("Linked"));
-        try
-        {
-            File.CreateSymbolicLink(link, target);
-        }
-        catch (Exception exception) when (exception is PlatformNotSupportedException or UnauthorizedAccessException)
-        {
-            return;
-        }
+        CreateTestLink(new FileInfo(link), target);
 
-        Should.Throw<IOException>(() => ThemeDefinitionFileStream.OpenReadNoFollow(link));
+        var error = Should.Throw<IOException>(() => ThemeDefinitionFileStream.OpenReadNoFollow(link));
+        if (OperatingSystem.IsWindows())
+        {
+            // Opening an unknown reparse tag normally also fails. Require the explicit handle check.
+            error.InnerException.ShouldBeNull();
+        }
     }
 
     [Fact]
@@ -146,22 +140,22 @@ public class UserDirectoryThemeDefinitionResolverTests
         var linkedParent = System.IO.Path.Combine(directory.Path, "linked-parent");
         Directory.CreateDirectory(realThemes);
         File.WriteAllText(System.IO.Path.Combine(realThemes, "theme.theme.xml"), ThemeXml("Theme"));
+        CreateTestLink(new DirectoryInfo(linkedParent), realParent);
         try
         {
-            Directory.CreateSymbolicLink(linkedParent, realParent);
+            var result = new UserDirectoryThemeDefinitionResolver(
+                System.IO.Path.Combine(linkedParent, "themes")).Resolve(Context());
+
+            result.Success.ShouldBeTrue();
+            result.Sources.ShouldHaveSingleItem().SourceIdentity
+                  .ShouldStartWith(ThemeDefinitionFileStream.GetCanonicalDirectoryPath(realThemes));
+            result.Sources[0].SourceIdentity.ShouldNotContain("linked-parent");
         }
-        catch (Exception exception) when (exception is PlatformNotSupportedException or UnauthorizedAccessException)
+        finally
         {
-            return;
+            // Recursive deletion can require mount management privileges for a Windows junction.
+            Directory.Delete(linkedParent);
         }
-
-        var result = new UserDirectoryThemeDefinitionResolver(
-            System.IO.Path.Combine(linkedParent, "themes")).Resolve(Context());
-
-        result.Success.ShouldBeTrue();
-        result.Sources.ShouldHaveSingleItem().SourceIdentity
-              .ShouldStartWith(ThemeDefinitionFileStream.GetCanonicalDirectoryPath(realThemes));
-        result.Sources[0].SourceIdentity.ShouldNotContain("linked-parent");
     }
 
     [Fact]
@@ -236,6 +230,30 @@ public class UserDirectoryThemeDefinitionResolverTests
         });
     }
 
+    private static void CreateTestLink(FileSystemInfo link, string target)
+    {
+        const int privilegeNotHeld = unchecked((int)0x80070522);
+        try
+        {
+            link.CreateAsSymbolicLink(target);
+        }
+        catch (IOException error) when (OperatingSystem.IsWindows() && error.HResult == privilegeNotHeld)
+        {
+            // Restricted Windows accounts can still exercise both reparse-point rejection and
+            // canonicalization through an ancestor junction on the real file system.
+            if (link is DirectoryInfo)
+            {
+                WindowsThemeReparsePoint.CreateJunction(link.FullName, target);
+            }
+            else
+            {
+                WindowsThemeReparsePoint.CreateFile(link.FullName);
+            }
+        }
+
+        File.GetAttributes(link.FullName).HasFlag(FileAttributes.ReparsePoint).ShouldBeTrue();
+    }
+
     private static ThemeDefinitionResolveContext Context()
     {
         return new ThemeDefinitionResolveContext("TestApp", string.Empty, false, 0);
@@ -268,6 +286,70 @@ public class UserDirectoryThemeDefinitionResolverTests
         {
             Directory.Delete(Path, recursive: true);
         }
+    }
+
+    [SupportedOSPlatform("windows")]
+    private static class WindowsThemeReparsePoint
+    {
+        private const uint SetReparsePoint = 0x000900A4;
+        private const uint MountPointTag = 0xA0000003;
+        private const uint TestFileTag = 0x0000A701;
+
+        internal static void CreateFile(string path)
+        {
+            // A private REPARSE_GUID_DATA_BUFFER needs no filter driver. The reader must reject
+            // every reparse tag before it reads any data, including a tag it does not recognize.
+            using var handle = File.OpenHandle(path, FileMode.CreateNew, FileAccess.Write);
+            var buffer = new byte[24];
+            BitConverter.TryWriteBytes(buffer, TestFileTag);
+            new Guid("04a55bb3-24b2-4fd4-bf66-a23069ac66e7").TryWriteBytes(buffer.AsSpan(8));
+            SetPoint(handle, buffer);
+        }
+
+        internal static void CreateJunction(string path, string target)
+        {
+            const uint genericWrite = 0x40000000;
+            const uint backupSemantics = 0x02000000;
+            const uint openReparsePoint = 0x00200000;
+            Directory.CreateDirectory(path);
+            using var handle = CreateFileW(path, genericWrite, FileShare.None, IntPtr.Zero, FileMode.Open,
+                backupSemantics | openReparsePoint, IntPtr.Zero);
+            if (handle.IsInvalid)
+            {
+                throw new Win32Exception(Marshal.GetLastPInvokeError());
+            }
+
+            // Mount point offsets are byte offsets into PathBuffer. Both UTF-16 names are
+            // terminated, but the terminators are excluded from their individual lengths.
+            var substitute = Encoding.Unicode.GetBytes(@"\??\" + target);
+            var print = Encoding.Unicode.GetBytes(target);
+            var buffer = new byte[16 + substitute.Length + 2 + print.Length + 2];
+            BitConverter.TryWriteBytes(buffer, MountPointTag);
+            BitConverter.TryWriteBytes(buffer.AsSpan(4), checked((ushort)(buffer.Length - 8)));
+            BitConverter.TryWriteBytes(buffer.AsSpan(10), checked((ushort)substitute.Length));
+            BitConverter.TryWriteBytes(buffer.AsSpan(12), checked((ushort)(substitute.Length + 2)));
+            BitConverter.TryWriteBytes(buffer.AsSpan(14), checked((ushort)print.Length));
+            substitute.CopyTo(buffer, 16);
+            print.CopyTo(buffer, 16 + substitute.Length + 2);
+            SetPoint(handle, buffer);
+        }
+
+        private static void SetPoint(SafeFileHandle handle, byte[] buffer)
+        {
+            if (!DeviceIoControl(handle, SetReparsePoint, buffer, buffer.Length, IntPtr.Zero, 0, out _, IntPtr.Zero))
+            {
+                throw new Win32Exception(Marshal.GetLastPInvokeError());
+            }
+        }
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        private static extern SafeFileHandle CreateFileW(
+            string path, uint access, FileShare share, IntPtr security, FileMode mode, uint flags, IntPtr template);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool DeviceIoControl(
+            SafeFileHandle handle, uint code, byte[] input, int inputSize, IntPtr output, int outputSize,
+            out uint bytesReturned, IntPtr overlapped);
     }
 
     [DllImport("libc", EntryPoint = "mkfifo", SetLastError = true)]

@@ -39,7 +39,7 @@ public class ThemeSchemaGeneratorTests
         source.ShouldNotContain("static token =>");
         source.ShouldNotContain("static (token, value) =>");
         // The descriptor only creates the token: values come from the language's control token rules.
-        source.ShouldContain("static () => new global::Demo.ButtonToken()" + Environment.NewLine);
+        source.ShouldContain("static () => new global::Demo.ButtonToken()\n");
         source.ShouldNotContain("RunDefaultCalculation");
         source.ShouldNotContain("static (token, appearance)");
         // Theme algorithms are gone from the schema.

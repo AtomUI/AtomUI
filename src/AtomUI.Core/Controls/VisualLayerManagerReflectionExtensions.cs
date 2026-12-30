@@ -66,7 +66,7 @@ internal static class VisualLayerManagerReflectionExtensions
             }
         }
 
-        if (TopLevel.GetTopLevel(visual) is { } topLevel)
+        if (visual.GetOwningTopLevel() is { } topLevel)
         {
             var visualLayerManager = FindFirstDescendantVisualLayerManager(topLevel);
             return visualLayerManager?.GetPopupOverlayLayer();

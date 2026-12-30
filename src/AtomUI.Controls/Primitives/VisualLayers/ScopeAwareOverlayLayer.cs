@@ -77,7 +77,7 @@ public class ScopeAwareOverlayLayer : Canvas
         // inside a Drawer in scrolling content stays on the Drawer surface.
         layerHost =   LayerLadder.PreferNearerSurfaceHost(visual, layerHost);
         layerHost ??= LayerLadder.FindContentLayerManager(visual);
-        layerHost ??= TopLevel.GetTopLevel(visual);
+        layerHost ??= visual.GetOwningTopLevel();
 
         if (layerHost == null)
         {

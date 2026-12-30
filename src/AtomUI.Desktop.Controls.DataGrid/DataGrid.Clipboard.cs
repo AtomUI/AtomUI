@@ -5,6 +5,7 @@
 
 using System.Diagnostics;
 using System.Text;
+using AtomUI.Controls;
 using AtomUI.Desktop.Controls.Utils;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -152,7 +153,7 @@ public partial class DataGrid
     {
         try
         {
-            var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+            var clipboard = this.GetOwningTopLevel()?.Clipboard;
 
             if (clipboard != null && this.IsAttachedToVisualTree())
             {

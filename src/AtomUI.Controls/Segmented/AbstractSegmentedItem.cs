@@ -176,6 +176,18 @@ public abstract class AbstractSegmentedItem : ContentControl, ISelectable
     protected override AutomationPeer OnCreateAutomationPeer() => new ListItemAutomationPeer(this);
 
     /// <inheritdoc />
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    {
+        base.OnPointerPressed(e);
+        if (Parent is AbstractSegmented && e.Properties.PointerUpdateKind == PointerUpdateKind.LeftButtonPressed)
+        {
+            // Keep the item's implicit capture until release. A parent drag would redirect the release
+            // to the option under the pointer instead of the one that received the press.
+            e.Handled = true;
+        }
+    }
+
+    /// <inheritdoc />
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         base.OnPointerReleased(e);

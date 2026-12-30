@@ -568,7 +568,7 @@ internal partial class ImageViewer : TemplatedControl, IMotionAwareControl
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        _decodeTopLevel = TopLevel.GetTopLevel(this);
+        _decodeTopLevel = this.GetOwningTopLevel();
         if (_decodeTopLevel is not null)
         {
             _decodeTopLevel.ScalingChanged += HandleRenderScalingChanged;

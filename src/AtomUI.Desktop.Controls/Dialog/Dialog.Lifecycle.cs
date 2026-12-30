@@ -237,7 +237,7 @@ public partial class Dialog
         Predicate<object>? acceptsResult = null)
     {
         var placementTarget = OverlayLayerResolver.TryResolvePlacementTarget(this, PlacementTarget);
-        if (placementTarget is null || TopLevel.GetTopLevel(placementTarget) is not { } topLevel)
+        if (placementTarget is null || placementTarget.GetOwningTopLevel() is not { } topLevel)
         {
             return null;
         }

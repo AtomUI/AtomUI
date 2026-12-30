@@ -137,7 +137,8 @@ public class SplitView : AvaloniaSplitView, IMotionAwareControl
 
     private Panel? _paneRoot;
     private Control? _contentPresenter;
-    private TopLevel? _dismissRoot;
+    private InputElement? _pointerRoot;
+    private TopLevel? _backRoot;
     private IPointer? _pressedPointer;
     private InputElement? _pressTarget;
     private WeakReference<Control>? _focusBeforeOpen;
@@ -224,7 +225,7 @@ public class SplitView : AvaloniaSplitView, IMotionAwareControl
         {
             if (IsPaneOpen)
             {
-                _focusBeforeOpen = TopLevel.GetTopLevel(this)?.FocusManager.GetFocusedElement() is Control focus
+                _focusBeforeOpen = this.GetOwningTopLevel()?.FocusManager.GetFocusedElement() is Control focus
                     ? new WeakReference<Control>(focus)
                     : null;
             }
@@ -267,38 +268,45 @@ public class SplitView : AvaloniaSplitView, IMotionAwareControl
     private void UpdateDismissSubscription()
     {
         ClearDismissSubscription();
-        if (!IsOverlayOpen || _paneRoot is null || TopLevel.GetTopLevel(this) is not { } root)
+        if (!IsOverlayOpen || _paneRoot is null)
         {
             return;
         }
 
-        _dismissRoot = root;
-        if (PaneDismissTriggers.HasFlag(SplitViewPaneDismissTriggers.PointerOutside))
+        if (PaneDismissTriggers.HasFlag(SplitViewPaneDismissTriggers.PointerOutside) &&
+            this.GetVisualRoot() is InputElement root)
         {
+            _pointerRoot = root;
             root.AddHandler(PointerPressedEvent, HandleOutsidePressed, RoutingStrategies.Tunnel, true);
             root.AddHandler(PointerReleasedEvent, HandleOutsideReleased, RoutingStrategies.Tunnel, true);
         }
-        if (PaneDismissTriggers.HasFlag(SplitViewPaneDismissTriggers.Back))
+        if (PaneDismissTriggers.HasFlag(SplitViewPaneDismissTriggers.Back) &&
+            this.GetOwningTopLevel() is { } topLevel)
         {
-            root.BackRequested += HandleBackRequested;
+            _backRoot = topLevel;
+            topLevel.BackRequested += HandleBackRequested;
         }
     }
 
     private void ClearDismissSubscription()
     {
         ClearPointerPress();
-        if (_dismissRoot is { } root)
+        if (_pointerRoot is { } root)
         {
             root.RemoveHandler(PointerPressedEvent, HandleOutsidePressed);
             root.RemoveHandler(PointerReleasedEvent, HandleOutsideReleased);
-            root.BackRequested -= HandleBackRequested;
-            _dismissRoot = null;
+            _pointerRoot = null;
+        }
+        if (_backRoot is { } topLevel)
+        {
+            topLevel.BackRequested -= HandleBackRequested;
+            _backRoot = null;
         }
     }
 
     private void HandleBackRequested(object? sender, RoutedEventArgs e)
     {
-        if (!e.Handled && IsOverlayOpen && ReferenceEquals(sender, _dismissRoot) &&
+        if (!e.Handled && IsOverlayOpen && ReferenceEquals(sender, _backRoot) &&
             PaneDismissTriggers.HasFlag(SplitViewPaneDismissTriggers.Back))
         {
             SetCurrentValue(IsPaneOpenProperty, false);
@@ -308,9 +316,9 @@ public class SplitView : AvaloniaSplitView, IMotionAwareControl
 
     private bool IsOutsidePane(PointerEventArgs e)
     {
-        if (_dismissRoot is not { } root || _paneRoot is null || !IsOverlayOpen ||
+        if (_pointerRoot is null || _paneRoot is null || !IsOverlayOpen ||
             !PaneDismissTriggers.HasFlag(SplitViewPaneDismissTriggers.PointerOutside) ||
-            root.InputHitTest(e.GetPosition(root)) is not Visual hit)
+            this.GetPointerHit(e) is not { } hit)
         {
             return false;
         }
@@ -374,7 +382,7 @@ public class SplitView : AvaloniaSplitView, IMotionAwareControl
 
     private void RestorePaneFocus()
     {
-        if (_paneRoot is not { } pane || TopLevel.GetTopLevel(this) is not { } root ||
+        if (_paneRoot is not { } pane || this.GetOwningTopLevel() is not { } root ||
             root.FocusManager.GetFocusedElement() is not Control focus || !pane.IsVisualAncestorOf(focus))
         {
             return;
@@ -393,7 +401,7 @@ public class SplitView : AvaloniaSplitView, IMotionAwareControl
         }
 
         if (_focusBeforeOpen?.TryGetTarget(out var previous) == true &&
-            ReferenceEquals(TopLevel.GetTopLevel(previous), root) && !pane.IsVisualAncestorOf(previous) &&
+            ReferenceEquals(previous.GetOwningTopLevel(), root) && !pane.IsVisualAncestorOf(previous) &&
             previous.IsEffectivelyVisible && previous.IsEffectivelyEnabled && previous.Focus())
         {
             return;

@@ -104,7 +104,7 @@ public sealed class LayerLadder
             return ancestor;
         }
 
-        if (TopLevel.GetTopLevel(visual) is { } topLevel)
+        if (visual.GetOwningTopLevel() is { } topLevel)
         {
             foreach (var descendant in topLevel.GetVisualDescendants())
             {
@@ -137,7 +137,7 @@ public sealed class LayerLadder
             }
         }
 
-        if (TopLevel.GetTopLevel(visual) is not { } topLevel)
+        if (visual.GetOwningTopLevel() is not { } topLevel)
         {
             return null;
         }

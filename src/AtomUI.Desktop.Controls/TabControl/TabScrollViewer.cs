@@ -1,4 +1,5 @@
 using System.Collections.Specialized;
+using AtomUI.Controls;
 using AtomUI.Utils;
 using Avalonia;
 using Avalonia.Media;
@@ -704,7 +705,7 @@ internal sealed class TabScrollViewer : ScrollViewer, ITabOverflowPopupActionTar
             IsVisible &&
             _menuIndicator is { IsEffectivelyEnabled: true, IsVisible: true } indicator &&
             indicator.IsAttachedToVisualTree() &&
-            TopLevel.GetTopLevel(indicator) is not null)
+            indicator.GetOwningTopLevel() is not null)
         {
             OpenOverflowPopup();
         }

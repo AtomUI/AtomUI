@@ -443,14 +443,13 @@ public abstract class AbstractSegmented : SelectingItemsControl,
     protected override bool ShouldTriggerSelection(Visual selectable, PointerEventArgs eventArgs)
     {
         if (eventArgs is not PointerReleasedEventArgs { Properties.PointerUpdateKind: PointerUpdateKind.LeftButtonReleased } ||
-            selectable is not AbstractSegmentedItem { IsEffectivelyEnabled: true, IsEffectivelyVisible: true } ||
-            TopLevel.GetTopLevel(selectable) is not { } root)
+            selectable is not AbstractSegmentedItem { IsEffectivelyEnabled: true, IsEffectivelyVisible: true })
         {
             return false;
         }
 
         // Capture can deliver a release outside a rounded option or an ancestor's clip.
-        var hit = root.InputHitTest(eventArgs.GetPosition(root)) as Visual;
+        var hit = selectable.GetPointerHit(eventArgs);
         return hit is not null && (hit == selectable || selectable.IsVisualAncestorOf(hit));
     }
 

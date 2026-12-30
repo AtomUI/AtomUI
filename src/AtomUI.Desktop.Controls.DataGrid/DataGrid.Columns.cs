@@ -9,6 +9,7 @@ using System.Collections.Specialized;
 using System.Collections.Immutable;
 using System.ComponentModel;
 using System.Diagnostics;
+using AtomUI.Controls;
 using AtomUI.Desktop.Controls.Utils;
 using AtomUI.Utils;
 using Avalonia;
@@ -913,7 +914,7 @@ public partial class DataGrid
             !IsEffectivelyEnabled ||
             !IsEffectivelyVisible ||
             !this.IsAttachedToVisualTree() ||
-            TopLevel.GetTopLevel(this) is null)
+            this.GetOwningTopLevel() is null)
         {
             SuspendPopupPinnedOpenFilterTarget();
             return;

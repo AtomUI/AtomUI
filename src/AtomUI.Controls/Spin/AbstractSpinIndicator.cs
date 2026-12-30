@@ -400,7 +400,7 @@ public abstract class AbstractSpinIndicator : TemplatedControl, ICustomizableSiz
         var easing = MotionEasingCurve ?? new LinearEasing();
         if (target is SpinIndicatorDotPanel panel)
         {
-            if (TopLevel.GetTopLevel(panel) is not { } topLevel)
+            if (panel.GetOwningTopLevel() is not { } topLevel)
             {
                 return false;
             }

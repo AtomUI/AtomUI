@@ -814,7 +814,7 @@ public partial class ListBox : AvaloniaListBox,
             return false;
         }
 
-        var focused = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
+        var focused = this.GetOwningTopLevel()?.FocusManager?.GetFocusedElement();
         var from    = GetContainerFromEventSource(focused) ?? ContainerFromIndex(Selection.AnchorIndex);
         // ContainerFromIndex also returns items that are their own container while they are not realized.
         if (from is not null && IndexFromContainer(from) < 0)

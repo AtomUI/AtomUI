@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Media;
 using Avalonia.Metadata;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -437,8 +438,7 @@ public partial class ImagePreviewer : AbstractImagePreviewer
 
     private (int Width, int Height) GetCoverDecodeSize()
     {
-        var topLevel = TopLevel.GetTopLevel(this);
-        if (topLevel is null)
+        if (this.GetPresentationSource() is not { } source)
         {
             return (0, 0);
         }
@@ -471,7 +471,7 @@ public partial class ImagePreviewer : AbstractImagePreviewer
             }
         }
 
-        var scaling = topLevel.RenderScaling;
+        var scaling = source.RenderScaling;
         return (Quantize(logicalWidth * scaling), Quantize(logicalHeight * scaling));
     }
 

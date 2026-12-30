@@ -2,6 +2,7 @@ using System.Reactive.Disposables;
 using System.Reactive.Disposables.Fluent;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Input.Raw;
 using Avalonia.VisualTree;
 
@@ -174,6 +175,15 @@ public static class VisualExtensions
     internal static Visual? GetVisualRoot(this Visual visual)
     {
         return visual.GetPresentationSource()?.RootVisual;
+    }
+
+    // Capture can keep Source on the pressed element. Hit-test the whole presentation, including
+    // drawn decorations and any layer that now covers the pointer.
+    internal static Visual? GetPointerHit(this Visual visual, PointerEventArgs e)
+    {
+        return visual.GetVisualRoot() is InputElement root
+            ? root.InputHitTest(e.GetPosition(root)) as Visual
+            : null;
     }
 
     // Avalonia 12 hosts drawn window decorations in the presentation root next to the TopLevel, not inside it, so

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using AtomUI.Controls;
 using AtomUI.Reflection;
 using Avalonia.Controls;
 using Avalonia.Rendering.Composition;
@@ -176,7 +177,7 @@ internal sealed class MotionFrameDriver : IObserver<TimeSpan>
     }
 
     private void RequestAnimationPulse() =>
-        TopLevel.GetTopLevel(_target)?.RequestAnimationFrame(static _ => { });
+        _target.GetOwningTopLevel()?.RequestAnimationFrame(static _ => { });
 
     private void RequestCompositorPulse() =>
         ElementComposition.GetElementVisual(_target)?.Compositor.RequestCompositionBatchCommitAsync();

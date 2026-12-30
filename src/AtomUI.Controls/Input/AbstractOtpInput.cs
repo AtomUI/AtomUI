@@ -490,7 +490,7 @@ public abstract class AbstractOtpInput : TemplatedControl, IInputControlStatusAw
             return false;
         }
 
-        var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+        var clipboard = this.GetOwningTopLevel()?.Clipboard;
         if (clipboard is not null && !string.IsNullOrEmpty(Text) &&
             this.GetPlatformSettings()?.HotkeyConfiguration.Copy.Any(gesture => gesture.Matches(e)) == true)
         {

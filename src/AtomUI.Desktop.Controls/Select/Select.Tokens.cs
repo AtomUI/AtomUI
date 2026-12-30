@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using AtomUI.Controls;
 using AtomUI.Controls.Data;
 using Avalonia;
 using Avalonia.Controls;
@@ -53,7 +54,7 @@ public partial class Select
             e.Source is not SelectFilterTextBox { IsComposing: false, IsReadOnly: false } input ||
             _selectedOptionsBox?.IsSearchInput(input) != true ||
             (TokenParser is null && TokenSeparators?.IndexOfAny(['\r', '\n']) is not >= 0) ||
-            TopLevel.GetTopLevel(input)?.Clipboard is not { } clipboard)
+            input.GetOwningTopLevel()?.Clipboard is not { } clipboard)
         {
             return;
         }

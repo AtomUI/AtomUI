@@ -1006,7 +1006,7 @@ public abstract partial class AbstractAutoComplete : TemplatedControl,
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        _deactivationSubscription = TopLevelDeactivation.Subscribe(TopLevel.GetTopLevel(this), HandleWindowDeactivated);
+        _deactivationSubscription = TopLevelDeactivation.Subscribe(this.GetOwningTopLevel(), HandleWindowDeactivated);
         if (InputBox != null)
         {
             ConnectEditor();
@@ -1164,7 +1164,7 @@ public abstract partial class AbstractAutoComplete : TemplatedControl,
     protected override void OnLostFocus(FocusChangedEventArgs e)
     {
         base.OnLostFocus(e);
-        var focused = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() as Visual;
+        var focused = this.GetOwningTopLevel()?.FocusManager?.GetFocusedElement() as Visual;
         if (focused != null && (focused == this || this.IsVisualAncestorOf(focused) || _popup?.IsInsidePopup(focused) == true))
         {
             return;

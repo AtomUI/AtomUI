@@ -230,7 +230,7 @@ internal sealed class OverlayDialogPresenter : ContentControl,
         // suppression. Without an explicit scope the previous behavior is kept: the owner window is still resolved
         // from the TopLevel of the placement target, independently of how the host layer is resolved.
         _ownerWindow = _dialog.OverlayScope is null
-            ? TopLevel.GetTopLevel(_placementTarget) as Window
+            ? _placementTarget.GetOwningTopLevel() as Window
             : null;
         _ownerIsWayland = OperatingSystem.IsLinux() &&
                           _ownerWindow is { } ownerWindow &&

@@ -4,6 +4,7 @@
 // All other rights reserved.
 
 using System.Diagnostics;
+using AtomUI.Controls;
 using AtomUI.Desktop.Controls.Utils;
 using Avalonia;
 using Avalonia.Controls;
@@ -114,7 +115,7 @@ public partial class DataGrid
         _focusedObject = null;
         if (ContainsFocus)
         {
-            Visual?         focusedObject     = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() as Visual;
+            Visual?         focusedObject     = this.GetOwningTopLevel()?.FocusManager?.GetFocusedElement() as Visual;
             bool            focusLeftDataGrid = !this.IsVisualAncestorOf(focusedObject);
             DataGridColumn? editingColumn     = null;
 
@@ -455,7 +456,7 @@ public partial class DataGrid
         if (!ctrl)
         {
             // If Enter was used by a TextBox, we shouldn't handle the key
-            if (TopLevel.GetTopLevel(this)?.FocusManager.GetFocusedElement() is Avalonia.Controls.TextBox focusedTextBox
+            if (this.GetOwningTopLevel()?.FocusManager.GetFocusedElement() is Avalonia.Controls.TextBox focusedTextBox
                 && focusedTextBox.AcceptsReturn)
             {
                 return false;

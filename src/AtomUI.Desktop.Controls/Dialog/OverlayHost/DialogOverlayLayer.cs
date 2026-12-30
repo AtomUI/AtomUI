@@ -1,3 +1,4 @@
+using AtomUI.Controls;
 using AtomUI.Controls.Primitives;
 using Avalonia;
 using Avalonia.Controls;
@@ -50,9 +51,9 @@ internal sealed class DialogOverlayLayer : Canvas
             return (scopedLayer, null);
         }
 
-        var topLevel = TopLevel.GetTopLevel(anchor);
+        var topLevel = anchor.GetOwningTopLevel();
         if (topLevel is not null &&
-            OverlayLayer.GetOverlayLayer(anchor) is Panel topLevelLayer)
+            (OverlayLayer.GetOverlayLayer(anchor) ?? OverlayLayer.GetOverlayLayer(topLevel)) is { } topLevelLayer)
         {
             return (topLevelLayer, topLevel);
         }

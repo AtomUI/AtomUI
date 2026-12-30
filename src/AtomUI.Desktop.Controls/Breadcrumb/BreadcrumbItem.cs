@@ -342,7 +342,7 @@ public class BreadcrumbItem : AvaloniaButton
             Dispatcher.InvokeAsync(async () =>
             {
                 if (ReferenceEquals(Parent, owner) && NavigateUri == uri &&
-                    TopLevel.GetTopLevel(this) is { } topLevel)
+                    this.GetOwningTopLevel() is { } topLevel)
                 {
                     await topLevel.Launcher.LaunchUriAsync(uri);
                 }

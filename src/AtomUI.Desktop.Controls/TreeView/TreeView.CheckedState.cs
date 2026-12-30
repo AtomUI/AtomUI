@@ -374,7 +374,7 @@ public partial class TreeView
         {
             plan.RecordExpandedState(container);
             container.SetCurrentValue(Avalonia.Controls.TreeViewItem.IsExpandedProperty, true);
-            TopLevel.GetTopLevel(this)?.UpdateLayout();
+            this.GetOwningTopLevel()?.UpdateLayout();
             plan.InvalidateContainers();
         }
         return EnumerateNonNull(container.Items).ToList();

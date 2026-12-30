@@ -4,6 +4,7 @@ using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 using Avalonia.Media;
 using Avalonia.Metadata;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Controls;
 
@@ -586,7 +587,7 @@ public abstract class AbstractAvatar : TemplatedControl, IMotionAwareControl, IC
 
     private (int Width, int Height)? GetDecodePixelSize(Size arrangedSize)
     {
-        var scaling = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
+        var scaling = this.GetPresentationSource()?.RenderScaling ?? 1;
         var width = Quantize(arrangedSize.Width * scaling);
         var height = Quantize(arrangedSize.Height * scaling);
         return width == 0 && height == 0 ? null : (width, height);

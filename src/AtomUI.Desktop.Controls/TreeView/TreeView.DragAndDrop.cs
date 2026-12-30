@@ -380,7 +380,7 @@ public partial class TreeView
         }
 
         _dragPreview = _beingDraggedTreeItem.BuildPreviewAdorner();
-        AdornerLayer.SetAdornedElement(_dragPreview, TopLevel.GetTopLevel(this));
+        AdornerLayer.SetAdornedElement(_dragPreview, this.GetOwningTopLevel());
         AdornerLayer.SetIsClipEnabled(_dragPreview, false);
         adornerLayer.Children.Add(_dragPreview);
     }

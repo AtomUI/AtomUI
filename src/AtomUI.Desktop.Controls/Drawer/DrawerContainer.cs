@@ -850,8 +850,7 @@ internal partial class DrawerContainer : ContentControl
                Owner is { IsOpen: true, IsMaskDismissEnabled: true, IsPinnedOpen: false, IsEffectivelyEnabled: true,
                    IsOnActiveBranch: true } &&
                _mask is { IsEffectivelyVisible: true } && ReferenceEquals(e.Source, _mask) &&
-               TopLevel.GetTopLevel(this) is { } root &&
-               ReferenceEquals(root.InputHitTest(e.GetPosition(root)), _mask);
+               ReferenceEquals(this.GetPointerHit(e), _mask);
     }
 
     protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)

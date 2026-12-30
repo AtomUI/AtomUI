@@ -995,7 +995,7 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
             return;
         }
 
-        var topLevel = TopLevel.GetTopLevel(this)
+        var topLevel = this.GetOwningTopLevel()
                        ?? throw new InvalidOperationException("Unable to resolve TopLevel for ImagePreviewer.");
         var session = new ImagePreviewSession(this, topLevel);
         _session = session;
@@ -1408,7 +1408,7 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
 
     private (int Width, int Height) GetFullDecodeSize()
     {
-        var topLevel = TopLevel.GetTopLevel(this);
+        var topLevel = this.GetOwningTopLevel();
         var scaling = topLevel?.RenderScaling ?? 1;
         var size = topLevel?.ClientSize ?? Bounds.Size;
         return (Quantize(size.Width * scaling), Quantize(size.Height * scaling));
@@ -1425,7 +1425,7 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
 
     private void SubscribeDecodeSizeTopLevel()
     {
-        var topLevel = TopLevel.GetTopLevel(this);
+        var topLevel = this.GetOwningTopLevel();
         if (ReferenceEquals(_decodeSizeTopLevel, topLevel))
         {
             return;

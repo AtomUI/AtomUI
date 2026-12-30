@@ -5,6 +5,7 @@ using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Controls;
 
@@ -739,7 +740,7 @@ public class AsyncImage : TemplatedControl, IImageLoadControl, IImageLoadControl
 
     private (int Width, int Height)? GetAutoDecodeSize(Size arrangedSize)
     {
-        var scaling = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
+        var scaling = this.GetPresentationSource()?.RenderScaling ?? 1;
         var width = Quantize(arrangedSize.Width * scaling);
         var height = Quantize((IsCoverStretch ? ResolveCoverHeight() : ResolveBoundHeight()) * scaling);
         return width == 0 && height == 0 ? null : (width, height);

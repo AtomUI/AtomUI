@@ -1554,7 +1554,7 @@ public partial class Upload : ContentControl,
     {
         if (_imagePreviewer is not { } previewer ||
             _isDetached ||
-            TopLevel.GetTopLevel(this) is null ||
+            this.GetOwningTopLevel() is null ||
             !file.IsImage ||
             !IsInList(file) ||
             UploadThumbnail.ToImageSource(file.PreviewUri) is not { } source)

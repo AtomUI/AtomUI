@@ -752,7 +752,7 @@ public partial class SliderTrack : Panel, ICustomHitTest
             FocusedThumb is { } thumb && this.TryGetInputPosition(pointer, out var position) &&
             !_railRect.Contains(position) && !thumb.Bounds.Contains(position))
         {
-            TopLevel.GetTopLevel(this)?.FocusManager?.Focus(null);
+            this.GetOwningTopLevel()?.FocusManager?.Focus(null);
         }
     }
 

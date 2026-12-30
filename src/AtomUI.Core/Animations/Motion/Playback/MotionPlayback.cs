@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using AtomUI.Controls;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Threading;
@@ -50,7 +51,7 @@ internal sealed class MotionPlayback
             return Task.FromResult(new MotionResult(MotionOutcome.NotReady, 0, false));
         }
         var requestId = Interlocked.Increment(ref _nextRequest);
-        var visualRoot = TopLevel.GetTopLevel(target);
+        var visualRoot = target.GetVisualRoot();
         States.TryGetValue(target, out var state);
         var previousPresentation = state?.Active?._presentation ?? state?.Terminal;
         var initial = previousPresentation is { HasTransform: true }
@@ -62,7 +63,7 @@ internal sealed class MotionPlayback
         {
             return Task.FromResult(new MotionResult(MotionOutcome.Superseded, requestId, false));
         }
-        if (!target.IsAttachedToVisualTree() || !target.IsArrangeValid || !ReferenceEquals(visualRoot, TopLevel.GetTopLevel(target)))
+        if (!target.IsAttachedToVisualTree() || !target.IsArrangeValid || !ReferenceEquals(visualRoot, target.GetVisualRoot()))
         {
             return Task.FromResult(new MotionResult(MotionOutcome.NotReady, 0, false));
         }

@@ -1148,7 +1148,7 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
             return false;
         }
 
-        var focused = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
+        var focused = this.GetOwningTopLevel()?.FocusManager?.GetFocusedElement();
         var from    = GetContainerFromEventSource(focused);
         if (from is null)
         {

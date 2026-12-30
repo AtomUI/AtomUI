@@ -24,6 +24,6 @@ internal static class MediaQueryHost
             }
         }
 
-        return TopLevel.GetTopLevel(visual) as IMediaBreakAwareControl;
+        return visual.GetOwningTopLevel() as IMediaBreakAwareControl;
     }
 }

@@ -1,4 +1,5 @@
 using System.Reactive.Disposables;
+using AtomUI.Controls;
 using AtomUI.Data;
 using Avalonia;
 using Avalonia.Controls;
@@ -272,7 +273,7 @@ internal sealed class NavItemFlyout
     // focus that the user already moved to another element is left there.
     private static bool IsFocusLeftBehind(Control navigation)
     {
-        if (!navigation.IsAttachedToVisualTree() || TopLevel.GetTopLevel(navigation) is not { } topLevel)
+        if (!navigation.IsAttachedToVisualTree() || navigation.GetOwningTopLevel() is not { } topLevel)
         {
             return false;
         }

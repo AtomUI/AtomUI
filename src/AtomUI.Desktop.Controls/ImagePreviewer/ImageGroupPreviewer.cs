@@ -131,7 +131,7 @@ public partial class ImageGroupPreviewer : AbstractImagePreviewer
             return;
         }
 
-        var scaling = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
+        var scaling = this.GetPresentationSource()?.RenderScaling ?? 1;
         var width = Quantize(CoverWidth * scaling);
         var height = Quantize(CoverHeight * scaling);
         if (width == 0 && height == 0)

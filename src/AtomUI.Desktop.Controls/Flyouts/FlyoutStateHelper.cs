@@ -101,7 +101,7 @@ internal sealed class FlyoutStateHelper(IFlyoutConfigurationOwner? owner = null)
     private DispatcherTimer? _mouseLeaveDelayTimer;
     private CompositeDisposable? _subscriptions;
     private IDisposable? _openTriggerSubscription;
-    private TopLevel? _registeredTopLevel;
+    private InputElement? _pointerRoot;
     private bool _isAttachedToVisualTree;
     private PopupFlyoutBase? _registeredFlyout;
 
@@ -210,17 +210,17 @@ internal sealed class FlyoutStateHelper(IFlyoutConfigurationOwner? owner = null)
             return;
         }
 
-        _registeredTopLevel = TopLevel.GetTopLevel(AnchorTarget);
-        _registeredTopLevel?.AddHandler(InputElement.PointerPressedEvent, HandleFocusModeRootPointerPressed,
+        _pointerRoot = AnchorTarget.GetVisualRoot() as InputElement;
+        _pointerRoot?.AddHandler(InputElement.PointerPressedEvent, HandleFocusModeRootPointerPressed,
             RoutingStrategies.Tunnel, handledEventsToo: true);
     }
 
     private void UnregisterRootPointerHandler()
     {
-        if (_registeredTopLevel != null)
+        if (_pointerRoot != null)
         {
-            _registeredTopLevel.RemoveHandler(InputElement.PointerPressedEvent, HandleFocusModeRootPointerPressed);
-            _registeredTopLevel = null;
+            _pointerRoot.RemoveHandler(InputElement.PointerPressedEvent, HandleFocusModeRootPointerPressed);
+            _pointerRoot = null;
         }
     }
 
@@ -315,7 +315,7 @@ internal sealed class FlyoutStateHelper(IFlyoutConfigurationOwner? owner = null)
             return false;
         }
 
-        var topLevel = TopLevel.GetTopLevel(AnchorTarget);
+        var topLevel = AnchorTarget.GetOwningTopLevel();
         return topLevel?.FocusManager.GetFocusedElement() is Visual focused
                && IsVisualInFlyoutScope(focused);
     }
@@ -568,7 +568,7 @@ internal sealed class FlyoutStateHelper(IFlyoutConfigurationOwner? owner = null)
             return false;
         }
 
-        var topLevel = TopLevel.GetTopLevel(AnchorTarget);
+        var topLevel = AnchorTarget.GetOwningTopLevel();
         return ReferenceEquals(topLevel?.FocusManager?.GetFocusedElement(), AnchorTarget);
     }
 
@@ -624,7 +624,7 @@ internal sealed class FlyoutStateHelper(IFlyoutConfigurationOwner? owner = null)
             if (ReferenceEquals(trigger, _openTriggerSubscription) && ReferenceEquals(flyout, Flyout) &&
                 IsCurrentFlyoutTarget && !IsFocusWithinFlyoutScope())
             {
-                var topLevel = AnchorTarget != null ? TopLevel.GetTopLevel(AnchorTarget) : null;
+                var topLevel = AnchorTarget.GetOwningTopLevel();
                 var currentFocused = topLevel?.FocusManager.GetFocusedElement();
 
                 if (currentFocused is Control focusedControl)

@@ -1494,7 +1494,7 @@ public abstract class InfoPickerInput : TemplatedControl,
     {
         if (IsPickerOpen && this.IsAttachedToVisualTree())
         {
-            _deactivationSubscription ??= TopLevelDeactivation.Subscribe(TopLevel.GetTopLevel(this), HandleWindowDeactivated);
+            _deactivationSubscription ??= TopLevelDeactivation.Subscribe(this.GetOwningTopLevel(), HandleWindowDeactivated);
         }
         else
         {
@@ -1522,7 +1522,7 @@ public abstract class InfoPickerInput : TemplatedControl,
 
         // The clear button hides once the value is gone; keep keyboard focus in the picker, as Ant Design returns it
         // to the input.
-        var hadFocus = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is Visual focused &&
+        var hadFocus = this.GetOwningTopLevel()?.FocusManager?.GetFocusedElement() is Visual focused &&
                        _clearButton?.IsVisualAncestorOf(focused) == true;
         NotifyClearButtonClicked();
         if (hadFocus)

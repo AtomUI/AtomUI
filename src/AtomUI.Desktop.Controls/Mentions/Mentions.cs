@@ -1074,7 +1074,7 @@ public partial class Mentions : TemplatedControl,
             _collectionChangeSubscription = notifyCollectionChanged.WeakSubscribe(ItemsCollectionChanged);
         }
         _deactivationSubscription =
-            TopLevelDeactivation.Subscribe(TopLevel.GetTopLevel(this), HandleWindowDeactivated);
+            TopLevelDeactivation.Subscribe(this.GetOwningTopLevel(), HandleWindowDeactivated);
         if (IsDropDownOpen && _popup is { IsOpen: false })
         {
             OpenDropDown();

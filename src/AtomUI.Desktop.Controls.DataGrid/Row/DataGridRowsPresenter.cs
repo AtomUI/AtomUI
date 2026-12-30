@@ -4,6 +4,7 @@
 // All other rights reserved.
 
 using System.Diagnostics;
+using AtomUI.Controls;
 using AtomUI.Utils;
 using Avalonia;
 using Avalonia.Controls;
@@ -82,12 +83,12 @@ public sealed class DataGridRowsPresenter : Panel, IChildIndexProvider
 
     internal void RenderRowSeparators(DrawingContext context, Visual layer)
     {
-        if (OwningGrid is not { } grid || TopLevel.GetTopLevel(this) is not { } topLevel)
+        if (OwningGrid is not { } grid || this.GetPresentationSource() is not { } source)
         {
             return;
         }
 
-        var scale = topLevel.RenderScaling;
+        var scale = source.RenderScaling;
         var thickness = BorderUtils.BuildRenderScaleAwareThickness(grid.BorderThickness.Left, scale);
         if (thickness <= 0)
         {
@@ -262,7 +263,7 @@ public sealed class DataGridRowsPresenter : Panel, IChildIndexProvider
     {
         if (double.IsInfinity(availableSize.Height))
         {
-            if (TopLevel.GetTopLevel(this) is { } topLevel)
+            if (this.GetOwningTopLevel() is { } topLevel)
             {
                 double maxHeight = topLevel.IsArrangeValid ?
                     topLevel.Bounds.Height :

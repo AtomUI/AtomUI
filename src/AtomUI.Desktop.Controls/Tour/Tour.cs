@@ -762,9 +762,9 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
         }
 
         var target = step.Target;
-        var host = TopLevel.GetTopLevel(this);
+        var host = this.GetOwningTopLevel();
         if (host is null || !IsEffectivelyEnabled || !IsEffectivelyVisible ||
-            (target is not null && (!target.IsEffectivelyVisible || TopLevel.GetTopLevel(target) != host)))
+            (target is not null && (!target.IsEffectivelyVisible || target.GetOwningTopLevel() != host)))
         {
             EndPresentation();
             return;

@@ -1,3 +1,4 @@
+using AtomUI.Controls;
 using AtomUI.Desktop.Controls.DesignTokens;
 using AtomUI.Controls.Commons;
 using Avalonia;
@@ -106,7 +107,7 @@ public partial class FloatButton : AbstractFloatButton
     /// <inheritdoc />
     protected override void OnClick()
     {
-        if (!IsEffectivelyEnabled || Command is not null || NavigateUri is not { } uri || TopLevel.GetTopLevel(this) is null)
+        if (!IsEffectivelyEnabled || Command is not null || NavigateUri is not { } uri || this.GetOwningTopLevel() is null)
         {
             base.OnClick();
             return;
@@ -135,7 +136,7 @@ public partial class FloatButton : AbstractFloatButton
     private static void Launch(WeakReference<FloatButton> target, Uri uri)
     {
         if (target.TryGetTarget(out var button) && button._navigationTarget == target &&
-            TopLevel.GetTopLevel(button) is { } topLevel)
+            button.GetOwningTopLevel() is { } topLevel)
         {
             _ = LaunchAsync(topLevel, uri);
         }

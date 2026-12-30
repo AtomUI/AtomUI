@@ -360,7 +360,7 @@ public abstract class AbstractMarqueeLabel : TextBlock
 
     private void StartPlayback()
     {
-        if (TopLevel.GetTopLevel(this) is not { } root)
+        if (this.GetOwningTopLevel() is not { } root)
         {
             return;
         }

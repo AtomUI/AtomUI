@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using AtomUI.Controls;
 using AtomUI.Generated.AtomUIDesktopControls;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
@@ -245,7 +246,7 @@ public partial class CascaderView
 
     private void ExecuteLayoutPass()
     {
-        var topLevel = TopLevel.GetTopLevel(this);
+        var topLevel = this.GetOwningTopLevel();
         topLevel?.UpdateLayout();
     }
 

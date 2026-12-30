@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.Media.Imaging;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Controls.Utils;
 
@@ -20,7 +21,7 @@ internal static class ControlUtilsExtensions
     /// </returns>
     public static RenderTargetBitmap CaptureCurrentBitmap(this Control control)
     {
-        var scaling    = TopLevel.GetTopLevel(control)?.RenderScaling ?? 1.0;
+        var scaling    = control.GetPresentationSource()?.RenderScaling ?? 1.0;
         Size targetSize = default;
         if (control.DesiredSize == default)
         {

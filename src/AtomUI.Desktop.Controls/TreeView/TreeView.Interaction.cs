@@ -26,7 +26,7 @@ public partial class TreeView
         set => SetValue(BehaviorProperty, value);
     }
 
-    private TopLevel? _interactionRoot;
+    private InputElement? _interactionRoot;
     private RadioButtonGroupManager? _groupManager;
     private IDisposable? _nonClientPointerSubscription;
 
@@ -38,7 +38,7 @@ public partial class TreeView
     private void AttachInteraction()
     {
         InteractionHandler?.Attach(this);
-        _interactionRoot = TopLevel.GetTopLevel(this);
+        _interactionRoot = this.GetVisualRoot() as InputElement;
         if (_interactionRoot is not { } root)
         {
             return;

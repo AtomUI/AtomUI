@@ -431,7 +431,7 @@ public class DashedBorder : Decorator
     private void UpdateClipScaleSubscription()
     {
         var root = IsCornerClippingEnabled && this.IsAttachedToVisualTree()
-            ? TopLevel.GetTopLevel(this)
+            ? this.GetOwningTopLevel()
             : null;
         if (ReferenceEquals(root, _clipScaleRoot))
         {

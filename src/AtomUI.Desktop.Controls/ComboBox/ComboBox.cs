@@ -870,7 +870,7 @@ public partial class ComboBox : AvaloniaComboBox,
         base.OnAttachedToVisualTree(e);
         RefreshStaleFilteredItemVisibility();
         _deactivationSubscription =
-            TopLevelDeactivation.Subscribe(TopLevel.GetTopLevel(this), HandleWindowDeactivated);
+            TopLevelDeactivation.Subscribe(this.GetOwningTopLevel(), HandleWindowDeactivated);
         if (IsPopupPinnedOpen && !IsDropDownOpen)
         {
             SetCurrentValue(IsDropDownOpenProperty, true);
@@ -1251,6 +1251,7 @@ public partial class ComboBox : AvaloniaComboBox,
         {
             _bodyPressPointerId = e.Pointer.Id;
             PseudoClasses.Set(StdPseudoClass.Pressed, true);
+            e.Handled = true;
         }
     }
 
@@ -1289,9 +1290,7 @@ public partial class ComboBox : AvaloniaComboBox,
         }
 
         CancelBodyPress();
-        // Implicit capture keeps Source on the pressed element even after the pointer leaves it.
-        if (!e.Handled && e.InitialPressMouseButton == MouseButton.Left &&
-            TopLevel.GetTopLevel(this) is { } root && IsBodyHit(root.InputHitTest(e.GetPosition(root)) as Visual))
+        if (!e.Handled && e.InitialPressMouseButton == MouseButton.Left && IsBodyHit(this.GetPointerHit(e)))
         {
             e.Handled = true;
             ToggleDropDownFromPointer();
@@ -1577,7 +1576,7 @@ public partial class ComboBox : AvaloniaComboBox,
     // first, so focus moves to the input; a keyboard opening keeps the focus visual.
     private void MoveFocusToInputForDropDown()
     {
-        if (TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is not InputElement focused ||
+        if (this.GetOwningTopLevel()?.FocusManager?.GetFocusedElement() is not InputElement focused ||
             !IsOwnKeyboardStop(focused))
         {
             return;
@@ -1933,7 +1932,7 @@ public partial class ComboBox : AvaloniaComboBox,
         {
             FocusEditableTextBox(NavigationMethod.Unspecified);
         }
-        else if (TopLevel.GetTopLevel(this)?.FocusManager.GetFocusedElement() is Visual focusedVisual &&
+        else if (this.GetOwningTopLevel()?.FocusManager.GetFocusedElement() is Visual focusedVisual &&
                  _popup?.IsInsidePopup(focusedVisual) == true)
         {
             Focus(NavigationMethod.Unspecified);

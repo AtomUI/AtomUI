@@ -1,3 +1,4 @@
+using AtomUI.Controls;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -20,7 +21,7 @@ internal class NumericUpDownSpinner : ButtonSpinner
         var end = input.SelectionEnd;
         var method = input.Classes.Contains(":focus-visible") ? NavigationMethod.Tab : NavigationMethod.Unspecified;
         var size = base.MeasureCore(availableSize);
-        if (frame != DecoratedBox && TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is null &&
+        if (frame != DecoratedBox && this.GetOwningTopLevel()?.FocusManager?.GetFocusedElement() is null &&
             input.Focus(method))
         {
             input.SelectionStart = start;

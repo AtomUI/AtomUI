@@ -13,7 +13,7 @@ public sealed partial class AdaptivePane
 
     internal void MoveFocusOutside()
     {
-        if (!IsKeyboardFocusWithin || TopLevel.GetTopLevel(this) is not { } root)
+        if (!IsKeyboardFocusWithin || this.GetOwningTopLevel() is not { } root)
         {
             return;
         }
@@ -43,7 +43,7 @@ public sealed partial class AdaptivePane
     private static bool TryFocus(InputElement? target, TopLevel root)
     {
         if (target is not { Focusable: true, IsEffectivelyVisible: true, IsEffectivelyEnabled: true } ||
-            TopLevel.GetTopLevel(target) != root)
+            target.GetOwningTopLevel() != root)
         {
             return false;
         }

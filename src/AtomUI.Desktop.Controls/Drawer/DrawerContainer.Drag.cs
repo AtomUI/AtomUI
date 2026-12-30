@@ -276,7 +276,7 @@ internal partial class DrawerContainer
 
     private void RememberFocusBeforeOpen(Drawer drawer)
     {
-        _focusBeforeOpen = TopLevel.GetTopLevel(drawer.EffectiveHost ?? drawer)?.FocusManager.GetFocusedElement() is { } focus
+        _focusBeforeOpen = (drawer.EffectiveHost ?? drawer).GetOwningTopLevel()?.FocusManager.GetFocusedElement() is { } focus
             ? new WeakReference<IInputElement>(focus)
             : null;
     }
@@ -298,7 +298,7 @@ internal partial class DrawerContainer
     private static void RestoreOpenFocus((TopLevel? Root, IInputElement? Target) focus)
     {
         if (focus.Target is Visual visual && visual.IsAttachedToVisualTree() &&
-            ReferenceEquals(TopLevel.GetTopLevel(visual), focus.Root) &&
+            ReferenceEquals(visual.GetOwningTopLevel(), focus.Root) &&
             focus.Target is { } target &&
             target is { Focusable: true, IsEffectivelyEnabled: true, IsEffectivelyVisible: true })
         {

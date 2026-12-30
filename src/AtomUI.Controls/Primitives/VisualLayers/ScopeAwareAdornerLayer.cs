@@ -189,7 +189,7 @@ public class ScopeAwareAdornerLayer : Canvas
         }
 
         Layoutable? host = manager ?? LayerLadder.FindContentLayerManager(visual);
-        host ??= TopLevel.GetTopLevel(visual);
+        host ??= visual.GetOwningTopLevel();
         return host is null ? null : GetOrInjectLayer(host);
     }
 

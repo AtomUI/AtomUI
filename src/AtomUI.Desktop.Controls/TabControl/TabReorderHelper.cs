@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Specialized;
+using AtomUI.Controls;
 using AtomUI.Data;
 using AtomUI.Theme.Resources;
 using AtomUI.Utils;
@@ -185,16 +186,12 @@ internal static class TabReorderHelper
 
     internal static Point GetPointerRootPosition(Control owner, PointerEventArgs args)
     {
-        var root = TopLevel.GetTopLevel(owner);
-        return root is null ? args.GetPosition(owner) : args.GetPosition(root);
+        return args.GetPosition(owner.GetVisualRoot() ?? owner);
     }
 
     internal static Point? TranslateToRoot(Control owner, Visual visual, Point point)
     {
-        var root = TopLevel.GetTopLevel(owner);
-        return root is null
-            ? visual.TranslatePoint(point, owner)
-            : visual.TranslatePoint(point, root);
+        return visual.TranslatePoint(point, owner.GetVisualRoot() ?? owner);
     }
 
     internal static bool TryGetPointerAnchorPrimary(

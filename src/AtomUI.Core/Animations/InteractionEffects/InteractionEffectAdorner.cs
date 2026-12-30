@@ -1,3 +1,4 @@
+using AtomUI.Controls;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -67,7 +68,7 @@ internal sealed class InteractionEffectAdorner : Decorator
             _trackedAncestors.Add(ancestor);
         }
 
-        _trackedRoot = TopLevel.GetTopLevel(_surface);
+        _trackedRoot = _surface.GetOwningTopLevel();
         if (_trackedRoot is not null)
         {
             _trackedRoot.LayoutUpdated += OnRootLayoutUpdated;

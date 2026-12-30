@@ -528,7 +528,7 @@ internal class DataGridFilterIndicator : IconButton
                 IsEffectivelyEnabled &&
                 IsEffectivelyVisible &&
                 OwningColumn?.OwningGrid is not null &&
-                TopLevel.GetTopLevel(this) is not null &&
+                this.GetOwningTopLevel() is not null &&
                 ReferenceEquals(flyout, Flyout) &&
                 flyout is { IsOpen: false })
             {

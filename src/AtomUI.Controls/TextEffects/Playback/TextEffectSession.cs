@@ -47,7 +47,7 @@ internal sealed class TextEffectSession(TextBlock owner, Action visibilityChange
 
     internal void Attach()
     {
-        Root = TopLevel.GetTopLevel(owner);
+        Root = owner.GetOwningTopLevel();
         _clock = TextEffectClock.Current;
         if (Root is { } root)
         {

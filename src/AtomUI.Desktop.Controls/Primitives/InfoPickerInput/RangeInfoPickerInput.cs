@@ -1,4 +1,5 @@
 using AtomUI.Animations;
+using AtomUI.Controls;
 using AtomUI.Utils;
 using Avalonia;
 using Avalonia.Controls;
@@ -361,7 +362,7 @@ public abstract class RangeInfoPickerInput : InfoPickerInput
     private void SyncKeyboardFocusToActivatedPart()
     {
         var target = ActiveInputBox;
-        var focused = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
+        var focused = this.GetOwningTopLevel()?.FocusManager?.GetFocusedElement();
         if (target is not null && !ReferenceEquals(focused, target) &&
             (ReferenceEquals(focused, InputBox) || ReferenceEquals(focused, SecondaryInputBox)))
         {

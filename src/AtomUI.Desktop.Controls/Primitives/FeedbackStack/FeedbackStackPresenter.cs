@@ -1,3 +1,4 @@
+using AtomUI.Controls;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
@@ -113,7 +114,7 @@ internal sealed class FeedbackStackPresenter : ItemsControl
 
     internal IFeedbackStackItem? GetHoveredCard()
     {
-        if (_pointerPosition is not { } position || TopLevel.GetTopLevel(this) is not { } root)
+        if (_pointerPosition is not { } position || this.GetVisualRoot() is not InputElement root)
         {
             return null;
         }
@@ -225,13 +226,13 @@ internal sealed class FeedbackStackPresenter : ItemsControl
 
     private void TrackPointer(PointerEventArgs e)
     {
-        if (TopLevel.GetTopLevel(this) is not { } topLevel)
+        if (this.GetVisualRoot() is not { } root)
         {
             return;
         }
 
         var wasTracking = _pointerPosition.HasValue;
-        _pointerPosition = topLevel.PointToScreen(e.GetPosition(topLevel));
+        _pointerPosition = root.PointToScreen(e.GetPosition(root));
         if (!wasTracking)
         {
             LayoutUpdated += HandleLayoutUpdatedWhilePointerOver;
@@ -267,8 +268,8 @@ internal sealed class FeedbackStackPresenter : ItemsControl
     private void RevalidatePointerPosition()
     {
         // An ancestor can move the whole stack without a pointer event or a local bounds change.
-        if (_pointerPosition is { } position && TopLevel.GetTopLevel(this) is { } topLevel &&
-            topLevel.TranslatePoint(topLevel.PointToClient(position), this) is { } local &&
+        if (_pointerPosition is { } position && this.GetVisualRoot() is { } root &&
+            root.TranslatePoint(root.PointToClient(position), this) is { } local &&
             new Rect(Bounds.Size).Contains(local))
         {
             StackHoverChanged?.Invoke(this, EventArgs.Empty);

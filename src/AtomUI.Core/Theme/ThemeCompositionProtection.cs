@@ -1,3 +1,4 @@
+using AtomUI.Controls;
 using AtomUI.Theme.Compilation;
 using AtomUI.Theme.Resources;
 using Avalonia;
@@ -191,7 +192,7 @@ internal sealed class ThemeCompositionProtection
 
     private void HoldOpenPopups(Control boundary, ThemeContext frozen, ThemeVariant variant)
     {
-        var boundaryRoot = TopLevel.GetTopLevel(boundary);
+        var boundaryRoot = boundary.GetOwningTopLevel();
         var popups = new HashSet<Popup>(ReferenceEqualityComparer.Instance);
         foreach (var visualDescendant in boundary.GetSelfAndVisualDescendants().OfType<Popup>())
         {

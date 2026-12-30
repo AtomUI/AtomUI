@@ -934,7 +934,7 @@ public partial class SplitButton : ContentControl,
     private void UpdateHotKey()
     {
         _hotKey?.Dispose();
-        _hotKey = HotKey is { } gesture && TopLevel.GetTopLevel(this) is { } root
+        _hotKey = HotKey is { } gesture && this.GetVisualRoot() is InputElement root
             ? new PrimaryHotKey(this, root, gesture)
             : null;
     }
@@ -1137,9 +1137,9 @@ public partial class SplitButton : ContentControl,
     private sealed class PrimaryHotKey : KeyBinding, ICommand, IDisposable
     {
         private readonly SplitButton _owner;
-        private readonly TopLevel _root;
+        private readonly InputElement _root;
 
-        internal PrimaryHotKey(SplitButton owner, TopLevel root, KeyGesture gesture)
+        internal PrimaryHotKey(SplitButton owner, InputElement root, KeyGesture gesture)
         {
             _owner = owner;
             _root = root;

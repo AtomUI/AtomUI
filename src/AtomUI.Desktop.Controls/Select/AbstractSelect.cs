@@ -940,7 +940,7 @@ public abstract class AbstractSelect : TemplatedControl,
     {
         base.OnAttachedToVisualTree(e);
         _deactivationSubscription =
-            TopLevelDeactivation.Subscribe(TopLevel.GetTopLevel(this), HandleWindowDeactivated);
+            TopLevelDeactivation.Subscribe(this.GetOwningTopLevel(), HandleWindowDeactivated);
         if (IsPopupPinnedOpen && IsDropDownOpen && Popup is { IsOpen: false })
         {
             OpenDropDown();

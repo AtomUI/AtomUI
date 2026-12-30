@@ -266,7 +266,7 @@ public abstract class AbstractHyperLinkButton : AvaloniaButton,
     protected override void OnClick()
     {
         base.OnClick();
-        if (NavigateUri is { } uri && TopLevel.GetTopLevel(this) is not null)
+        if (NavigateUri is { } uri && this.GetOwningTopLevel() is not null)
         {
             var target = _navigationTarget ??= new WeakReference<AbstractHyperLinkButton>(this);
             Dispatcher.Post(() => Launch(target, uri));
@@ -276,7 +276,7 @@ public abstract class AbstractHyperLinkButton : AvaloniaButton,
     private static void Launch(WeakReference<AbstractHyperLinkButton> target, Uri uri)
     {
         if (target.TryGetTarget(out var button) && button._navigationTarget == target &&
-            TopLevel.GetTopLevel(button) is { } topLevel)
+            button.GetOwningTopLevel() is { } topLevel)
         {
             _ = LaunchAsync(target, topLevel.Launcher, uri);
         }

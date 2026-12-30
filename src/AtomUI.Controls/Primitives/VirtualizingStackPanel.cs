@@ -63,7 +63,7 @@ internal class VirtualizingStackPanel : AvaloniaVirtualizingStackPanel
 
     private void ApplyPendingAlignment()
     {
-        if (_aligning || _pendingAlignment is not { } request || TopLevel.GetTopLevel(this) is not { } topLevel ||
+        if (_aligning || _pendingAlignment is not { } request || this.GetOwningTopLevel() is not { } topLevel ||
             this.FindAncestorOfType<ScrollContentPresenter>() is not { } viewport)
         {
             return;

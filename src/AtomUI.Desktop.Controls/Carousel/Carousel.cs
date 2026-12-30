@@ -340,7 +340,7 @@ public partial class Carousel : AbstractCarousel
     /// <inheritdoc />
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        _window = TopLevel.GetTopLevel(this) as AvaloniaWindow;
+        _window = this.GetOwningTopLevel() as AvaloniaWindow;
         if (_window is not null)
         {
             _window.PropertyChanged += HandleHostWindowPropertyChanged;

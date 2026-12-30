@@ -56,7 +56,7 @@ internal sealed class ImageLoadController : IDisposable
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         _scalingSubscription?.Dispose();
-        var topLevel = TopLevel.GetTopLevel(_host.Visual);
+        var topLevel = _host.Visual.GetOwningTopLevel();
         if (topLevel is not null)
         {
             EventHandler handler = (_, _) => RefreshSize();

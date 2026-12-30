@@ -452,7 +452,7 @@ public class ContextMenu : AvaloniaContextMenu,
         this.OnPopupOpened(sender, e);
         if (_popup?.PlacementTarget is { } target)
         {
-            var topLevel = TopLevel.GetTopLevel(target);
+            var topLevel = target.GetOwningTopLevel();
             _ownerWindowSubscription?.Dispose();
             _ownerWindowSubscription = SubscribeToOwnerWindow(topLevel);
         }

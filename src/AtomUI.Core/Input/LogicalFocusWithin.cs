@@ -1,3 +1,4 @@
+using AtomUI.Controls;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -95,7 +96,7 @@ internal sealed class LogicalFocusWithinTracker : IDisposable
             return;
         }
 
-        var focused = TopLevel.GetTopLevel(_scopeRoot)?.FocusManager?.GetFocusedElement();
+        var focused = _scopeRoot.GetOwningTopLevel()?.FocusManager?.GetFocusedElement();
         if (focused is InputElement inputElement && LogicalFocusWithin.IsElementWithinScope(_scopeRoot, inputElement))
         {
             TrackFocusedElement(inputElement);
@@ -159,7 +160,7 @@ internal sealed class LogicalFocusWithinTracker : IDisposable
             return;
         }
 
-        var liveFocused = TopLevel.GetTopLevel(_scopeRoot)?.FocusManager?.GetFocusedElement() ?? e.NewFocusedElement;
+        var liveFocused = _scopeRoot.GetOwningTopLevel()?.FocusManager?.GetFocusedElement() ?? e.NewFocusedElement;
         if (liveFocused is InputElement nextFocused &&
             !ReferenceEquals(nextFocused, tracked) &&
             LogicalFocusWithin.IsElementWithinScope(_scopeRoot, nextFocused))

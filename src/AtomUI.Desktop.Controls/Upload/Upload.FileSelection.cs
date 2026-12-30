@@ -1,3 +1,4 @@
+using AtomUI.Controls;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
@@ -135,7 +136,7 @@ public partial class Upload
             return StorageProviderAdapter;
         }
 
-        var topLevel = TopLevel.GetTopLevel(this);
+        var topLevel = this.GetOwningTopLevel();
         return topLevel is null
             ? null
             : new AvaloniaUploadStorageProviderAdapter(topLevel.StorageProvider);

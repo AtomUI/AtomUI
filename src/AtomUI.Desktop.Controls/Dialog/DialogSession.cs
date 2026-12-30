@@ -1,3 +1,4 @@
+using AtomUI.Controls;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -87,7 +88,7 @@ internal sealed class DialogSession : IAsyncDisposable
         _previousFocus = _ownerWindow?.FocusManager.GetFocusedElement() ??
                          (_placementTarget is null
                              ? null
-                             : TopLevel.GetTopLevel(_placementTarget)?.FocusManager.GetFocusedElement());
+                             : _placementTarget.GetOwningTopLevel()?.FocusManager.GetFocusedElement());
         State = DialogSessionState.Opening;
         try
         {

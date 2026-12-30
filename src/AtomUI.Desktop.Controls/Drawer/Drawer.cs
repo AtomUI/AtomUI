@@ -672,7 +672,7 @@ public partial class Drawer : Control,
         return null;
     }
 
-    internal Control? EffectiveHost => OpenOn ?? _hostParent?.EffectiveHost ?? TopLevel.GetTopLevel(this);
+    internal Control? EffectiveHost => OpenOn ?? _hostParent?.EffectiveHost ?? this.GetOwningTopLevel();
 
     private void HandleParentHostChanged()
     {

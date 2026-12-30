@@ -689,7 +689,7 @@ public abstract class AbstractColorPicker : AvaloniaButton,
 
     private IDisposable? _popupPointerSubscription;
 
-    private TopLevel? _registeredTopLevel;
+    private InputElement? _pointerRoot;
 
     private bool _isPickerShowing;
 
@@ -1437,17 +1437,17 @@ public abstract class AbstractColorPicker : AvaloniaButton,
     private void RegisterRootPointerHandler()
     {
         UnregisterRootPointerHandler();
-        _registeredTopLevel = TopLevel.GetTopLevel(this);
-        _registeredTopLevel?.AddHandler(PointerPressedEvent, HandleFocusModeRootPointerPressed,
+        _pointerRoot = this.GetVisualRoot() as InputElement;
+        _pointerRoot?.AddHandler(PointerPressedEvent, HandleFocusModeRootPointerPressed,
             RoutingStrategies.Tunnel, handledEventsToo: true);
     }
 
     private void UnregisterRootPointerHandler()
     {
-        if (_registeredTopLevel != null)
+        if (_pointerRoot != null)
         {
-            _registeredTopLevel.RemoveHandler(PointerPressedEvent, HandleFocusModeRootPointerPressed);
-            _registeredTopLevel = null;
+            _pointerRoot.RemoveHandler(PointerPressedEvent, HandleFocusModeRootPointerPressed);
+            _pointerRoot = null;
         }
     }
 
@@ -1519,7 +1519,7 @@ public abstract class AbstractColorPicker : AvaloniaButton,
 
     private bool IsFocusWithinPickerScope()
     {
-        var topLevel = TopLevel.GetTopLevel(this);
+        var topLevel = this.GetOwningTopLevel();
         return topLevel?.FocusManager.GetFocusedElement() is Visual focused
                && IsVisualInPickerScope(focused);
     }
@@ -1656,7 +1656,7 @@ public abstract class AbstractColorPicker : AvaloniaButton,
 
     private void RegisterWindowDeactivatedHandler()
     {
-        RegisterWindowDeactivatedHandler(TopLevel.GetTopLevel(this));
+        RegisterWindowDeactivatedHandler(this.GetOwningTopLevel());
     }
 
     private void RegisterWindowDeactivatedHandler(TopLevel? topLevel)

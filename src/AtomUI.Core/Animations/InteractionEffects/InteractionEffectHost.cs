@@ -58,7 +58,7 @@ internal sealed class InteractionEffectHost : IInteractionEffectPlayback
         _brush = brush;
         _themeContext = context;
         _selection = context?.Snapshot;
-        _topLevel = TopLevel.GetTopLevel(surface);
+        _topLevel = surface.GetOwningTopLevel();
         var operations = s_active.GetValue(surface, static _ => []);
         if (operations.Count == MaxConcurrentOperations)
         {

@@ -1,4 +1,5 @@
 using System.Collections;
+using AtomUI.Controls;
 using AtomUI.Controls.Primitives;
 using Avalonia.Controls;
 
@@ -200,7 +201,7 @@ public partial class TreeView
             return;
         }
 
-        var topLevel = TopLevel.GetTopLevel(this);
+        var topLevel = this.GetOwningTopLevel();
         topLevel?.UpdateLayout();
     }
 

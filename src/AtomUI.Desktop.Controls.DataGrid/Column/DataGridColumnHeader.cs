@@ -924,7 +924,7 @@ internal partial class DataGridColumnHeader : ContentControl
 
         if (content is Control control)
         {
-            if (TopLevel.GetTopLevel(this) == null)
+            if (this.GetOwningTopLevel() == null)
             {
                 return content;
             }

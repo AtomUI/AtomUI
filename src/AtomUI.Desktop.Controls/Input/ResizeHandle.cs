@@ -82,7 +82,7 @@ internal sealed class ResizeHandle : TemplatedControl
             return;
         }
 
-        _startPoint = e.GetPosition(TopLevel.GetTopLevel(this));
+        _startPoint = e.GetPosition(this.GetVisualRoot());
         _pointer = e.Pointer;
         _pointer.Capture(this);
         e.Handled = true;
@@ -96,7 +96,7 @@ internal sealed class ResizeHandle : TemplatedControl
             return;
         }
 
-        var delta = e.GetPosition(TopLevel.GetTopLevel(this)) - _startPoint;
+        var delta = e.GetPosition(this.GetVisualRoot()) - _startPoint;
         if (!_dragging)
         {
             if (Math.Abs(delta.Y) <= Constants.DragThreshold)

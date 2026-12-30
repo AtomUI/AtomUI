@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Controls.Primitives;
 
@@ -21,7 +22,7 @@ internal class MotionBitmapGhostControl : Control
 
     public override void Render(DrawingContext context)
     {
-        var scaling = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1.0;
+        var scaling = this.GetPresentationSource()?.RenderScaling ?? 1.0;
         context.DrawImage(_contentBitmap, new Rect(new Point(0, 0), DesiredSize * scaling),
             new Rect(new Point(0, 0), DesiredSize));
     }

@@ -5,6 +5,7 @@ using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Animations;
 
@@ -182,7 +183,7 @@ public abstract class AbstractMotion
         {
             duration = TimeSpan.Zero;
         }
-        var scaling = TopLevel.GetTopLevel(target)?.RenderScaling ?? 1;
+        var scaling = target.GetPresentationSource()?.RenderScaling ?? 1;
         var opacity = target.GetBaseValue(Visual.OpacityProperty);
         var baseOpacity = opacity.HasValue ? opacity.Value : Visual.OpacityProperty.GetDefaultValue(target);
         var context = new MotionContext(target.Bounds.Size, scaling, duration, Delay, ResolveEasing(preparation),

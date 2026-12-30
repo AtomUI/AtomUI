@@ -163,7 +163,7 @@ public abstract class AbstractScrollBar : ScrollBar, IMotionAwareControl
 
     private void UpdateScaleRoot()
     {
-        var root = Visibility == ScrollBarVisibility.Auto ? TopLevel.GetTopLevel(this) : null;
+        var root = Visibility == ScrollBarVisibility.Auto ? this.GetOwningTopLevel() : null;
         if (_scaleRoot == root)
         {
             return;

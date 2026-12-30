@@ -96,7 +96,7 @@ public class SelectableTextBlock : Avalonia.Controls.SelectableTextBlock, IFormI
 
         var args = new RoutedEventArgs(CopyingToClipboardEvent);
         RaiseEvent(args);
-        if (args.Handled || TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard)
+        if (args.Handled || this.GetOwningTopLevel()?.Clipboard is not { } clipboard)
         {
             return false;
         }

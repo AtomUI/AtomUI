@@ -13,6 +13,9 @@ namespace AtomUI.Desktop.Controls;
 /// <see cref="BreadcrumbItem.NavigateContext" />, is painted as a link.
 /// </remarks>
 [ControlDesignToken]
+#if ATOMUI_AGENT_DOCS
+[ControlTokenRole(nameof(BreadcrumbItemContentPadding), DesignRoles.ItemPadding, Part = DesignParts.Item, Unit = DesignUnits.Dip)]
+#endif
 public sealed partial class BreadcrumbToken : AbstractControlDesignToken
 {
 

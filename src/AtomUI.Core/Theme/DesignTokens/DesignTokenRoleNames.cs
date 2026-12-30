@@ -18,6 +18,8 @@ internal static class DesignRoles
 {
     internal const string BodyFamily = "body.family";
     internal const string BodyLineHeight = "body.lineHeight";
+    internal const string BodyMargin = "body.margin";
+    internal const string BodyPadding = "body.padding";
     internal const string BodySize = "body.size";
     internal const string BorderFocus = "border.focus";
     internal const string BorderPrimary = "border.primary";
@@ -26,6 +28,7 @@ internal static class DesignRoles
     internal const string ButtonOpacity = "button.opacity";
     internal const string ButtonPressMoves = "button.pressMoves";
     internal const string CellWidth = "cell.width";
+    internal const string CloseIconSize = "close.iconSize";
     internal const string ContainerBackground = "container.background";
     internal const string ControlHeight = "control.height";
     internal const string ControlHeightExtraSmall = "control.height.extraSmall";
@@ -34,6 +37,8 @@ internal static class DesignRoles
     internal const string DefaultOutlinedBackground = "default.outlined.background";
     internal const string DefaultOutlinedBorder = "default.outlined.border";
     internal const string DefaultOutlinedForeground = "default.outlined.foreground";
+    internal const string DescriptionMargin = "description.margin";
+    internal const string DotSize = "dot.size";
     internal const string DurationFast = "duration.fast";
     internal const string DurationMid = "duration.mid";
     internal const string DurationSlow = "duration.slow";
@@ -42,20 +47,29 @@ internal static class DesignRoles
     internal const string EasingInOut = "easing.inOut";
     internal const string EasingOut = "easing.out";
     internal const string ElevatedBackground = "elevated.background";
+    internal const string ExtraForeground = "extra.foreground";
+    internal const string ExtraMargin = "extra.margin";
     internal const string GlyphForeground = "glyph.foreground";
     internal const string GlyphSize = "glyph.size";
     internal const string HandleBackground = "handle.background";
+    internal const string HeaderBackground = "header.background";
+    internal const string HeaderFontSize = "header.fontSize";
+    internal const string HeaderFontWeight = "header.fontWeight";
+    internal const string HeaderMinHeight = "header.minHeight";
+    internal const string HeaderPadding = "header.padding";
     internal const string Heading1Size = "heading1.size";
     internal const string Heading2Size = "heading2.size";
     internal const string Heading3Size = "heading3.size";
     internal const string Heading4Size = "heading4.size";
     internal const string Heading5Size = "heading5.size";
+    internal const string IconMargin = "icon.margin";
     internal const string IconOnlyLoadingSize = "iconOnly.loading.size";
     internal const string IconSize = "icon.size";
     internal const string IndicatorSize = "indicator.size";
     internal const string InputOutlineWidth = "input.outline.width";
     internal const string ItemBackground = "item.background";
     internal const string ItemForeground = "item.foreground";
+    internal const string ItemPadding = "item.padding";
     internal const string LabelMargin = "label.margin";
     internal const string LargeSize = "large.size";
     internal const string LayoutBackground = "layout.background";
@@ -87,6 +101,7 @@ internal static class DesignRoles
     internal const string RadiusOuter = "radius.outer";
     internal const string RadiusSm = "radius.sm";
     internal const string RadiusXs = "radius.xs";
+    internal const string RailBackground = "rail.background";
     internal const string ResizeHandleSize = "resizeHandle.size";
     internal const string ResizeHandleStroke = "resizeHandle.stroke";
     internal const string RightAddOnPadding = "rightAddOn.padding";
@@ -102,6 +117,7 @@ internal static class DesignRoles
     internal const string StatusSuccess = "status.success";
     internal const string StatusWarning = "status.warning";
     internal const string StrongWeight = "strong.weight";
+    internal const string SubTitleFontSize = "subTitle.fontSize";
     internal const string TagBackground = "tag.background";
     internal const string TagForeground = "tag.foreground";
     internal const string TextFontSize = "text.fontSize";
@@ -111,6 +127,10 @@ internal static class DesignRoles
     internal const string TextPrimary = "text.primary";
     internal const string TextSecondary = "text.secondary";
     internal const string TextTertiary = "text.tertiary";
+    internal const string TitleFontSize = "title.fontSize";
+    internal const string TitleForeground = "title.foreground";
+    internal const string TitleMargin = "title.margin";
+    internal const string TrackBackground = "track.background";
     internal const string UncheckedBorder = "unchecked.border";
 }
 
@@ -121,12 +141,17 @@ internal static class DesignStates
     internal const string AutoWidthMiddle = "CellWidth=null, SizeType=Middle";
     internal const string AutoWidthSmall = "CellWidth=null, SizeType=Small";
     internal const string CandidateSelected = "candidateSelected";
+    internal const string Checked = "checked";
+    internal const string CheckedHover = "checked.hover";
     internal const string Disabled = "disabled";
     internal const string Expanded = "expanded";
     internal const string Focused = "focused";
+    internal const string HasDescription = "hasDescription";
+    internal const string HasMessageAndDescription = "hasMessageAndDescription";
     internal const string Hover = "hover";
     internal const string Indeterminate = "indeterminate";
     internal const string KeyboardActive = "keyboard-active";
+    internal const string NoDescription = "noDescription";
     internal const string PresetLarge = "IsCustomFontSize=False, SizeType=Large";
     internal const string PresetMiddle = "IsCustomFontSize=False, SizeType=Middle";
     internal const string PresetSmall = "IsCustomFontSize=False, SizeType=Small";
@@ -136,15 +161,23 @@ internal static class DesignStates
     internal const string SizeTypeLarge = "SizeType=Large";
     internal const string SizeTypeMiddle = "SizeType=Middle";
     internal const string SizeTypeSmall = "SizeType=Small";
+    internal const string StandardHeader = "IsInnerMode=False";
     internal const string StyleVariantFilled = "StyleVariant=Filled";
+    internal const string Unchecked = "unchecked";
+    internal const string UncheckedHover = "unchecked.hover";
 }
 
 internal static class DesignParts
 {
+    internal const string Body = "body";
     internal const string BodyRow = "body.row";
     internal const string Cell = "cell";
+    internal const string Close = "close";
     internal const string Content = "content";
     internal const string DecreaseButton = "decreaseButton";
+    internal const string Description = "description";
+    internal const string Extra = "extra";
+    internal const string Header = "header";
     internal const string Icon = "icon";
     internal const string IncreaseButton = "increaseButton";
     internal const string Indicator = "indicator";
@@ -154,6 +187,58 @@ internal static class DesignParts
     internal const string Label = "label";
     internal const string PopupListItem = "popup.listItem";
     internal const string PopupRoot = "popup.root";
+    internal const string Rail = "rail";
+    internal const string SubTitle = "subTitle";
+    internal const string Title = "title";
+    internal const string Track = "track";
+}
+
+// Conditions describe public selector suffixes. They do not expose private template routes.
+internal static class DesignConditions
+{
+    internal const string Large = "[SizeType=Large]";
+    internal const string Middle = "[SizeType=Middle]";
+    internal const string Small = "[SizeType=Small]";
+    internal const string PresetLarge = "[IsCustomFontSize=False]" + Large;
+    internal const string PresetMiddle = "[IsCustomFontSize=False]" + Middle;
+    internal const string PresetSmall = "[IsCustomFontSize=False]" + Small;
+    internal const string Enabled = ":not(:disabled)";
+    internal const string Disabled = ":disabled";
+    internal const string Hover = ":pointerover";
+    internal const string NoHover = ":not(:pointerover)";
+    internal const string Pressed = ":pressed";
+    internal const string NoPress = ":not(:pressed)";
+    internal const string Selected = ":selected";
+    internal const string Unselected = ":not(:selected)";
+    internal const string Checked = ":checked";
+    internal const string Unchecked = ":unchecked";
+    internal const string HasDescription = ":has-description";
+    internal const string NoDescription = ":not(:has-description)";
+    internal const string HasMessageAndDescription = ":has-message" + HasDescription;
+    internal const string HeaderPadding = ":not(:custom-header-padding)";
+    internal const string ContentPadding = ":not(:custom-content-padding)";
+    internal const string StandardHeader = "[IsInnerMode=False]";
+    internal const string ItemRest = Unselected + Enabled + NoHover + NoPress;
+    internal const string ItemHover = Unselected + Enabled + Hover + NoPress;
+    internal const string ItemPressed = Unselected + Enabled + Pressed;
+
+    // EffectiveColor and EffectiveVariant are internal. Only target explicit public choices.
+    internal const string DefaultOutlined = "[Color=Default][Variant=Outlined][IsGhost=False]:not(:danger)" + Enabled;
+    internal const string PrimarySolid = "[Color=Primary][Variant=Solid][IsGhost=False]:not(:danger)" + Enabled;
+}
+
+internal static class DesignSetters
+{
+    internal const string Background = "Background";
+    internal const string DotSize = "DotSize";
+    internal const string FontSize = "FontSize";
+    internal const string Foreground = "Foreground";
+    internal const string IndicatorSize = "IndicatorSize";
+    internal const string Margin = "Margin";
+    internal const string MinHeight = "MinHeight";
+    internal const string Padding = "Padding";
+    internal const string TextFontSize = "TextElement.FontSize";
+    internal const string Width = "Width";
 }
 
 internal static class DesignUnits

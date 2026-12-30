@@ -8,7 +8,8 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 [ControlDesignToken]
 #if ATOMUI_AGENT_DOCS
-[ControlTokenRole(nameof(InputFontSizeSM), DesignRoles.TextFontSize, Part = DesignParts.Input, State = DesignStates.PresetSmall, Unit = DesignUnits.Dip)]
+[ControlTokenRole(nameof(InputFontSizeSM), DesignRoles.TextFontSize, Part = DesignParts.Input, State = DesignStates.PresetSmall, Unit = DesignUnits.Dip,
+    Setter = DesignSetters.FontSize, OwnerCondition = DesignConditions.PresetSmall)]
 [ControlTokenRole(nameof(HandleHoverColor), DesignRoles.SpinnerIcon, State = DesignStates.Hover)]
 [ControlTokenRole(nameof(HandleActiveBg), DesignRoles.SpinnerBackground, State = DesignStates.Pressed)]
 #endif

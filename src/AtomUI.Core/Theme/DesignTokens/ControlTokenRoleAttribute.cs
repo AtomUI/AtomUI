@@ -35,6 +35,21 @@ public sealed class ControlTokenRoleAttribute(string token, string role) : Attri
     public string? State { get; set; }
 
     /// <summary>
+    /// Gets or sets the exact AXAML property of the semantic part for this condition.
+    /// </summary>
+    public string? Setter { get; set; }
+
+    /// <summary>
+    /// Gets or sets the selector predicates evaluated on the control owning the part.
+    /// </summary>
+    public string? OwnerCondition { get; set; }
+
+    /// <summary>
+    /// Gets or sets the selector predicates evaluated on each matching part instance.
+    /// </summary>
+    public string? PartCondition { get; set; }
+
+    /// <summary>
     /// Gets or sets the Boolean Own Token that must be true for this role to be active in the baseline.
     /// </summary>
     public string? WhenTrue { get; set; }

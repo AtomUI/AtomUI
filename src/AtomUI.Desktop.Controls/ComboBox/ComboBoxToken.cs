@@ -16,9 +16,12 @@ namespace AtomUI.Desktop.Controls;
 [ControlTokenRole(nameof(ItemBgColor), DesignRoles.OptionBackground, Part = DesignParts.PopupListItem, State = DesignStates.Rest)]
 [ControlTokenRole(nameof(ItemHoverColor), DesignRoles.OptionForeground, Part = DesignParts.PopupListItem, State = DesignStates.CandidateSelected)]
 [ControlTokenRole(nameof(ItemHoverBgColor), DesignRoles.OptionBackground, Part = DesignParts.PopupListItem, State = DesignStates.CandidateSelected)]
-[ControlTokenRole(nameof(ItemSelectedColor), DesignRoles.OptionForeground, Part = DesignParts.PopupListItem, State = DesignStates.Selected)]
-[ControlTokenRole(nameof(ItemSelectedBgColor), DesignRoles.OptionBackground, Part = DesignParts.PopupListItem, State = DesignStates.Selected)]
-[ControlTokenRole(nameof(ItemDisabledColor), DesignRoles.OptionForeground, Part = DesignParts.PopupListItem, State = DesignStates.Disabled)]
+[ControlTokenRole(nameof(ItemSelectedColor), DesignRoles.OptionForeground, Part = DesignParts.PopupListItem, State = DesignStates.Selected,
+    Setter = DesignSetters.Foreground, PartCondition = DesignConditions.Selected + DesignConditions.Enabled)]
+[ControlTokenRole(nameof(ItemSelectedBgColor), DesignRoles.OptionBackground, Part = DesignParts.PopupListItem, State = DesignStates.Selected,
+    Setter = DesignSetters.Background, PartCondition = DesignConditions.Selected)]
+[ControlTokenRole(nameof(ItemDisabledColor), DesignRoles.OptionForeground, Part = DesignParts.PopupListItem, State = DesignStates.Disabled,
+    Setter = DesignSetters.Foreground, PartCondition = DesignConditions.Disabled)]
 [ControlTokenRole(nameof(ItemPadding), DesignRoles.OptionPadding, Part = DesignParts.PopupListItem, Unit = DesignUnits.Dip)]
 #endif
 public sealed partial class ComboBoxToken : AbstractControlDesignToken

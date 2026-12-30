@@ -10,12 +10,18 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 [ControlDesignToken]
 #if ATOMUI_AGENT_DOCS
-[ControlTokenRole(nameof(ItemColor), DesignRoles.ItemForeground, Part = DesignParts.Item, State = DesignStates.Rest)]
-[ControlTokenRole(nameof(ItemHoverColor), DesignRoles.ItemForeground, Part = DesignParts.Item, State = DesignStates.Hover)]
-[ControlTokenRole(nameof(ItemHoverBg), DesignRoles.ItemBackground, Part = DesignParts.Item, State = DesignStates.Hover)]
-[ControlTokenRole(nameof(ItemSelectedColor), DesignRoles.ItemForeground, Part = DesignParts.Item, State = DesignStates.Pressed)]
-[ControlTokenRole(nameof(ItemActiveBg), DesignRoles.ItemBackground, Part = DesignParts.Item, State = DesignStates.Pressed)]
-[ControlTokenRole(nameof(ItemSelectedColor), DesignRoles.ItemForeground, Part = DesignParts.Item, State = DesignStates.Selected)]
+[ControlTokenRole(nameof(ItemColor), DesignRoles.ItemForeground, Part = DesignParts.Item, State = DesignStates.Rest,
+    Setter = DesignSetters.Foreground, PartCondition = DesignConditions.ItemRest)]
+[ControlTokenRole(nameof(ItemHoverColor), DesignRoles.ItemForeground, Part = DesignParts.Item, State = DesignStates.Hover,
+    Setter = DesignSetters.Foreground, PartCondition = DesignConditions.ItemHover)]
+[ControlTokenRole(nameof(ItemHoverBg), DesignRoles.ItemBackground, Part = DesignParts.Item, State = DesignStates.Hover,
+    Setter = DesignSetters.Background, PartCondition = DesignConditions.ItemHover)]
+[ControlTokenRole(nameof(ItemSelectedColor), DesignRoles.ItemForeground, Part = DesignParts.Item, State = DesignStates.Pressed,
+    Setter = DesignSetters.Foreground, PartCondition = DesignConditions.ItemPressed)]
+[ControlTokenRole(nameof(ItemActiveBg), DesignRoles.ItemBackground, Part = DesignParts.Item, State = DesignStates.Pressed,
+    Setter = DesignSetters.Background, PartCondition = DesignConditions.ItemPressed)]
+[ControlTokenRole(nameof(ItemSelectedColor), DesignRoles.ItemForeground, Part = DesignParts.Item, State = DesignStates.Selected,
+    Setter = DesignSetters.Foreground, PartCondition = DesignConditions.Selected + DesignConditions.Enabled)]
 #endif
 public sealed partial class SegmentedToken : AbstractControlDesignToken
 {

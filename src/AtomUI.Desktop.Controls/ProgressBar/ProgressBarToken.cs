@@ -10,6 +10,10 @@ namespace AtomUI.Desktop.Controls;
 /// duration of the Active status animation.
 /// </summary>
 [ControlDesignToken]
+#if ATOMUI_AGENT_DOCS
+[ControlTokenRole(nameof(RemainingColor), DesignRoles.RailBackground, Part = DesignParts.Rail)]
+[ControlTokenRole(nameof(DefaultColor), DesignRoles.TrackBackground, Part = DesignParts.Track)]
+#endif
 public sealed partial class ProgressBarToken : AbstractLineProgressToken
 {
     /// <summary>

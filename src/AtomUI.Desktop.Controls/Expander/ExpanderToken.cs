@@ -9,6 +9,22 @@ namespace AtomUI.Desktop.Controls;
 /// expanded body, the corner radius of the frame and the spacing around the toggle.
 /// </summary>
 [ControlDesignToken]
+#if ATOMUI_AGENT_DOCS
+[ControlTokenRole(nameof(HeaderPaddingSM), DesignRoles.HeaderPadding, Part = DesignParts.Header, State = DesignStates.SizeTypeSmall, Unit = DesignUnits.Dip,
+    Setter = DesignSetters.Padding, OwnerCondition = DesignConditions.Small + DesignConditions.HeaderPadding)]
+[ControlTokenRole(nameof(HeaderPadding), DesignRoles.HeaderPadding, Part = DesignParts.Header, State = DesignStates.SizeTypeMiddle, Unit = DesignUnits.Dip,
+    Setter = DesignSetters.Padding, OwnerCondition = DesignConditions.Middle + DesignConditions.HeaderPadding)]
+[ControlTokenRole(nameof(HeaderPaddingLG), DesignRoles.HeaderPadding, Part = DesignParts.Header, State = DesignStates.SizeTypeLarge, Unit = DesignUnits.Dip,
+    Setter = DesignSetters.Padding, OwnerCondition = DesignConditions.Large + DesignConditions.HeaderPadding)]
+[ControlTokenRole(nameof(ContentPaddingSM), DesignRoles.BodyPadding, Part = DesignParts.Body, State = DesignStates.SizeTypeSmall, Unit = DesignUnits.Dip,
+    Setter = DesignSetters.Padding, OwnerCondition = DesignConditions.Small + DesignConditions.ContentPadding)]
+[ControlTokenRole(nameof(ContentPadding), DesignRoles.BodyPadding, Part = DesignParts.Body, State = DesignStates.SizeTypeMiddle, Unit = DesignUnits.Dip,
+    Setter = DesignSetters.Padding, OwnerCondition = DesignConditions.Middle + DesignConditions.ContentPadding)]
+[ControlTokenRole(nameof(ContentPaddingLG), DesignRoles.BodyPadding, Part = DesignParts.Body, State = DesignStates.SizeTypeLarge, Unit = DesignUnits.Dip,
+    Setter = DesignSetters.Padding, OwnerCondition = DesignConditions.Large + DesignConditions.ContentPadding)]
+[ControlTokenRole(nameof(HeaderFontWeight), DesignRoles.HeaderFontWeight, Part = DesignParts.Header)]
+[ControlTokenRole(nameof(HeaderColor), DesignRoles.TitleForeground, Part = DesignParts.Title)]
+#endif
 public sealed partial class ExpanderToken : AbstractControlDesignToken
 {
 

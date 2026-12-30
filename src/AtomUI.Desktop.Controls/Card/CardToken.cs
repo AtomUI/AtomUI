@@ -8,6 +8,29 @@ namespace AtomUI.Desktop.Controls;
 /// Own design tokens of the <see cref="Card" />: header, body, actions row, grid items and shadows.
 /// </summary>
 [ControlDesignToken]
+#if ATOMUI_AGENT_DOCS
+[ControlTokenRole(nameof(HeaderBg), DesignRoles.HeaderBackground, Part = DesignParts.Header, State = DesignStates.StandardHeader,
+    Setter = DesignSetters.Background, OwnerCondition = DesignConditions.StandardHeader)]
+[ControlTokenRole(nameof(HeaderHeightSM), DesignRoles.HeaderMinHeight, Part = DesignParts.Header, State = DesignStates.SizeTypeSmall, Unit = DesignUnits.Dip,
+    Setter = DesignSetters.MinHeight, OwnerCondition = DesignConditions.Small)]
+[ControlTokenRole(nameof(HeaderHeight), DesignRoles.HeaderMinHeight, Part = DesignParts.Header, State = DesignStates.SizeTypeMiddle, Unit = DesignUnits.Dip,
+    Setter = DesignSetters.MinHeight, OwnerCondition = DesignConditions.Middle)]
+[ControlTokenRole(nameof(HeaderHeightLG), DesignRoles.HeaderMinHeight, Part = DesignParts.Header, State = DesignStates.SizeTypeLarge, Unit = DesignUnits.Dip,
+    Setter = DesignSetters.MinHeight, OwnerCondition = DesignConditions.Large)]
+[ControlTokenRole(nameof(HeaderPaddingSM), DesignRoles.HeaderPadding, Part = DesignParts.Header, State = DesignStates.SizeTypeSmall, Unit = DesignUnits.Dip,
+    Setter = DesignSetters.Padding, OwnerCondition = DesignConditions.Small)]
+[ControlTokenRole(nameof(HeaderPadding), DesignRoles.HeaderPadding, Part = DesignParts.Header, State = DesignStates.SizeTypeMiddle, Unit = DesignUnits.Dip,
+    Setter = DesignSetters.Padding, OwnerCondition = DesignConditions.Middle)]
+[ControlTokenRole(nameof(HeaderPaddingLG), DesignRoles.HeaderPadding, Part = DesignParts.Header, State = DesignStates.SizeTypeLarge, Unit = DesignUnits.Dip,
+    Setter = DesignSetters.Padding, OwnerCondition = DesignConditions.Large)]
+[ControlTokenRole(nameof(HeaderFontSizeSM), DesignRoles.HeaderFontSize, Part = DesignParts.Header, State = DesignStates.SizeTypeSmall, Unit = DesignUnits.Dip,
+    Setter = DesignSetters.TextFontSize, OwnerCondition = DesignConditions.Small)]
+[ControlTokenRole(nameof(HeaderFontSize), DesignRoles.HeaderFontSize, Part = DesignParts.Header, State = DesignStates.SizeTypeMiddle, Unit = DesignUnits.Dip,
+    Setter = DesignSetters.TextFontSize, OwnerCondition = DesignConditions.Middle)]
+[ControlTokenRole(nameof(HeaderFontSizeLG), DesignRoles.HeaderFontSize, Part = DesignParts.Header, State = DesignStates.SizeTypeLarge, Unit = DesignUnits.Dip,
+    Setter = DesignSetters.TextFontSize, OwnerCondition = DesignConditions.Large)]
+[ControlTokenRole(nameof(ExtraColor), DesignRoles.ExtraForeground, Part = DesignParts.Extra)]
+#endif
 public sealed partial class CardToken : AbstractControlDesignToken
 {
     

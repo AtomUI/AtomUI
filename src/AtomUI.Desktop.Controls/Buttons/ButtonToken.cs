@@ -12,28 +12,37 @@ namespace AtomUI.Desktop.Controls;
 #if ATOMUI_AGENT_DOCS
 [ControlTokenRole(nameof(DefaultBg), DesignRoles.DefaultOutlinedBackground, State = DesignStates.Rest)]
 [ControlTokenRole(nameof(DefaultBorderColor), DesignRoles.DefaultOutlinedBorder, State = DesignStates.Rest)]
-[ControlTokenRole(nameof(DefaultColor), DesignRoles.DefaultOutlinedForeground, Part = DesignParts.Content, State = DesignStates.Rest)]
-[ControlTokenRole(nameof(PrimaryColor), DesignRoles.PrimarySolidForeground, Part = DesignParts.Content, State = DesignStates.Rest)]
+[ControlTokenRole(nameof(DefaultColor), DesignRoles.DefaultOutlinedForeground, Part = DesignParts.Content, State = DesignStates.Rest,
+    Setter = DesignSetters.Foreground, OwnerCondition = DesignConditions.DefaultOutlined + DesignConditions.NoHover + DesignConditions.NoPress)]
+[ControlTokenRole(nameof(PrimaryColor), DesignRoles.PrimarySolidForeground, Part = DesignParts.Content, State = DesignStates.Rest,
+    Setter = DesignSetters.Foreground, OwnerCondition = DesignConditions.PrimarySolid + DesignConditions.NoHover + DesignConditions.NoPress)]
 [ControlTokenRole(nameof(DefaultHoverBg), DesignRoles.DefaultOutlinedBackground, State = DesignStates.Hover)]
 [ControlTokenRole(nameof(DefaultHoverBorderColor), DesignRoles.DefaultOutlinedBorder, State = DesignStates.Hover)]
-[ControlTokenRole(nameof(DefaultHoverColor), DesignRoles.DefaultOutlinedForeground, Part = DesignParts.Content, State = DesignStates.Hover)]
-[ControlTokenRole(nameof(PrimaryHoverColor), DesignRoles.PrimarySolidForeground, Part = DesignParts.Content, State = DesignStates.Hover)]
+[ControlTokenRole(nameof(DefaultHoverColor), DesignRoles.DefaultOutlinedForeground, Part = DesignParts.Content, State = DesignStates.Hover,
+    Setter = DesignSetters.Foreground, OwnerCondition = DesignConditions.DefaultOutlined + DesignConditions.Hover + DesignConditions.NoPress)]
+[ControlTokenRole(nameof(PrimaryHoverColor), DesignRoles.PrimarySolidForeground, Part = DesignParts.Content, State = DesignStates.Hover,
+    Setter = DesignSetters.Foreground, OwnerCondition = DesignConditions.PrimarySolid + DesignConditions.Hover + DesignConditions.NoPress)]
 [ControlTokenRole(nameof(DefaultActiveBg), DesignRoles.DefaultOutlinedBackground, State = DesignStates.Pressed,
     WhenFalse = nameof(PressMoves))]
 [ControlTokenRole(nameof(DefaultActiveBorderColor), DesignRoles.DefaultOutlinedBorder, State = DesignStates.Pressed,
     WhenFalse = nameof(PressMoves))]
 [ControlTokenRole(nameof(DefaultActiveColor), DesignRoles.DefaultOutlinedForeground, Part = DesignParts.Content,
-    State = DesignStates.Pressed, WhenFalse = nameof(PressMoves))]
+    State = DesignStates.Pressed, WhenFalse = nameof(PressMoves),
+    Setter = DesignSetters.Foreground, OwnerCondition = DesignConditions.DefaultOutlined + DesignConditions.Pressed)]
 [ControlTokenRole(nameof(PrimaryActiveColor), DesignRoles.PrimarySolidForeground, Part = DesignParts.Content,
-    State = DesignStates.Pressed, WhenFalse = nameof(PressMoves))]
+    State = DesignStates.Pressed, WhenFalse = nameof(PressMoves),
+    Setter = DesignSetters.Foreground, OwnerCondition = DesignConditions.PrimarySolid + DesignConditions.Pressed)]
 [ControlTokenRole(nameof(PressMoves), DesignRoles.ButtonPressMoves, State = DesignStates.Pressed, WhenTrue = nameof(PressMoves))]
 [ControlTokenRole(nameof(DefaultBorderColorDisabled), DesignRoles.DefaultOutlinedBorder, State = DesignStates.Disabled,
     WhenFalse = nameof(DisabledByOpacity))]
 [ControlTokenRole(nameof(DisabledOpacity), DesignRoles.ButtonOpacity, State = DesignStates.Disabled,
     WhenTrue = nameof(DisabledByOpacity), Unit = DesignUnits.Ratio)]
-[ControlTokenRole(nameof(ContentFontSize), DesignRoles.TextFontSize, Part = DesignParts.Content, State = DesignStates.SizeTypeMiddle, Unit = DesignUnits.Dip)]
-[ControlTokenRole(nameof(ContentFontSizeSM), DesignRoles.TextFontSize, Part = DesignParts.Content, State = DesignStates.SizeTypeSmall, Unit = DesignUnits.Dip)]
-[ControlTokenRole(nameof(ContentFontSizeLG), DesignRoles.TextFontSize, Part = DesignParts.Content, State = DesignStates.SizeTypeLarge, Unit = DesignUnits.Dip)]
+[ControlTokenRole(nameof(ContentFontSize), DesignRoles.TextFontSize, Part = DesignParts.Content, State = DesignStates.SizeTypeMiddle, Unit = DesignUnits.Dip,
+    Setter = DesignSetters.FontSize, OwnerCondition = DesignConditions.Middle)]
+[ControlTokenRole(nameof(ContentFontSizeSM), DesignRoles.TextFontSize, Part = DesignParts.Content, State = DesignStates.SizeTypeSmall, Unit = DesignUnits.Dip,
+    Setter = DesignSetters.FontSize, OwnerCondition = DesignConditions.Small)]
+[ControlTokenRole(nameof(ContentFontSizeLG), DesignRoles.TextFontSize, Part = DesignParts.Content, State = DesignStates.SizeTypeLarge, Unit = DesignUnits.Dip,
+    Setter = DesignSetters.FontSize, OwnerCondition = DesignConditions.Large)]
 [ControlTokenRole(nameof(OnlyIconSize), DesignRoles.IconOnlyLoadingSize, Part = DesignParts.Icon, State = DesignStates.SizeTypeMiddle, Unit = DesignUnits.Dip)]
 [ControlTokenRole(nameof(OnlyIconSizeSM), DesignRoles.IconOnlyLoadingSize, Part = DesignParts.Icon, State = DesignStates.SizeTypeSmall, Unit = DesignUnits.Dip)]
 [ControlTokenRole(nameof(OnlyIconSizeLG), DesignRoles.IconOnlyLoadingSize, Part = DesignParts.Icon, State = DesignStates.SizeTypeLarge, Unit = DesignUnits.Dip)]

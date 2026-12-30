@@ -8,9 +8,12 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 [ControlDesignToken]
 #if ATOMUI_AGENT_DOCS
-[ControlTokenRole(nameof(InputFontSize), DesignRoles.TextFontSize, Part = DesignParts.Input, State = DesignStates.PresetMiddle, Unit = DesignUnits.Dip)]
-[ControlTokenRole(nameof(InputFontSizeSM), DesignRoles.TextFontSize, Part = DesignParts.Input, State = DesignStates.PresetSmall, Unit = DesignUnits.Dip)]
-[ControlTokenRole(nameof(InputFontSizeLG), DesignRoles.TextFontSize, Part = DesignParts.Input, State = DesignStates.PresetLarge, Unit = DesignUnits.Dip)]
+[ControlTokenRole(nameof(InputFontSize), DesignRoles.TextFontSize, Part = DesignParts.Input, State = DesignStates.PresetMiddle, Unit = DesignUnits.Dip,
+    Setter = DesignSetters.TextFontSize, OwnerCondition = DesignConditions.PresetMiddle)]
+[ControlTokenRole(nameof(InputFontSizeSM), DesignRoles.TextFontSize, Part = DesignParts.Input, State = DesignStates.PresetSmall, Unit = DesignUnits.Dip,
+    Setter = DesignSetters.TextFontSize, OwnerCondition = DesignConditions.PresetSmall)]
+[ControlTokenRole(nameof(InputFontSizeLG), DesignRoles.TextFontSize, Part = DesignParts.Input, State = DesignStates.PresetLarge, Unit = DesignUnits.Dip,
+    Setter = DesignSetters.TextFontSize, OwnerCondition = DesignConditions.PresetLarge)]
 #endif
 public sealed partial class LineEditToken : AbstractControlDesignToken
 {

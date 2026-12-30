@@ -9,6 +9,15 @@ namespace AtomUI.Desktop.Controls;
 /// of its areas, and the size and colors of the status image.
 /// </summary>
 [ControlDesignToken]
+#if ATOMUI_AGENT_DOCS
+[ControlTokenRole(nameof(StatusImageMargin), DesignRoles.IconMargin, Part = DesignParts.Icon, Unit = DesignUnits.Dip)]
+[ControlTokenRole(nameof(HeaderFontSize), DesignRoles.TitleFontSize, Part = DesignParts.Title, Unit = DesignUnits.Dip)]
+[ControlTokenRole(nameof(HeaderMargin), DesignRoles.TitleMargin, Part = DesignParts.Title, Unit = DesignUnits.Dip)]
+[ControlTokenRole(nameof(SubHeaderFontSize), DesignRoles.SubTitleFontSize, Part = DesignParts.SubTitle, Unit = DesignUnits.Dip)]
+[ControlTokenRole(nameof(ExtraMargin), DesignRoles.ExtraMargin, Part = DesignParts.Extra, Unit = DesignUnits.Dip)]
+[ControlTokenRole(nameof(ContentMargin), DesignRoles.BodyMargin, Part = DesignParts.Body, Unit = DesignUnits.Dip)]
+[ControlTokenRole(nameof(ContentPadding), DesignRoles.BodyPadding, Part = DesignParts.Body, Unit = DesignUnits.Dip)]
+#endif
 public sealed partial class ResultToken : AbstractControlDesignToken
 {
 

@@ -123,8 +123,8 @@ ListBoxToken	ItemPaddingLG	components	item.padding	item	SizeType=Large	DIP	Paddi
 ListBoxToken	ItemPadding	components	item.padding	item	SizeType=Middle	DIP	Padding		[SizeType=Middle]
 ListBoxToken	ItemPaddingSM	components	item.padding	item	SizeType=Small	DIP	Padding		[SizeType=Small]
 ListViewToken	GroupHeaderColor	components	group.foreground	groupHeader
-ListViewToken	ItemHoverBgColor	components	item.background	item	hover		Background			:pointerover:not(:selected):not(:disabled)
-ListViewToken	ItemSelectedBgColor	components	item.background	item	selected		Background			:selected:not(:disabled)
+ListViewToken	ItemHoverBgColor	components	item.background	item	hover		Background			[IsSelected=False]:pointerover:not(:disabled)
+ListViewToken	ItemSelectedBgColor	components	item.background	item	selected		Background			[IsSelected=True]:not(:disabled)
 MentionsToken	OptionSelectedColor	components	option.foreground	popup.listItem	selected		Foreground		:candidateopen:not(:disabled)	[IsSelected=True][IsEnabled=True]
 MentionsToken	PopupContentPadding	components	popup.padding	popup.root	open	DIP	Padding		:candidateopen
 NumericUpDownToken	HandleActiveBg	components	spinner.background		pressed

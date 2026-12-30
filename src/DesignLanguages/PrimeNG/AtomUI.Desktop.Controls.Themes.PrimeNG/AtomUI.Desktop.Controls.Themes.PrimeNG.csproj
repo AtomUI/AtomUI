@@ -4,7 +4,7 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <RootNamespace>AtomUI.Desktop.Controls.Themes.PrimeNG</RootNamespace>
-        <Description>The Ant Design values of the desktop controls (AtomUI.Desktop.Controls).</Description>
+        <Description>The PrimeNG values of the desktop controls (AtomUI.Desktop.Controls).</Description>
     </PropertyGroup>
     <ItemGroup>
         <PackageReference Include="Avalonia" />

@@ -14,6 +14,7 @@ internal static class TargetMarkConstants
     public const string LanguageDesignTokenAttribute = "AtomUI.Theme.DesignTokens.LanguageDesignTokenAttribute";
     public const string LanguageDesignToken = "AtomUI.Theme.DesignTokens.LanguageDesignToken";
     public const string DesignLanguageAttribute = "AtomUI.Theme.Languages.DesignLanguageAttribute";
+    public const string DesignLanguageThemePackageAttribute = "AtomUI.Theme.Languages.DesignLanguageThemePackageAttribute";
     public const string DesignLanguageBase = "AtomUI.Theme.Languages.DesignLanguage`1";
     public const string ControlTokenRuleAttribute = "AtomUI.Theme.Languages.ControlTokenRuleAttribute";
     public const string ControlTokenRuleInterface = "AtomUI.Theme.Languages.IControlTokenRule`2";

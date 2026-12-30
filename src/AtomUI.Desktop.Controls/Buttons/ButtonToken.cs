@@ -18,11 +18,19 @@ namespace AtomUI.Desktop.Controls;
 [ControlTokenRole(nameof(DefaultHoverBorderColor), DesignRoles.DefaultOutlinedBorder, State = DesignStates.Hover)]
 [ControlTokenRole(nameof(DefaultHoverColor), DesignRoles.DefaultOutlinedForeground, Part = DesignParts.Content, State = DesignStates.Hover)]
 [ControlTokenRole(nameof(PrimaryHoverColor), DesignRoles.PrimarySolidForeground, Part = DesignParts.Content, State = DesignStates.Hover)]
-[ControlTokenRole(nameof(DefaultActiveBg), DesignRoles.DefaultOutlinedBackground, State = DesignStates.Pressed)]
-[ControlTokenRole(nameof(DefaultActiveBorderColor), DesignRoles.DefaultOutlinedBorder, State = DesignStates.Pressed)]
-[ControlTokenRole(nameof(DefaultActiveColor), DesignRoles.DefaultOutlinedForeground, Part = DesignParts.Content, State = DesignStates.Pressed)]
-[ControlTokenRole(nameof(PrimaryActiveColor), DesignRoles.PrimarySolidForeground, Part = DesignParts.Content, State = DesignStates.Pressed)]
-[ControlTokenRole(nameof(DefaultBorderColorDisabled), DesignRoles.DefaultOutlinedBorder, State = DesignStates.Disabled)]
+[ControlTokenRole(nameof(DefaultActiveBg), DesignRoles.DefaultOutlinedBackground, State = DesignStates.Pressed,
+    WhenFalse = nameof(PressMoves))]
+[ControlTokenRole(nameof(DefaultActiveBorderColor), DesignRoles.DefaultOutlinedBorder, State = DesignStates.Pressed,
+    WhenFalse = nameof(PressMoves))]
+[ControlTokenRole(nameof(DefaultActiveColor), DesignRoles.DefaultOutlinedForeground, Part = DesignParts.Content,
+    State = DesignStates.Pressed, WhenFalse = nameof(PressMoves))]
+[ControlTokenRole(nameof(PrimaryActiveColor), DesignRoles.PrimarySolidForeground, Part = DesignParts.Content,
+    State = DesignStates.Pressed, WhenFalse = nameof(PressMoves))]
+[ControlTokenRole(nameof(PressMoves), DesignRoles.ButtonPressMoves, State = DesignStates.Pressed, WhenTrue = nameof(PressMoves))]
+[ControlTokenRole(nameof(DefaultBorderColorDisabled), DesignRoles.DefaultOutlinedBorder, State = DesignStates.Disabled,
+    WhenFalse = nameof(DisabledByOpacity))]
+[ControlTokenRole(nameof(DisabledOpacity), DesignRoles.ButtonOpacity, State = DesignStates.Disabled,
+    WhenTrue = nameof(DisabledByOpacity), Unit = DesignUnits.Ratio)]
 [ControlTokenRole(nameof(ContentFontSize), DesignRoles.TextFontSize, Part = DesignParts.Content, State = DesignStates.SizeTypeMiddle, Unit = DesignUnits.Dip)]
 [ControlTokenRole(nameof(ContentFontSizeSM), DesignRoles.TextFontSize, Part = DesignParts.Content, State = DesignStates.SizeTypeSmall, Unit = DesignUnits.Dip)]
 [ControlTokenRole(nameof(ContentFontSizeLG), DesignRoles.TextFontSize, Part = DesignParts.Content, State = DesignStates.SizeTypeLarge, Unit = DesignUnits.Dip)]

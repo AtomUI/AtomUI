@@ -14,4 +14,13 @@
         <ProjectReference Include="../../../AtomUI.Generator/AtomUI.Generator.csproj"
                           OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
     </ItemGroup>
+    <!-- One product snapshot entry point. These references exist only in the isolated,
+         non-packable documentation build, never in the Ant Design value package. -->
+    <ItemGroup Condition="'$(AtomUIAgentDocsBuild)' == 'true'">
+        <Compile Include="../../BuiltInDesktopSnapshot.cs" Link="BuiltInDesktopSnapshot.cs" />
+        <ProjectReference Include="../../PrimeNG/AtomUI.DesignLanguages.PrimeNG/AtomUI.DesignLanguages.PrimeNG.csproj" PrivateAssets="all" />
+        <ProjectReference Include="../../PrimeNG/AtomUI.Desktop.Controls.DataGrid.Themes.PrimeNG/AtomUI.Desktop.Controls.DataGrid.Themes.PrimeNG.csproj" PrivateAssets="all" />
+        <ProjectReference Include="../../Shadcn/AtomUI.DesignLanguages.Shadcn/AtomUI.DesignLanguages.Shadcn.csproj" PrivateAssets="all" />
+        <ProjectReference Include="../../Shadcn/AtomUI.Desktop.Controls.DataGrid.Themes.Shadcn/AtomUI.Desktop.Controls.DataGrid.Themes.Shadcn.csproj" PrivateAssets="all" />
+    </ItemGroup>
 </Project>

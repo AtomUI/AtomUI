@@ -57,7 +57,7 @@ internal sealed class RegistrationModelBuilder
     private (RegistrationType Type, RegistrationType Token)? BindDesignLanguage()
     {
         var declaration = _compilation.Assembly.GetAttributes().FirstOrDefault(attribute =>
-            attribute.AttributeClass?.ToDisplayString() == "AtomUI.Theme.Languages.DesignLanguageThemePackageAttribute");
+            attribute.AttributeClass?.ToDisplayString() == TargetMarkConstants.DesignLanguageThemePackageAttribute);
         if (declaration is null)
         {
             return null;

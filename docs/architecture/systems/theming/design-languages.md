@@ -436,7 +436,10 @@ Agent Docs 的 K29 设计页按产品版本和设计语言分别生成。页面�
 - **声明视觉角色。** 在公开的全局 Token 属性上用 `DesignTokenRole` 标明章节、角色和可选状态或单位。使用 `DesignSections`、`DesignRoles`、`DesignStates`、`DesignParts` 和 `DesignUnits` 中的编译期常量。单个控件角色标在具体 Token 类上，例如 `[ControlTokenRole(nameof(OptionSelectedBg), DesignRoles.OptionBackground, Part = DesignParts.PopupListItem, State = DesignStates.Selected)]`。继承成员仍保留原属性的声明 ID，部件只归属于当前控件。
 - **核对部件与状态。** 对照实际模板或代码确认用途。只有同一控件公开的 `SemanticPart` 才能作为 `Part`。控件整体样式省略部件。已有 `ControlTokenSurface` 的前景和背景属于同一部件时，可以在文档构建中补充 `Part`。只收录显式声明的状态和本集合中的非预留字段。例如 `ToggleSwitchToken.CheckedTrack` 使用全局前景，快照只绑定控件自身的背景字段。
 - **生成并核对声明。** `AtomUI.Generator` 输出程序集契约以及按声明符号 ID 登记的 `GeneratedDesignRoles.Collect`。提取器独立解析属性、控件归属和公开资源，合并时逐项核对同一构建的快照。给角色增加状态时，只有该状态关联的 Token 可以提供对应数值。
-- **求值。** 内置 AntDesign 的入口 `AntDesignDesktopSnapshot.Export` 位于已引用桌面控件和 DataGrid 的 AntDesign 取值包。语言包本身保持与控件解耦。入口显式注册控件、语言和取值包，列出默认样式下桌面形态的浅色、深色及两种密度。Core 的 `DesignTokenSnapshot.Export` 对每个组合执行启动编译，从最终全局槽位和控件自身槽位读取值。这里没有对移动端或命名主题取样。
+- **按已求值的行为选择角色。** 条件绑定用 `WhenTrue` 或 `WhenFalse` 引用同一控件的布尔 Token。每个组合都读取编译后的实际值。以 Button 为例，`PressMoves` 生效时，默认按下反馈采用位移，显式指定的按下颜色属于覆盖。启用 `DisabledByOpacity` 时使用 `DisabledOpacity`。仅当对应分支生效时才把这些用途加入设计页。Token 表中有一个计算值，并不表示每种样式都使用它。
+- **求值。** [内置语言快照入口](../../../../src/DesignLanguages/BuiltInDesktopSnapshot.cs)由 DataGrid 的 AntDesign 取值包在文档构建中编译。该入口显式注册 AntDesign、PrimeNG、Shadcn 及各自的桌面与 DataGrid 取值包。普通构建不引用其他设计语言。Core 的 `DesignTokenSnapshot.Export` 对每个请求执行启动编译，验证返回的语言和变体，再读取全局槽位与控件自有槽位。任一组合失败时整份快照失败。
+
+内置语言只取桌面形态的默认主题，逐个读取注册的样式和密度并求值浅色、深色。默认样式来自各语言的 `Axes.DefaultStyle`，优先列出。AntDesign 保留既有的 `day`、`night`、`day-compact`、`night-compact`。其他语言在这些 ID 前加语言目录键和样式，例如 `prime-ng-aura-day`、`shadcn-nova-night-compact`。变体归属以快照中的维度和每个语言记录的 `variantIds` 为准。移动端、命名主题及用户种子覆盖不在此次范围内。语言内部的派生值不作为全局或控件资源输出。
 
 新增语言的取值入口需要提供稳定的包 ID、目录键和实际求值的变体，并注册对应的控件角色表。每个取值产品只声明一个快照入口。`agent-docs.json` 选择参与构建的工程和程序集，所有数值均来自编译结果。
 

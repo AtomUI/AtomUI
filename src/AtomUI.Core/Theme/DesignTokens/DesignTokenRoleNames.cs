@@ -23,6 +23,8 @@ internal static class DesignRoles
     internal const string BorderPrimary = "border.primary";
     internal const string BorderSecondary = "border.secondary";
     internal const string BorderWidth = "border.width";
+    internal const string ButtonOpacity = "button.opacity";
+    internal const string ButtonPressMoves = "button.pressMoves";
     internal const string CellWidth = "cell.width";
     internal const string ContainerBackground = "container.background";
     internal const string ControlHeight = "control.height";

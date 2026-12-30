@@ -4,7 +4,7 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <RootNamespace>AtomUI.Controls.Themes.PrimeNG</RootNamespace>
-        <Description>The Ant Design values of the controls shared by every idiom (AtomUI.Controls).</Description>
+        <Description>The PrimeNG values of the controls shared by every idiom (AtomUI.Controls).</Description>
     </PropertyGroup>
     <ItemGroup>
         <PackageReference Include="Avalonia" />

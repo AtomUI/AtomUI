@@ -35,6 +35,16 @@ public sealed class ControlTokenRoleAttribute(string token, string role) : Attri
     public string? State { get; set; }
 
     /// <summary>
+    /// Gets or sets the Boolean Own Token that must be true for this role to be active in the baseline.
+    /// </summary>
+    public string? WhenTrue { get; set; }
+
+    /// <summary>
+    /// Gets or sets the Boolean Own Token that must be false for this role to be active in the baseline.
+    /// </summary>
+    public string? WhenFalse { get; set; }
+
+    /// <summary>
     /// Gets or sets the unit of the declared value without converting it.
     /// </summary>
     public string? Unit { get; set; }

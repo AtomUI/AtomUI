@@ -6,7 +6,9 @@
     "src/AtomUI.Desktop.Controls.ColorPicker/AtomUI.Desktop.Controls.ColorPicker.csproj",
     "src/AtomUI.Desktop.Controls.DataGrid/AtomUI.Desktop.Controls.DataGrid.csproj",
     "src/AtomUI.Desktop.Controls.Extras/AtomUI.Desktop.Controls.Extras.csproj",
-    "src/DesignLanguages/AntDesign/AtomUI.Desktop.Controls.DataGrid.Themes.AntDesign/AtomUI.Desktop.Controls.DataGrid.Themes.AntDesign.csproj"
+    "src/DesignLanguages/AntDesign/AtomUI.Desktop.Controls.DataGrid.Themes.AntDesign/AtomUI.Desktop.Controls.DataGrid.Themes.AntDesign.csproj",
+    "src/DesignLanguages/PrimeNG/AtomUI.Desktop.Controls.DataGrid.Themes.PrimeNG/AtomUI.Desktop.Controls.DataGrid.Themes.PrimeNG.csproj",
+    "src/DesignLanguages/Shadcn/AtomUI.Desktop.Controls.DataGrid.Themes.Shadcn/AtomUI.Desktop.Controls.DataGrid.Themes.Shadcn.csproj"
   ],
   "targetFramework": "net10.0",
   "products": [
@@ -25,7 +27,15 @@
         "AtomUI.DesignLanguages.AntDesign",
         "AtomUI.Controls.Themes.AntDesign",
         "AtomUI.Desktop.Controls.Themes.AntDesign",
-        "AtomUI.Desktop.Controls.DataGrid.Themes.AntDesign"
+        "AtomUI.Desktop.Controls.DataGrid.Themes.AntDesign",
+        "AtomUI.DesignLanguages.PrimeNG",
+        "AtomUI.Controls.Themes.PrimeNG",
+        "AtomUI.Desktop.Controls.Themes.PrimeNG",
+        "AtomUI.Desktop.Controls.DataGrid.Themes.PrimeNG",
+        "AtomUI.DesignLanguages.Shadcn",
+        "AtomUI.Controls.Themes.Shadcn",
+        "AtomUI.Desktop.Controls.Themes.Shadcn",
+        "AtomUI.Desktop.Controls.DataGrid.Themes.Shadcn"
       ]
     }
   ]

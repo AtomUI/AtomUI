@@ -34,6 +34,7 @@ internal static class DesignTokenRoleWriter
         {
             Map("Theme.ContractVersion", "1");
             Map("Theme.SemanticPartAttribute", TargetMarkConstants.SemanticPartAttribute);
+            Map("Theme.LanguageThemePackageAttribute", TargetMarkConstants.DesignLanguageThemePackageAttribute);
             Map("Theme.GlobalTokenAttribute", TargetMarkConstants.GlobalDesignTokenAttribute);
             Map("Theme.ControlTokenAttribute", TargetMarkConstants.ControlDesignTokenAttribute);
             Map("Theme.TokenLayerAttribute", TargetMarkConstants.DesignTokenKindAttribute);
@@ -96,7 +97,8 @@ internal static class DesignTokenRoleWriter
                     var args = declaration.ConstructorArguments;
                     if (args.Length == 2 && args[0].Value is string member && args[1].Value is string role)
                     {
-                        Add(member, role, Named(declaration, "State"), Named(declaration, "Part"));
+                        Add(member, role, Named(declaration, "State"), Named(declaration, "Part"),
+                            Named(declaration, "WhenTrue"), Named(declaration, "WhenFalse"));
                     }
                 }
             }
@@ -127,7 +129,8 @@ internal static class DesignTokenRoleWriter
                 }
             }
 
-            void Add(string member, string role, string? state, string? part)
+            void Add(string member, string role, string? state, string? part,
+                string? whenTrue = null, string? whenFalse = null)
             {
                 if (!own.OwnTokenFacts.TryGetValue(member, out var fact) || fact.ReservedReason is not null)
                 {
@@ -144,9 +147,14 @@ internal static class DesignTokenRoleWriter
                         "T:" + own.GetFullyQualifiedTokenTypeName(), member, role };
                     calls.Append("        snapshot.AddControl(").Append(string.Join(", ", args.Select(Literal)))
                          .Append(", ").Append(state is null ? "null" : Literal(state)).Append(", ").Append(Literal(evidence));
-                    if (part is not null || state is null)
+                    if (part is not null || state is null || whenTrue is not null || whenFalse is not null)
                     {
                         calls.Append(", ").Append(part is null ? "null" : Literal(part));
+                    }
+                    if (whenTrue is not null || whenFalse is not null)
+                    {
+                        calls.Append(", ").Append(whenTrue is null ? "null" : Literal(whenTrue))
+                             .Append(", ").Append(whenFalse is null ? "null" : Literal(whenFalse));
                     }
                     calls.AppendLine(");");
                     break;

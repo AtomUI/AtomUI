@@ -50,6 +50,12 @@ public sealed class ControlTokenRoleAttribute(string token, string role) : Attri
     public string? PartCondition { get; set; }
 
     /// <summary>
+    /// Gets or sets a member of the enum accepted by the semantic style's State initializer.
+    /// The declaring style owns the selector, including any internal state used by the template.
+    /// </summary>
+    public object? StyleState { get; set; }
+
+    /// <summary>
     /// Gets or sets the Boolean Own Token that must be true for this role to be active in the baseline.
     /// </summary>
     public string? WhenTrue { get; set; }

@@ -11,14 +11,21 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 [ControlDesignToken]
 #if ATOMUI_AGENT_DOCS
+[ControlTokenRole(nameof(OptionFontSize), DesignRoles.TagFontSize, Part = DesignParts.Item, Unit = DesignUnits.Dip)]
+[ControlTokenRole(nameof(TreeItemMargin), DesignRoles.OptionMargin, Part = DesignParts.PopupListItem, Unit = DesignUnits.Dip)]
+[ControlTokenRole(nameof(TreeItemHeaderMargin), DesignRoles.OptionHeaderMargin, Part = DesignParts.PopupListItem, Unit = DesignUnits.Dip)]
 [ControlTokenRole(nameof(PopupContentPadding), DesignRoles.PopupPadding, Part = DesignParts.PopupRoot, Unit = DesignUnits.Dip)]
 [ControlTokenRole(nameof(MultipleItemBg), DesignRoles.TagBackground, Part = DesignParts.Item, State = DesignStates.Rest)]
 [ControlTokenRole(nameof(FilledMultipleItemBg), DesignRoles.TagBackground, Part = DesignParts.Item, State = DesignStates.StyleVariantFilled)]
 [ControlTokenRole(nameof(MultipleItemColorDisabled), DesignRoles.TagForeground, Part = DesignParts.Item, State = DesignStates.Disabled)]
-[ControlTokenRole(nameof(NodeHoverBg), DesignRoles.OptionBackground, Part = DesignParts.PopupListItem, State = DesignStates.Hover)]
-[ControlTokenRole(nameof(NodeHoverBg), DesignRoles.OptionBackground, Part = DesignParts.PopupListItem, State = DesignStates.KeyboardActive)]
-[ControlTokenRole(nameof(NodeSelectedBg), DesignRoles.OptionBackground, Part = DesignParts.PopupListItem, State = DesignStates.Selected)]
-[ControlTokenRole(nameof(NodeSelectedColor), DesignRoles.OptionForeground, Part = DesignParts.PopupListItem, State = DesignStates.Selected)]
+[ControlTokenRole(nameof(NodeHoverBg), DesignRoles.OptionBackground, Part = DesignParts.PopupListItem, State = DesignStates.Hover,
+    Setter = DesignSetters.NodeHoverBackground, StyleState = Theme.Styling.TreeSelectPopupItemState.Hover)]
+[ControlTokenRole(nameof(NodeHoverBg), DesignRoles.OptionBackground, Part = DesignParts.PopupListItem, State = DesignStates.KeyboardActive,
+    Setter = DesignSetters.NodeHoverBackground, StyleState = Theme.Styling.TreeSelectPopupItemState.KeyboardActive)]
+[ControlTokenRole(nameof(NodeSelectedBg), DesignRoles.OptionBackground, Part = DesignParts.PopupListItem, State = DesignStates.Selected,
+    Setter = DesignSetters.NodeSelectedBackground, StyleState = Theme.Styling.TreeSelectPopupItemState.Selected)]
+[ControlTokenRole(nameof(NodeSelectedColor), DesignRoles.OptionForeground, Part = DesignParts.PopupListItem, State = DesignStates.Selected,
+    Setter = DesignSetters.NodeSelectedForeground, StyleState = Theme.Styling.TreeSelectPopupItemState.Selected)]
 [ControlTokenRole(nameof(HeaderHeight), DesignRoles.OptionHeaderHeight, Part = DesignParts.PopupListItem, Unit = DesignUnits.Dip)]
 [ControlTokenRole(nameof(TreeItemHeaderPadding), DesignRoles.OptionHeaderPadding, Part = DesignParts.PopupListItem, Unit = DesignUnits.Dip)]
 #endif

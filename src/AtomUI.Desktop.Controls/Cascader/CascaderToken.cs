@@ -10,10 +10,18 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 [ControlDesignToken]
 #if ATOMUI_AGENT_DOCS
-[ControlTokenRole(nameof(OptionHoverBg), DesignRoles.OptionBackground, Part = DesignParts.PopupListItem, State = DesignStates.CandidateSelected)]
-[ControlTokenRole(nameof(OptionSelectedBg), DesignRoles.OptionBackground, Part = DesignParts.PopupListItem, State = DesignStates.Expanded)]
-[ControlTokenRole(nameof(OptionSelectedColor), DesignRoles.OptionForeground, Part = DesignParts.PopupListItem, State = DesignStates.Expanded)]
-[ControlTokenRole(nameof(OptionSelectedFontWeight), DesignRoles.OptionFontWeight, Part = DesignParts.PopupListItem, State = DesignStates.Expanded)]
+[ControlTokenRole(nameof(OptionFontSize), DesignRoles.TagFontSize, Part = DesignParts.Item, Unit = DesignUnits.Dip)]
+[ControlTokenRole(nameof(MultipleItemBg), DesignRoles.TagBackground, Part = DesignParts.Item, State = DesignStates.Rest)]
+[ControlTokenRole(nameof(FilledMultipleItemBg), DesignRoles.TagBackground, Part = DesignParts.Item, State = DesignStates.StyleVariantFilled)]
+[ControlTokenRole(nameof(MultipleItemColorDisabled), DesignRoles.TagForeground, Part = DesignParts.Item, State = DesignStates.Disabled)]
+[ControlTokenRole(nameof(OptionHoverBg), DesignRoles.OptionBackground, Part = DesignParts.PopupListItem, State = DesignStates.CandidateSelected,
+    Setter = DesignSetters.Background, StyleState = Theme.Styling.CascaderPopupItemState.Candidate)]
+[ControlTokenRole(nameof(OptionSelectedBg), DesignRoles.OptionBackground, Part = DesignParts.PopupListItem, State = DesignStates.Expanded,
+    Setter = DesignSetters.Background, StyleState = Theme.Styling.CascaderPopupItemState.Expanded)]
+[ControlTokenRole(nameof(OptionSelectedColor), DesignRoles.OptionForeground, Part = DesignParts.PopupListItem, State = DesignStates.Expanded,
+    Setter = DesignSetters.Foreground, StyleState = Theme.Styling.CascaderPopupItemState.Expanded)]
+[ControlTokenRole(nameof(OptionSelectedFontWeight), DesignRoles.OptionFontWeight, Part = DesignParts.PopupListItem, State = DesignStates.Expanded,
+    Setter = DesignSetters.FontWeight, StyleState = Theme.Styling.CascaderPopupItemState.Expanded)]
 [ControlTokenRole(nameof(OptionPadding), DesignRoles.OptionPadding, Part = DesignParts.PopupListItem, Unit = DesignUnits.Dip)]
 [ControlTokenRole(nameof(OptionMargin), DesignRoles.OptionMargin, Part = DesignParts.PopupListItem, Unit = DesignUnits.Dip)]
 [ControlTokenRole(nameof(HeaderHeight), DesignRoles.OptionMinHeight, Part = DesignParts.PopupListItem, Unit = DesignUnits.Dip)]

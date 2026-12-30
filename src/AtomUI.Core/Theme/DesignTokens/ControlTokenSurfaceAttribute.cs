@@ -49,5 +49,25 @@ public sealed class ControlTokenSurfaceAttribute(string name, string foreground,
     /// Omit this when the surface does not belong to a single part.
     /// </summary>
     public string? Part { get; set; }
+
+    /// <summary>
+    /// Gets or sets the semantic style state for the resting pair.
+    /// </summary>
+    public object? RestStyleState { get; set; }
+
+    /// <summary>
+    /// Gets or sets the semantic style state for the hovered pair.
+    /// </summary>
+    public object? HoverStyleState { get; set; }
+
+    /// <summary>
+    /// Gets or sets the public semantic setter for the foreground token.
+    /// </summary>
+    public string? ForegroundSetter { get; set; }
+
+    /// <summary>
+    /// Gets or sets the public semantic setter for the background token.
+    /// </summary>
+    public string? BackgroundSetter { get; set; }
 #endif
 }

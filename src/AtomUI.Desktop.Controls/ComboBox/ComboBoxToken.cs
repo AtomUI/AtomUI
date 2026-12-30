@@ -14,8 +14,10 @@ namespace AtomUI.Desktop.Controls;
 [ControlTokenRole(nameof(PopupContentPadding), DesignRoles.PopupPadding, Part = DesignParts.PopupRoot, Unit = DesignUnits.Dip)]
 [ControlTokenRole(nameof(ItemColor), DesignRoles.OptionForeground, Part = DesignParts.PopupListItem, State = DesignStates.Rest)]
 [ControlTokenRole(nameof(ItemBgColor), DesignRoles.OptionBackground, Part = DesignParts.PopupListItem, State = DesignStates.Rest)]
-[ControlTokenRole(nameof(ItemHoverColor), DesignRoles.OptionForeground, Part = DesignParts.PopupListItem, State = DesignStates.CandidateSelected)]
-[ControlTokenRole(nameof(ItemHoverBgColor), DesignRoles.OptionBackground, Part = DesignParts.PopupListItem, State = DesignStates.CandidateSelected)]
+[ControlTokenRole(nameof(ItemHoverColor), DesignRoles.OptionForeground, Part = DesignParts.PopupListItem, State = DesignStates.CandidateSelected,
+    Setter = DesignSetters.Foreground, StyleState = Theme.Styling.ComboBoxPopupItemState.Candidate)]
+[ControlTokenRole(nameof(ItemHoverBgColor), DesignRoles.OptionBackground, Part = DesignParts.PopupListItem, State = DesignStates.CandidateSelected,
+    Setter = DesignSetters.Background, StyleState = Theme.Styling.ComboBoxPopupItemState.Candidate)]
 [ControlTokenRole(nameof(ItemSelectedColor), DesignRoles.OptionForeground, Part = DesignParts.PopupListItem, State = DesignStates.Selected,
     Setter = DesignSetters.Foreground, PartCondition = DesignConditions.Selected + DesignConditions.Enabled)]
 [ControlTokenRole(nameof(ItemSelectedBgColor), DesignRoles.OptionBackground, Part = DesignParts.PopupListItem, State = DesignStates.Selected,

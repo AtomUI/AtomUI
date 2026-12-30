@@ -11,14 +11,20 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 [ControlDesignToken]
 #if ATOMUI_AGENT_DOCS
+[ControlTokenRole(nameof(OptionFontSize), DesignRoles.TagFontSize, Part = DesignParts.Item, Unit = DesignUnits.Dip)]
+[ControlTokenRole(nameof(OptionFontSize), DesignRoles.OptionFontSize, Part = DesignParts.PopupListItem, Unit = DesignUnits.Dip)]
 [ControlTokenRole(nameof(PopupContentPadding), DesignRoles.PopupPadding, Part = DesignParts.PopupRoot, Unit = DesignUnits.Dip)]
 [ControlTokenRole(nameof(MultipleItemBg), DesignRoles.TagBackground, Part = DesignParts.Item, State = DesignStates.Rest)]
 [ControlTokenRole(nameof(FilledMultipleItemBg), DesignRoles.TagBackground, Part = DesignParts.Item, State = DesignStates.StyleVariantFilled)]
 [ControlTokenRole(nameof(MultipleItemColorDisabled), DesignRoles.TagForeground, Part = DesignParts.Item, State = DesignStates.Disabled)]
-[ControlTokenRole(nameof(OptionActiveBg), DesignRoles.OptionBackground, Part = DesignParts.PopupListItem, State = DesignStates.ActiveCandidate)]
-[ControlTokenRole(nameof(OptionSelectedBg), DesignRoles.OptionBackground, Part = DesignParts.PopupListItem, State = DesignStates.Selected)]
-[ControlTokenRole(nameof(OptionSelectedColor), DesignRoles.OptionForeground, Part = DesignParts.PopupListItem, State = DesignStates.Selected)]
-[ControlTokenRole(nameof(OptionSelectedFontWeight), DesignRoles.OptionFontWeight, Part = DesignParts.PopupListItem, State = DesignStates.Selected)]
+[ControlTokenRole(nameof(OptionActiveBg), DesignRoles.OptionBackground, Part = DesignParts.PopupListItem, State = DesignStates.ActiveCandidate,
+    Setter = DesignSetters.Background, StyleState = Theme.Styling.SelectPopupItemState.ActiveCandidate)]
+[ControlTokenRole(nameof(OptionSelectedBg), DesignRoles.OptionBackground, Part = DesignParts.PopupListItem, State = DesignStates.Selected,
+    Setter = DesignSetters.Background, StyleState = Theme.Styling.SelectPopupItemState.Selected)]
+[ControlTokenRole(nameof(OptionSelectedColor), DesignRoles.OptionForeground, Part = DesignParts.PopupListItem, State = DesignStates.Selected,
+    Setter = DesignSetters.Foreground, StyleState = Theme.Styling.SelectPopupItemState.Selected)]
+[ControlTokenRole(nameof(OptionSelectedFontWeight), DesignRoles.OptionFontWeight, Part = DesignParts.PopupListItem, State = DesignStates.Selected,
+    Setter = DesignSetters.FontWeight, StyleState = Theme.Styling.SelectPopupItemState.Selected)]
 [ControlTokenRole(nameof(OptionHeight), DesignRoles.OptionMinHeight, Part = DesignParts.PopupListItem, Unit = DesignUnits.Dip)]
 [ControlTokenRole(nameof(OptionPadding), DesignRoles.OptionPadding, Part = DesignParts.PopupListItem, Unit = DesignUnits.Dip)]
 [ControlTokenRole(nameof(OptionBorderRadius), DesignRoles.OptionRadius, Part = DesignParts.PopupListItem, Unit = DesignUnits.Dip)]

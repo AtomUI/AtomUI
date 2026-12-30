@@ -10,6 +10,18 @@ namespace AtomUI.Desktop.Controls;
 /// <see cref="ListBoxItem" /> is token-owner transparent and reads them from the list that hosts it.
 /// </summary>
 [ControlDesignToken]
+#if ATOMUI_AGENT_DOCS
+[ControlTokenRole(nameof(ItemHoverBgColor), DesignRoles.ItemBackground, Part = DesignParts.Item, State = DesignStates.Hover,
+    Setter = DesignSetters.Background, PartCondition = DesignConditions.Unselected + DesignConditions.Enabled + DesignConditions.Hover)]
+[ControlTokenRole(nameof(ItemSelectedBgColor), DesignRoles.ItemBackground, Part = DesignParts.Item, State = DesignStates.Selected,
+    Setter = DesignSetters.Background, PartCondition = DesignConditions.Selected + DesignConditions.Enabled)]
+[ControlTokenRole(nameof(ItemPaddingSM), DesignRoles.ItemPadding, Part = DesignParts.Item, State = DesignStates.SizeTypeSmall, Unit = DesignUnits.Dip,
+    Setter = DesignSetters.Padding, OwnerCondition = DesignConditions.Small)]
+[ControlTokenRole(nameof(ItemPadding), DesignRoles.ItemPadding, Part = DesignParts.Item, State = DesignStates.SizeTypeMiddle, Unit = DesignUnits.Dip,
+    Setter = DesignSetters.Padding, OwnerCondition = DesignConditions.Middle)]
+[ControlTokenRole(nameof(ItemPaddingLG), DesignRoles.ItemPadding, Part = DesignParts.Item, State = DesignStates.SizeTypeLarge, Unit = DesignUnits.Dip,
+    Setter = DesignSetters.Padding, OwnerCondition = DesignConditions.Large)]
+#endif
 public sealed partial class ListBoxToken : AbstractControlDesignToken
 {
     

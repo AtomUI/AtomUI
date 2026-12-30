@@ -27,6 +27,8 @@ internal static class DesignRoles
     internal const string BorderWidth = "border.width";
     internal const string ButtonOpacity = "button.opacity";
     internal const string ButtonPressMoves = "button.pressMoves";
+    internal const string CellFontSize = "cell.fontSize";
+    internal const string CellPadding = "cell.padding";
     internal const string CellWidth = "cell.width";
     internal const string CloseIconSize = "close.iconSize";
     internal const string ContainerBackground = "container.background";
@@ -49,12 +51,17 @@ internal static class DesignRoles
     internal const string ElevatedBackground = "elevated.background";
     internal const string ExtraForeground = "extra.foreground";
     internal const string ExtraMargin = "extra.margin";
+    internal const string FooterBackground = "footer.background";
+    internal const string FooterFontSize = "footer.fontSize";
+    internal const string FooterForeground = "footer.foreground";
+    internal const string FooterPadding = "footer.padding";
     internal const string GlyphForeground = "glyph.foreground";
     internal const string GlyphSize = "glyph.size";
     internal const string HandleBackground = "handle.background";
     internal const string HeaderBackground = "header.background";
     internal const string HeaderFontSize = "header.fontSize";
     internal const string HeaderFontWeight = "header.fontWeight";
+    internal const string HeaderForeground = "header.foreground";
     internal const string HeaderMinHeight = "header.minHeight";
     internal const string HeaderPadding = "header.padding";
     internal const string Heading1Size = "heading1.size";
@@ -75,9 +82,11 @@ internal static class DesignRoles
     internal const string LayoutBackground = "layout.background";
     internal const string MarkForeground = "mark.foreground";
     internal const string OptionBackground = "option.background";
+    internal const string OptionFontSize = "option.fontSize";
     internal const string OptionFontWeight = "option.fontWeight";
     internal const string OptionForeground = "option.foreground";
     internal const string OptionHeaderHeight = "option.headerHeight";
+    internal const string OptionHeaderMargin = "option.headerMargin";
     internal const string OptionHeaderPadding = "option.headerPadding";
     internal const string OptionMargin = "option.margin";
     internal const string OptionMinHeight = "option.minHeight";
@@ -91,6 +100,7 @@ internal static class DesignRoles
     internal const string PaddingXl = "padding.xl";
     internal const string PaddingXs = "padding.xs";
     internal const string PaddingXxs = "padding.xxs";
+    internal const string PaginationMargin = "pagination.margin";
     internal const string PopupPadding = "popup.padding";
     internal const string PrimaryBorder = "primary.border";
     internal const string PrimaryFill = "primary.fill";
@@ -105,6 +115,8 @@ internal static class DesignRoles
     internal const string ResizeHandleSize = "resizeHandle.size";
     internal const string ResizeHandleStroke = "resizeHandle.stroke";
     internal const string RightAddOnPadding = "rightAddOn.padding";
+    internal const string RowBackground = "row.background";
+    internal const string SectionRadius = "section.radius";
     internal const string ShadowLevel1 = "shadow.level1";
     internal const string ShadowLevel2 = "shadow.level2";
     internal const string ShadowLevel3 = "shadow.level3";
@@ -119,6 +131,7 @@ internal static class DesignRoles
     internal const string StrongWeight = "strong.weight";
     internal const string SubTitleFontSize = "subTitle.fontSize";
     internal const string TagBackground = "tag.background";
+    internal const string TagFontSize = "tag.fontSize";
     internal const string TagForeground = "tag.foreground";
     internal const string TextFontSize = "text.fontSize";
     internal const string TextOnSolid = "text.onSolid";
@@ -170,6 +183,7 @@ internal static class DesignStates
 internal static class DesignParts
 {
     internal const string Body = "body";
+    internal const string BodyCell = "body.cell";
     internal const string BodyRow = "body.row";
     internal const string Cell = "cell";
     internal const string Close = "close";
@@ -177,7 +191,10 @@ internal static class DesignParts
     internal const string DecreaseButton = "decreaseButton";
     internal const string Description = "description";
     internal const string Extra = "extra";
+    internal const string Footer = "footer";
     internal const string Header = "header";
+    internal const string HeaderCell = "header.cell";
+    internal const string HeaderWrapper = "header.wrapper";
     internal const string Icon = "icon";
     internal const string IncreaseButton = "increaseButton";
     internal const string Indicator = "indicator";
@@ -185,9 +202,11 @@ internal static class DesignParts
     internal const string Item = "item";
     internal const string ItemIcon = "itemIcon";
     internal const string Label = "label";
+    internal const string PaginationRoot = "pagination.root";
     internal const string PopupListItem = "popup.listItem";
     internal const string PopupRoot = "popup.root";
     internal const string Rail = "rail";
+    internal const string Section = "section";
     internal const string SubTitle = "subTitle";
     internal const string Title = "title";
     internal const string Track = "track";
@@ -232,10 +251,14 @@ internal static class DesignSetters
     internal const string Background = "Background";
     internal const string DotSize = "DotSize";
     internal const string FontSize = "FontSize";
+    internal const string FontWeight = "FontWeight";
     internal const string Foreground = "Foreground";
     internal const string IndicatorSize = "IndicatorSize";
     internal const string Margin = "Margin";
     internal const string MinHeight = "MinHeight";
+    internal const string NodeHoverBackground = "atom:TreeSelectPopupListItemStyle.NodeHoverBackground";
+    internal const string NodeSelectedBackground = "atom:TreeSelectPopupListItemStyle.NodeSelectedBackground";
+    internal const string NodeSelectedForeground = "atom:TreeSelectPopupListItemStyle.NodeSelectedForeground";
     internal const string Padding = "Padding";
     internal const string TextFontSize = "TextElement.FontSize";
     internal const string Width = "Width";

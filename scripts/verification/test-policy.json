@@ -339,6 +339,11 @@
       "tests": ["tests/AtomUI.Generator.Tests/BuildInfrastructure/ReflectionBoundaryTests.cs"]
     },
     {
+      "id": "agent-docs-design-roles",
+      "changes": ["src/AgentDocs/*.design-roles.md"],
+      "tests": ["tests/AtomUI.Generator.Tests/TokenResourceKeyGeneratorTests.cs"]
+    },
+    {
       "id": "catalog-inventory",
       "changes": ["src/**/*.xlf"],
       "tests": ["tests/AtomUI.OfficialPackages.Tests/Localization/OfficialCatalogCoverageTests.cs"]

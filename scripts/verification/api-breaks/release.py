@@ -206,7 +206,37 @@ def check_sources(review, path):
     require(not failures, "Sources changed after the review.\n" + "\n".join(failures))
 
 
+def check_changelog_links():
+    """Check all published guide pairs, including previews and releases before the API manifest."""
+    def versions(suffix):
+        return {path.name.removesuffix(suffix) for path in DOCS.glob("*" + suffix) if path.is_file()}
+
+    english = versions("-api-changes.md")
+    chinese = versions("-api-changes.zh-CN.md")
+    require(english == chinese, f"Missing English guides: {sorted(chinese - english)}, "
+            f"missing Chinese guides: {sorted(english - chinese)}")
+
+    for name in ("CHANGELOG.md", "CHANGELOG.zh-CN.md"):
+        text = (ROOT / name).read_text(encoding="utf-8")
+        parts = re.split(r"^## (.+?)[ \t]*$", text, flags=re.M)
+        entries = unique(zip(parts[1::2], parts[2::2]))
+        missing = english - entries.keys()
+        require(not missing, f"{name}: missing versions with migration guides: {sorted(missing)}")
+        for number, body in entries.items():
+            lines = body.strip().splitlines()
+            links = [line for line in lines if line.lstrip().startswith("📖 [Migration Guide]")]
+            if number not in english:
+                require(not links, f"{name} {number}: migration shortcut without guide files")
+                continue
+            expected = (f"📖 [Migration Guide](docs/releases/{number}-api-changes.md) · "
+                        f"[中文迁移指南](docs/releases/{number}-api-changes.zh-CN.md)")
+            require(links == [expected] and re.fullmatch(r"`\d{4}-\d{2}-\d{2}`", lines[0])
+                    and lines[1:4] == ["", expected, ""],
+                    f"{name} {number}: expected one migration shortcut after the date:\n{expected}")
+
+
 def check_guides(target, keys):
+    check_changelog_links()
     if not keys:
         return
     for language in ("", ".zh-CN"):

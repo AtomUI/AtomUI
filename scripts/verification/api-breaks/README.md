@@ -11,7 +11,9 @@
    `commit` 填基线标签指向的完整 SHA。`rules` 只写客户需要的动作。`comparison`、`reviewed` 与 `sources` 初始均为 `{}`。
    涉及多个升级起点时分别给出比较结果。基线及目标包清单由对应版本的 `NuGetPackageProjects.ps1` 提供。
 2. 确认 [发布审计](../../../docs/engineering/workflows/release-preparation.md)中的运行时、默认值、注册、资源、生成及部署风险。
-   给每个规则加上双语指南锚点，例如 `<a id="upload-admission"></a>`。先完成一次不推送的 Release 打包。
+   给每个规则加上双语指南锚点，例如 `<a id="upload-admission"></a>`。在两份 Changelog 中按
+   [快捷链接格式](../../../docs/engineering/contributing/changelog-guidelines.md#迁移指南快捷链接)链接两份指南，并在各条变更中链接具体章节。
+   先完成一次不推送的 Release 打包。
 3. 运行生成命令。每个基线独立保存证据，默认在 `.artifacts/api-breaks/`。传入 `--baseline-dir` 可指定含完整旧包的平面目录。
    未指定时依次查找 NuGet 缓存和 nuget.org。运行前应还原并构建当前 Release 配置，保留 SDK 比较所需引用。
 
@@ -28,7 +30,7 @@ python3 scripts/verification/api-breaks/release.py --packages .artifacts/candida
 4. 检查 `facts.jsonl` 中的补充事实。只有声明差异、资产、依赖、源码或退出的包等补充事实可经 `routes` 或包规则归类。按具体声明、`包名/事实种类`、包规则或包名路由的顺序核对。补充事实不能被排除。源码摘要只提示重新审核，行为、默认值和资源仍需主动核实。
 
 `sources` 按组记录产品源码的摘要，只用 Git 即可核对。源码在审核后又有改动时，下列命令列出需要重审的分组、文件和新摘要。
-Release 工作流在编译前先运行它。
+Release 工作流在编译前先运行它，同时检查所有版本的双语指南和 Changelog 快捷链接，并校验目标版本的规则锚点。
 
 ```sh
 python3 scripts/verification/api-breaks/release.py --sources-only

@@ -105,10 +105,15 @@
 ## 迁移文档门禁
 
 - 审计发现任意破坏性变更时，**必须**创建 `docs/releases/<version>-api-changes.md` 与
-  `docs/releases/<version>-api-changes.zh-CN.md`，写入 `docs/releases/overview.md`，并在 changelog 的
-  `Breaking Changes` 组链接该文件。
+  `docs/releases/<version>-api-changes.zh-CN.md`，写入 `docs/releases/overview.md`。
+- 在两份 Changelog 的版本日期下方各放一行[双语快捷链接](../contributing/changelog-guidelines.md#迁移指南快捷链接)，
+  直达该版本的中英文指南首页。各条破坏性变更保留对应语言的章节链接。
 - `Breaking Changes` 组中每一条都必须对应迁移文档中的一个章节。无法对应时，要么补章节，要么记录用户确认的豁免理由。
 - 审计未发现破坏性变更时不创建双语迁移指南，仍生成已核对的机器清单。
+
+发布工作流在编译前运行 `python3 scripts/verification/api-breaks/release.py --sources-only`，
+打包时通过 `-VerifyApiBreaks` 再次检查。检查覆盖所有已有指南的正式版和预览版，即使本次发布没有破坏性变更也会执行。
+缺少任一语言的指南、版本条目或快捷链接，以及入口重复、位置错误或目标不符，都会阻止发布。
 
 ## 发版全量范围
 
@@ -125,7 +130,7 @@ Gallery 独立发布，其测试不在默认项目集内，也不作为库的发
 - [ ] `build/Versions.props` 的 `AtomUIVersion` 是唯一版本来源，无散落硬编码
 - [ ] 中英文 README 四处版本一致，Release Notes 段落已按本版本重写
 - [ ] 中英文 CHANGELOG 同版本、同日期、同信息量，`Breaking Changes` 组在最前
-- [ ] 破坏性变更的迁移文档与 `overview.md` 链接齐备
+- [ ] 迁移文档与 `overview.md` 链接齐备，双语快捷链接检查通过，逐项核对了对应语言的章节链接
 - [ ] API Breaks 清单已生成，发布候选包重算结果与提交中的清单逐字节一致
 - [ ] 对照上一版本完成包 API 和包布局校验。按「有意破坏的处理」记录 API 破坏与基线策略，以及获准的包布局例外。
 - [ ] 默认项目集的全量回归通过（仅按用户明确要求额外包含端到端集成测试）

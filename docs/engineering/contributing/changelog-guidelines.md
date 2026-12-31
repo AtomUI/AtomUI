@@ -127,18 +127,34 @@ All notable changes to AtomUI are documented in this file.
 - 开发过程中的临时修复、实验性提交。
 - 对用户不可见、也不影响兼容性或维护风险的内部重构。
 
-## Breaking Changes
+## 迁移指南快捷链接
 
-破坏性变更必须放在版本最前面，并明确迁移方式。
+凡在 `docs/releases/` 提供迁移指南的版本，在两份 Changelog 的发布日期下方各放一行相同的双语入口。
+入口与日期、正文之间各留一个空行。链接指向该版本指南的开头，保留完整版本号，包括 `-preview.1` 等预发布后缀。
+没有指南的版本省略这一行。
 
 ```md
-## 7.0.0
+## 6.4.2
 
-`2026-xx-xx`
+`2026-12-30`
+
+📖 [Migration Guide](docs/releases/6.4.2-api-changes.md) · [中文迁移指南](docs/releases/6.4.2-api-changes.zh-CN.md)
 
 - Breaking Changes
-  - Theme: Rename `ControlDesignToken` to `AbstractControlDesignToken`. Custom token classes must update their base type.
-  - Packaging: Move DataGrid APIs to `AtomUI.Desktop.Controls.DataGrid`. Applications must reference the package explicitly.
+  - Five generated registration types have new names. Rebuild applications and extensions together. [Generated registrations](docs/releases/6.4.2-api-changes.md#generated-groups)
+```
+
+快捷链接供读者从头阅读指南。`Breaking Changes` 中的各项仍链接到对应语言的具体章节。
+自动检查范围和命令见[迁移文档门禁](../workflows/release-preparation.md#迁移文档门禁)。
+
+## Breaking Changes
+
+破坏性变更必须是快捷链接之后的第一组，明确迁移方式。以下示例只展示该组条目。
+
+```md
+- Breaking Changes
+  - Theme: Rename `ControlDesignToken` to `AbstractControlDesignToken`. Custom token classes must update their base type. [Token types](docs/releases/7.0.0-api-changes.md#token-types)
+  - Packaging: Move DataGrid APIs to `AtomUI.Desktop.Controls.DataGrid`. Applications must reference the package explicitly. [DataGrid package](docs/releases/7.0.0-api-changes.md#datagrid-package)
 ```
 
 Breaking change 不要只写“调整 API”，必须写清楚受影响范围和迁移动作。
@@ -166,6 +182,7 @@ NativeAOT、trimming、source generator、动态访问替代等变化必须在 C
 - 是否覆盖 release 范围内用户可见的 `feat`、`fix`、`perf`、`gallery`、`build`、`release` 变化。
 - 是否遗漏 AOT、trimming、source generator、包结构、目标框架相关兼容性变化。
 - Breaking changes 是否包含迁移说明。
+- 有迁移指南的版本是否在中英文日期下方各有一行双语快捷链接，且两条链接都指向本版指南首页。
 - 是否按控件或模块合并条目，而不是把 commit message 原样堆进去。
 - 是否有可追溯的 PR、issue、commit 或验证来源。
 - 英文和中文版本是否同步，是否存在版本、日期或条目遗漏。

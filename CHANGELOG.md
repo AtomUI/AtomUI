@@ -8,6 +8,8 @@ All notable changes to AtomUI are documented in this file.
 
 `2026-12-30`
 
+📖 [Migration Guide](docs/releases/6.4.2-api-changes.md) · [中文迁移指南](docs/releases/6.4.2-api-changes.zh-CN.md)
+
 - Breaking Changes
   - Five generated `ControlPackageGroup_*` types have new names. Rebuild applications and extensions together and republish trimmed and NativeAOT builds. [Generated registrations](docs/releases/6.4.2-api-changes.md#generated-groups)
   - Segmented items and the ComboBox input frame now handle left-button presses. Parent controls that monitor these presses should opt in to handled events. [Segmented](docs/releases/6.4.2-api-changes.md#segmented-press) · [ComboBox](docs/releases/6.4.2-api-changes.md#combo-box-press)
@@ -25,6 +27,8 @@ All notable changes to AtomUI are documented in this file.
 ## 6.4.1
 
 `2026-12-27`
+
+📖 [Migration Guide](docs/releases/6.4.1-api-changes.md) · [中文迁移指南](docs/releases/6.4.1-api-changes.zh-CN.md)
 
 - Breaking Changes
   - Generated `ControlPackageGroup_*` type names changed. Rebuild applications and extensions that reference them and republish trimmed and NativeAOT apps. [Generated registrations](docs/releases/6.4.1-api-changes.md#generated-groups)
@@ -49,6 +53,8 @@ All notable changes to AtomUI are documented in this file.
 ## 6.4.0
 
 `2026-12-24`
+
+📖 [Migration Guide](docs/releases/6.4.0-api-changes.md) · [中文迁移指南](docs/releases/6.4.0-api-changes.zh-CN.md)
 
 This release includes the changes listed under 6.4.0-preview.1 and 6.4.0-preview.2. The items below cover the upgrade from 6.3.5 and the changes made since preview.2.
 
@@ -87,6 +93,8 @@ This release includes the changes listed under 6.4.0-preview.1 and 6.4.0-preview
 
 `2026-12-22`
 
+📖 [Migration Guide](docs/releases/6.4.0-preview.2-api-changes.md) · [中文迁移指南](docs/releases/6.4.0-preview.2-api-changes.zh-CN.md)
+
 - Breaking Changes
   - TabControl and TabStrip now honor an explicit close permission on a data item. Omit `TabItemData.IsClosable` to follow the host. [Tab permissions](docs/releases/6.4.0-preview.2-api-changes.md#tabs)
   - Regenerate control, language and rule libraries. Review nullable API baselines for resource keys and registration methods. [Generated APIs](docs/releases/6.4.0-preview.2-api-changes.md#generated-api)
@@ -111,6 +119,8 @@ This release includes the changes listed under 6.4.0-preview.1 and 6.4.0-preview
 ## 6.4.0-preview.1
 
 `2026-12-20`
+
+📖 [Migration Guide](docs/releases/6.4.0-preview.1-api-changes.md) · [中文迁移指南](docs/releases/6.4.0-preview.1-api-changes.zh-CN.md)
 
 - Breaking Changes
   - Upgrade Avalonia, replace GalleryBase in custom galleries and rebuild compiled AXAML. [Packages and build](docs/releases/6.4.0-preview.1-api-changes.md#packages)
@@ -156,6 +166,8 @@ This release includes the changes listed under 6.4.0-preview.1 and 6.4.0-preview
 
 `2026-12-12`
 
+📖 [Migration Guide](docs/releases/6.3.5-api-changes.md) · [中文迁移指南](docs/releases/6.3.5-api-changes.zh-CN.md)
+
 - Breaking Changes
   - Migrate Upload to the control-owned file list, admission policy and transport API. [Migration guide](docs/releases/6.3.5-api-changes.md#upload)
   - Read completed tree loads through the node and handle recycled containers. Wait for the current options request before accessing the Select popup. [Migration guide](docs/releases/6.3.5-api-changes.md#trees-and-selectors)
@@ -181,6 +193,8 @@ This release includes the changes listed under 6.4.0-preview.1 and 6.4.0-preview
 
 `2026-12-09`
 
+📖 [Migration Guide](docs/releases/6.3.4-api-changes.md) · [中文迁移指南](docs/releases/6.3.4-api-changes.zh-CN.md)
+
 - Breaking Changes
   - Replace inline `NavMenu` with `SideNav` and horizontal `NavMenu` with `TopNav`. Migrate node types, events, tokens and Semantic PART styles. The legacy vertical flyout mode has no direct replacement. [Migration guide](docs/releases/6.3.4-api-changes.md#navigation)
   - Update custom GalleryBase sidebars to `IGallerySidebarNavHost` and rebuild code that consumes navigation nodes. [Migration guide](docs/releases/6.3.4-api-changes.md#gallerybase-sidebar)
@@ -202,6 +216,8 @@ This release includes the changes listed under 6.4.0-preview.1 and 6.4.0-preview
 
 `2026-12-07`
 
+📖 [Migration Guide](docs/releases/6.3.3-api-changes.md) · [中文迁移指南](docs/releases/6.3.3-api-changes.zh-CN.md)
+
 - Breaking Changes
   - Raise the minimum Avalonia version to 12.2.1. Update explicit and centrally managed Avalonia references before restoring and publishing. [Migration guide](docs/releases/6.3.3-api-changes.md#avalonia-1221)
   - Rebuild packages and apps that reference generated `ControlPackageGroup_*` types or carry precomputed registration data. Use the package registration entry points to avoid binding to generated names. [Migration guide](docs/releases/6.3.3-api-changes.md#generated-registration-types)
@@ -217,6 +233,8 @@ This release includes the changes listed under 6.4.0-preview.1 and 6.4.0-preview
 ## 6.3.2
 
 `2026-12-04`
+
+📖 [Migration Guide](docs/releases/6.3.2-api-changes.md) · [中文迁移指南](docs/releases/6.3.2-api-changes.zh-CN.md)
 
 - Breaking Changes
   - Rebuild custom control and design-language packages with the matching Core and Generator for startup manifest v5. Migrate legacy language theme keys to typed keys in language-owned resource dictionaries. [Migration guide](docs/releases/6.3.2-api-changes.md#startup-registration-and-language-themes)
@@ -246,6 +264,8 @@ This release includes the changes listed under 6.4.0-preview.1 and 6.4.0-preview
 ## 6.3.1
 
 `2026-11-30`
+
+📖 [Migration Guide](docs/releases/6.3.1-api-changes.md) · [中文迁移指南](docs/releases/6.3.1-api-changes.zh-CN.md)
 
 - Breaking Changes
   - Upgrade Avalonia references to 12.2.0. Review package filters for the registration assets now shipped by the Shadcn desktop theme package. [Migration guide](docs/releases/6.3.1-api-changes.md#avalonia-and-package-assets)
@@ -279,6 +299,8 @@ This release includes the changes listed under 6.4.0-preview.1 and 6.4.0-preview
 ## 6.3.0
 
 `2026-11-24`
+
+📖 [Migration Guide](docs/releases/6.3.0-api-changes.md) · [中文迁移指南](docs/releases/6.3.0-api-changes.zh-CN.md)
 
 - Breaking Changes
   - Select and register a design language at startup. Install the matching value package for each enabled control package, including optional DataGrid and ColorPicker. [Migration guide](docs/releases/6.3.0-api-changes.md#enabling-a-design-language)
@@ -416,6 +438,8 @@ This release includes the changes listed under 6.4.0-preview.1 and 6.4.0-preview
 
 `2026-11-15`
 
+📖 [Migration Guide](docs/releases/6.2.15-api-changes.md) · [中文迁移指南](docs/releases/6.2.15-api-changes.zh-CN.md)
+
 - Breaking Changes
   - Implement the new `ValidateAsync(FormValidateOptions, CancellationToken)` overload on custom `IForm` implementations. Review localized default messages and validation feedback. [Migration guide](docs/releases/6.2.15-api-changes.md#form-validation-contract)
   - Use Desktop `Rate.ToolTips` for star tooltips. `AbstractRate` and its shared subclasses no longer provide this property. [Migration guide](docs/releases/6.2.15-api-changes.md#rate-tooltips)
@@ -450,6 +474,8 @@ This release includes the changes listed under 6.4.0-preview.1 and 6.4.0-preview
 ## 6.2.14
 
 `2026-11-13`
+
+📖 [Migration Guide](docs/releases/6.2.14-api-changes.md) · [中文迁移指南](docs/releases/6.2.14-api-changes.zh-CN.md)
 
 - Breaking Changes
   - Dependencies: require Avalonia 12.1.6. Applications pinned to 12.1.5 must upgrade Avalonia before installing AtomUI 6.2.14; see the [migration guide](docs/releases/6.2.14-api-changes.md#avalonia-dependency-advances-to-1216).
@@ -497,6 +523,8 @@ This release includes the changes listed under 6.4.0-preview.1 and 6.4.0-preview
 
 `2026-11-06`
 
+📖 [Migration Guide](docs/releases/6.2.13-api-changes.md) · [中文迁移指南](docs/releases/6.2.13-api-changes.zh-CN.md)
+
 - Breaking Changes
   - Dependencies: require Avalonia 12.1.5. Applications pinned to 12.1.4 must upgrade Avalonia before installing AtomUI 6.2.13; see the [migration guide](docs/releases/6.2.13-api-changes.md).
   - Registration: Generated `ControlPackageGroup_*` identities change with the assembly version. Upgrade related packages and Generator together, rebuild consumers and republish trimmed/NativeAOT applications; see the [migration guide](docs/releases/6.2.13-api-changes.md).
@@ -520,6 +548,8 @@ This release includes the changes listed under 6.4.0-preview.1 and 6.4.0-preview
 ## 6.2.12
 
 `2026-11-04`
+
+📖 [Migration Guide](docs/releases/6.2.12-api-changes.md) · [中文迁移指南](docs/releases/6.2.12-api-changes.zh-CN.md)
 
 - Breaking Changes
   - Motion: Popup-based components use consistent default enter/leave animations. A close request can finish asynchronously; wait for `Closed` before assuming the host is removed, or disable the relevant motion. See the [migration guide](docs/releases/6.2.12-api-changes.md).
@@ -545,6 +575,8 @@ This release includes the changes listed under 6.4.0-preview.1 and 6.4.0-preview
 ## 6.2.11
 
 `2026-11-01`
+
+📖 [Migration Guide](docs/releases/6.2.11-api-changes.md) · [中文迁移指南](docs/releases/6.2.11-api-changes.zh-CN.md)
 
 - Breaking Changes
   - FloatButtonGroup: trigger interactions now update `IsOpen` even when it has a local value or binding, and `Clicked`/`Opened`/`Closed` now fire. Review controlled-state handlers; see the [migration guide](docs/releases/6.2.11-api-changes.md). #518
@@ -576,6 +608,8 @@ This release includes the changes listed under 6.4.0-preview.1 and 6.4.0-preview
 ## 6.2.10
 
 `2026-10-30`
+
+📖 [Migration Guide](docs/releases/6.2.10-api-changes.md) · [中文迁移指南](docs/releases/6.2.10-api-changes.zh-CN.md)
 
 - Breaking Changes
   - Motion: public motion types move from `AtomUI.MotionScene` to `AtomUI.Animations`; `IMotion`, `MotionSpiritType`, the motion actors (`BaseMotionActor`, `BaseLayoutAwareMotionActor`, `MotionActor`, `LayoutAwareMotionActor`, `IMotionActor`) and the actor-based `Run`/`RunAsync` are removed. `AbstractMotion` becomes abstract with `Build(MotionBuilder, in MotionContext)` and `PlayAsync(Control)`, and its `Duration`/`Easing` defaults now follow theme tokens; see the [6.2.10 migration guide](docs/releases/6.2.10-api-changes.md).
@@ -610,6 +644,8 @@ This release includes the changes listed under 6.4.0-preview.1 and 6.4.0-preview
 
 `2026-10-25`
 
+📖 [Migration Guide](docs/releases/6.2.9-api-changes.md) · [中文迁移指南](docs/releases/6.2.9-api-changes.zh-CN.md)
+
 - Breaking Changes
   - Registration: generated `ControlPackageGroup_*` identities change with the 6.2.9 assembly version. Upgrade AtomUI packages and the Generator together, rebuild compiled consumers, and republish trimmed/NativeAOT applications; see the [6.2.9 migration guide](docs/releases/6.2.9-api-changes.md).
 - Splash
@@ -623,6 +659,8 @@ This release includes the changes listed under 6.4.0-preview.1 and 6.4.0-preview
 ## 6.2.8
 
 `2026-10-21`
+
+📖 [Migration Guide](docs/releases/6.2.8-api-changes.md) · [中文迁移指南](docs/releases/6.2.8-api-changes.zh-CN.md)
 
 - Breaking Changes
   - Registration: generated `ControlPackageGroup_*` identities change with the 6.2.8 assembly version. Upgrade AtomUI packages and the Generator together, rebuild compiled consumers, and republish trimmed/NativeAOT applications; see the [6.2.8 migration guide](docs/releases/6.2.8-api-changes.md).
@@ -640,6 +678,8 @@ This release includes the changes listed under 6.4.0-preview.1 and 6.4.0-preview
 ## 6.2.7
 
 `2026-10-20`
+
+📖 [Migration Guide](docs/releases/6.2.7-api-changes.md) · [中文迁移指南](docs/releases/6.2.7-api-changes.zh-CN.md)
 
 - Breaking Changes
   - Startup: execute `UseAtomUI` application configuration after platform services are ready, before Application construction. Callback side effects and exceptions occur during platform setup rather than during the registration call; see the [6.2.7 migration guide](docs/releases/6.2.7-api-changes.md).
@@ -660,6 +700,8 @@ This release includes the changes listed under 6.4.0-preview.1 and 6.4.0-preview
 ## 6.2.6
 
 `2026-10-19`
+
+📖 [Migration Guide](docs/releases/6.2.6-api-changes.md) · [中文迁移指南](docs/releases/6.2.6-api-changes.zh-CN.md)
 
 - Breaking Changes
   - Startup and Theme: move AtomUI configuration to `AppBuilder.UseAtomUI`, require generated application startup hookup, replace the legacy Extras Splash with the framework-managed `AtomUI.Controls` Splash, introduce staged package loading and generated compiled-theme registration, and advance the startup package manifest to version 2. Applications and generated consumers must follow the [6.2.6 API migration guide](docs/releases/6.2.6-api-changes.md).
@@ -693,6 +735,8 @@ This release includes the changes listed under 6.4.0-preview.1 and 6.4.0-preview
 
 `2026-10-10`
 
+📖 [Migration Guide](docs/releases/6.2.5-api-changes.md) · [中文迁移指南](docs/releases/6.2.5-api-changes.zh-CN.md)
+
 - Breaking Changes
   - Registration: version-specific public `ControlPackageGroup_*` types change in six control packages. Upgrade AtomUI packages together, rebuild compiled consumers and republish trimmed/NativeAOT applications; see the [6.2.5 API migration guide](docs/releases/6.2.5-api-changes.md).
 - Window
@@ -701,6 +745,8 @@ This release includes the changes listed under 6.4.0-preview.1 and 6.4.0-preview
 ## 6.2.4
 
 `2026-10-07`
+
+📖 [Migration Guide](docs/releases/6.2.4-api-changes.md) · [中文迁移指南](docs/releases/6.2.4-api-changes.zh-CN.md)
 
 - Breaking Changes
   - TimePicker and RangeTimePicker: enable `IsNeedConfirm` by default, use the 24-hour clock and make ordinary scrolling browse without selection. Configure individual modes explicitly and review changed submission/Now timing; review the [6.2.4 API migration guide](docs/releases/6.2.4-api-changes.md).
@@ -723,6 +769,8 @@ This release includes the changes listed under 6.4.0-preview.1 and 6.4.0-preview
 ## 6.2.3
 
 `2026-10-05`
+
+📖 [Migration Guide](docs/releases/6.2.3-api-changes.md) · [中文迁移指南](docs/releases/6.2.3-api-changes.zh-CN.md)
 
 - Breaking Changes
   - Calendar: replace `CalendarCellType` with `DateViewerCellType` and make `CalendarCellContext` inherit `DateViewerCellContext`; rebuild custom cell contexts and templates. See the [6.2.3 API migration guide](docs/releases/6.2.3-api-changes.md).
@@ -749,6 +797,8 @@ This release includes the changes listed under 6.4.0-preview.1 and 6.4.0-preview
 
 `2026-09-30`
 
+📖 [Migration Guide](docs/releases/6.2.2-api-changes.md) · [中文迁移指南](docs/releases/6.2.2-api-changes.zh-CN.md)
+
 - Breaking Changes
   - Packaging: product packages now ship only `lib/net10.0`; applications and libraries targeting `net8.0` must move to `net10.0` and use a .NET 10 SDK. See the [6.2.2 API migration guide](docs/releases/6.2.2-api-changes.md).
   - Registration and Theme: replace the Unit/Plan/Sidecar AOT registration ABI with generated TypeMaps and remove the old registration, single-theme provider and asset-schema contracts. Third-party control packages must rebuild with the v6.2.2 generator; see the migration guide.
@@ -774,6 +824,8 @@ This release includes the changes listed under 6.4.0-preview.1 and 6.4.0-preview
 
 `2026-09-22`
 
+📖 [Migration Guide](docs/releases/6.2.1-api-changes.md) · [中文迁移指南](docs/releases/6.2.1-api-changes.zh-CN.md)
+
 - Breaking Changes
   - Pagination: reduce the fixed navigation container and Semantic Part marker pool from 11 to 9 while aligning the visible page window and jump behavior with Ant Design. Snapshot, automation or theme tooling that depends on the previous count must update; see the [6.2.1 API change examples](docs/releases/6.2.1-api-changes.md).
 - Pagination
@@ -793,6 +845,8 @@ This release includes the changes listed under 6.4.0-preview.1 and 6.4.0-preview
 ## 6.2.0
 
 `2026-09-18`
+
+📖 [Migration Guide](docs/releases/6.2.0-api-changes.md) · [中文迁移指南](docs/releases/6.2.0-api-changes.zh-CN.md)
 
 - Breaking Changes
   - SearchEdit: rename the public `SearchEditButtonStyle` enum to `SearchButtonType`. `SearchButtonStyle` keeps its name and values; update the enum type in C# and XAML integrations. See [6.2.0 API change examples](docs/releases/6.2.0-api-changes.md).
@@ -826,6 +880,8 @@ This release includes the changes listed under 6.4.0-preview.1 and 6.4.0-preview
 
 `2026-09-11`
 
+📖 [Migration Guide](docs/releases/6.1.9-api-changes.md) · [中文迁移指南](docs/releases/6.1.9-api-changes.zh-CN.md)
+
 - Breaking Changes
   - Build: AtomUI MSBuild tasks now run through the SDK compiler adapter in single-use .NET processes instead of loading `AtomUI.Build.Tasks` in-process from a shadow copy. The build tools ship as `net10.0` assemblies, so consuming projects must build with the .NET 10 SDK; the previous in-process entry points and shadow-directory layout are removed. Product target frameworks are unchanged. See [6.1.9 API change examples](docs/releases/6.1.9-api-changes.md).
 - DataGrid
@@ -848,6 +904,8 @@ This release includes the changes listed under 6.4.0-preview.1 and 6.4.0-preview
 ## 6.1.8
 
 `2026-09-08`
+
+📖 [Migration Guide](docs/releases/6.1.8-api-changes.md) · [中文迁移指南](docs/releases/6.1.8-api-changes.zh-CN.md)
 
 - Breaking Changes
   - DataGrid: replace collection-backed `ItemsSource` and mutable collection-view state with the range-based `IDataGridSource`, immutable `DataGridQuery`, `DataGridSelectionState` and `CurrentRowKey` contracts. Local collections must be wrapped with `DataGridLocalSource<T>`; remote sources implement `IDataGridSource`. Columns now bind query behavior through `FieldId` and source schema instead of member-path sorting/filtering APIs.
@@ -888,6 +946,8 @@ This release includes the changes listed under 6.4.0-preview.1 and 6.4.0-preview
 ## 6.1.6
 
 `2026-08-29`
+
+📖 [Migration Guide](docs/releases/6.1.6-api-changes.md) · [中文迁移指南](docs/releases/6.1.6-api-changes.zh-CN.md)
 
 - Breaking Changes
   - Avatar: move `Avatar` and `AbstractAvatar` to `AtomUI.Controls`; replace `Src` and `BitmapSrc` with typed `Source`, `FallbackSource` and `RequestOptions`; internalize `TextRenderTransform`; and move generated Avatar token APIs to `AtomUI.Controls.DesignTokens`. `CardMetaContent.Avatar` now uses the base-controls Avatar type.
@@ -943,6 +1003,8 @@ This release includes the changes listed under 6.4.0-preview.1 and 6.4.0-preview
 
 `2026-08-18`
 
+📖 [Migration Guide](docs/releases/6.1.4-api-changes.md) · [中文迁移指南](docs/releases/6.1.4-api-changes.zh-CN.md)
+
 - Breaking Changes
   - SearchEdit: replace `SearchButtonClick` with `SearchRequested`. Migrate handlers to `SearchRequestedEventArgs`, which exposes the query snapshot and `Button` / `EnterKey` trigger; Enter now requests a search by default and can be disabled with `IsSearchOnEnterEnabled=false`.
   - Localization: remove `ContractVersion` from `LanguageCatalogAttribute`, `LanguageCatalogDescriptor` and `TranslationBundleDescriptor`, including the descriptor constructor arguments; remove `AtomUILanguageContractVersion` and `AtomUIRequireVerifiedLanguageContract`; and replace the custom build-task path override `AtomUILocalizationBuildTasksAssembly` with `AtomUIBuildTasksAssembly`. Custom catalogs and language packages must use stable catalog keys and source fingerprints, then rebuild against 6.1.4. See [6.1.4 API change examples](docs/releases/6.1.4-api-changes.md).
@@ -967,6 +1029,8 @@ This release includes the changes listed under 6.4.0-preview.1 and 6.4.0-preview
 ## 6.1.3
 
 `2026-08-08`
+
+📖 [Migration Guide](docs/releases/6.1.3-api-changes.md) · [中文迁移指南](docs/releases/6.1.3-api-changes.zh-CN.md)
 
 - Breaking Changes
   - Theme: custom theme and control packages must migrate from manually maintained token/theme registration to generated control-package descriptors and `Themes/**/*.axaml` asset manifests registered through `Application.UseAtomUI(...)` before the theme schema freezes. Replace string algorithm IDs in theme builders, attributes, descriptors and state with `ThemeAlgorithm` enum values.
@@ -1022,6 +1086,8 @@ This release includes the changes listed under 6.4.0-preview.1 and 6.4.0-preview
 
 `2026-07-25`
 
+📖 [Migration Guide](docs/releases/6.1.1-api-changes.md) · [中文迁移指南](docs/releases/6.1.1-api-changes.zh-CN.md)
+
 - Breaking Changes
   - ListView: replace the settable Avalonia `ISelectionModel` contract with a read-only `IListViewSelection` facade. Code that directly set `Selection`, `SelectedItem`, `SelectedItems` or `SelectedValue` should migrate to `SelectedIndex` or `Selection.Select` / `Selection.Deselect` / `Selection.Clear` / `Selection.SelectAll`; `SelectionChanged` now uses `ListViewSelectionChangedEventArgs`, and the old `ListCollectionViewChangedEventArgs` type has been removed. `ListItemData.IsSelected` has been removed, and `ListItemData`, `GroupListItemData` and `SelectOption` are now classes instead of records. See [6.1.1 API change examples](docs/releases/6.1.1-api-changes.md).
 - Window and Dialog
@@ -1050,6 +1116,8 @@ This release includes the changes listed under 6.4.0-preview.1 and 6.4.0-preview
 ## 6.1.0
 
 `2026-07-20`
+
+📖 [Migration Guide](docs/releases/6.1.0-api-changes.md) · [中文迁移指南](docs/releases/6.1.0-api-changes.zh-CN.md)
 
 - Breaking Changes
   - Dialog and MessageBox: rebuild the static display and host lifecycle around async sessions. Custom code that referenced `IDialogHost`, `IDialogHostProvider`, `IDialogActionResult` or `IMessageBoxActionResult`, or depended on callback-style host close APIs, should migrate to `ShowDialogAsync`, `ShowDialogModalAsync`, `ShowMessageBoxAsync`, `ShowMessageBoxModalAsync`, `Dialog.OpenAsync`, `Dialog.BeforeCloseAsync` and the returned `Task<object?>`. See [6.1.0 API change examples](docs/releases/6.1.0-api-changes.md).
@@ -1094,6 +1162,8 @@ This release includes the changes listed under 6.4.0-preview.1 and 6.4.0-preview
 ## 6.0.8
 
 `2026-07-10`
+
+📖 [Migration Guide](docs/releases/6.0.8-api-changes.md) · [中文迁移指南](docs/releases/6.0.8-api-changes.zh-CN.md)
 
 - Breaking Changes
   - ImagePreviewer: replace `SourceUri`, `SourceUris`, and `FallbackSourceUri` with `Source`, `Sources`, and `FallbackSource` based on `IImagePreviewSource`. Use `UriImagePreviewSource` for URI, local file and Avalonia resource images, and `StreamImagePreviewSource` for lazy stream sources. See [6.0.8 API change examples](docs/releases/6.0.8-api-changes.md).

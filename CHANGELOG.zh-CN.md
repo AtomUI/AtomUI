@@ -10,6 +10,8 @@ AtomUI 的重要变更记录在此文件中。
 
 `2026-12-30`
 
+📖 [Migration Guide](docs/releases/6.4.2-api-changes.md) · [中文迁移指南](docs/releases/6.4.2-api-changes.zh-CN.md)
+
 - Breaking Changes
   - 五个自动生成的 `ControlPackageGroup_*` 类型已更名。请一并重新编译应用和扩展，使用裁剪或 NativeAOT 的应用还需重新发布。[生成的注册类型](docs/releases/6.4.2-api-changes.zh-CN.md#generated-groups)
   - Segmented 选项和 ComboBox 输入框现在会处理鼠标左键按下事件。需要监听这些事件的父控件应显式接收已处理的事件。[Segmented](docs/releases/6.4.2-api-changes.zh-CN.md#segmented-press) · [ComboBox](docs/releases/6.4.2-api-changes.zh-CN.md#combo-box-press)
@@ -27,6 +29,8 @@ AtomUI 的重要变更记录在此文件中。
 ## 6.4.1
 
 `2026-12-27`
+
+📖 [Migration Guide](docs/releases/6.4.1-api-changes.md) · [中文迁移指南](docs/releases/6.4.1-api-changes.zh-CN.md)
 
 - Breaking Changes
   - 生成的 `ControlPackageGroup_*` 类型名已变化。重新编译引用这些类型的应用和扩展，重新发布裁剪和 NativeAOT 应用。[生成的注册类型](docs/releases/6.4.1-api-changes.zh-CN.md#generated-groups)
@@ -51,6 +55,8 @@ AtomUI 的重要变更记录在此文件中。
 ## 6.4.0
 
 `2026-12-24`
+
+📖 [Migration Guide](docs/releases/6.4.0-api-changes.md) · [中文迁移指南](docs/releases/6.4.0-api-changes.zh-CN.md)
 
 本版包含 6.4.0-preview.1 和 6.4.0-preview.2 列出的变更。以下条目说明从 6.3.5 升级的影响，以及 preview.2 之后的变化。
 
@@ -89,6 +95,8 @@ AtomUI 的重要变更记录在此文件中。
 
 `2026-12-22`
 
+📖 [Migration Guide](docs/releases/6.4.0-preview.2-api-changes.md) · [中文迁移指南](docs/releases/6.4.0-preview.2-api-changes.zh-CN.md)
+
 - Breaking Changes
   - TabControl 和 TabStrip 现在遵守数据项显式设置的关闭权限。要跟随宿主，请省略 `TabItemData.IsClosable`。[页签权限](docs/releases/6.4.0-preview.2-api-changes.zh-CN.md#tabs)
   - 重新生成控件库、设计语言库和规则包，复核资源键和注册方法的可空 API 基线。[生成的 API](docs/releases/6.4.0-preview.2-api-changes.zh-CN.md#generated-api)
@@ -113,6 +121,8 @@ AtomUI 的重要变更记录在此文件中。
 ## 6.4.0-preview.1
 
 `2026-12-20`
+
+📖 [Migration Guide](docs/releases/6.4.0-preview.1-api-changes.md) · [中文迁移指南](docs/releases/6.4.0-preview.1-api-changes.zh-CN.md)
 
 - Breaking Changes
   - 升级 Avalonia，自建 Gallery 迁移到 GalleryKit，重新编译 AXAML。[包与构建](docs/releases/6.4.0-preview.1-api-changes.zh-CN.md#packages)
@@ -158,6 +168,8 @@ AtomUI 的重要变更记录在此文件中。
 
 `2026-12-12`
 
+📖 [Migration Guide](docs/releases/6.3.5-api-changes.md) · [中文迁移指南](docs/releases/6.3.5-api-changes.zh-CN.md)
+
 - Breaking Changes
   - Upload 改由控件管理文件列表，请迁移文件准入策略和传输接口。[迁移指南](docs/releases/6.3.5-api-changes.zh-CN.md#upload)
   - 从节点读取树加载结果，并处理容器已回收的情况。访问 Select 弹层前请等待当前选项请求完成。[迁移指南](docs/releases/6.3.5-api-changes.zh-CN.md#树与选择器)
@@ -183,6 +195,8 @@ AtomUI 的重要变更记录在此文件中。
 
 `2026-12-09`
 
+📖 [Migration Guide](docs/releases/6.3.4-api-changes.md) · [中文迁移指南](docs/releases/6.3.4-api-changes.zh-CN.md)
+
 - Breaking Changes
   - 原地展开的 `NavMenu` 迁移到 `SideNav`，横向 `NavMenu` 迁移到 `TopNav`。同时更新节点类型、事件、Token 和 Semantic PART 样式。旧纵向弹层模式没有直接替代控件。[迁移指南](docs/releases/6.3.4-api-changes.zh-CN.md#导航)
   - 自定义 GalleryBase 侧栏改用 `IGallerySidebarNavHost`，并重新编译使用导航节点的代码。[迁移指南](docs/releases/6.3.4-api-changes.zh-CN.md#gallerybase-侧栏)
@@ -204,6 +218,8 @@ AtomUI 的重要变更记录在此文件中。
 
 `2026-12-07`
 
+📖 [Migration Guide](docs/releases/6.3.3-api-changes.md) · [中文迁移指南](docs/releases/6.3.3-api-changes.zh-CN.md)
+
 - Breaking Changes
   - 最低 Avalonia 版本提高到 12.2.1。还原和发布前，请更新显式引用及集中管理的 Avalonia 版本。[迁移指南](docs/releases/6.3.3-api-changes.zh-CN.md#avalonia-1221)
   - 引用生成的 `ControlPackageGroup_*` 类型或携带预计算登记数据的包与应用需要重建。请使用包登记入口，避免绑定生成类型名。[迁移指南](docs/releases/6.3.3-api-changes.zh-CN.md#生成的登记类型)
@@ -219,6 +235,8 @@ AtomUI 的重要变更记录在此文件中。
 ## 6.3.2
 
 `2026-12-04`
+
+📖 [Migration Guide](docs/releases/6.3.2-api-changes.md) · [中文迁移指南](docs/releases/6.3.2-api-changes.zh-CN.md)
 
 - Breaking Changes
   - 使用匹配的 Core 与 Generator 重建自定义控件包和设计语言包，以生成 v5 启动清单。将旧设计语言主题键迁移为所属语言资源字典中的类型键。[迁移指南](docs/releases/6.3.2-api-changes.zh-CN.md#启动登记与设计语言主题)
@@ -248,6 +266,8 @@ AtomUI 的重要变更记录在此文件中。
 ## 6.3.1
 
 `2026-11-30`
+
+📖 [Migration Guide](docs/releases/6.3.1-api-changes.md) · [中文迁移指南](docs/releases/6.3.1-api-changes.zh-CN.md)
 
 - Breaking Changes
   - 将 Avalonia 引用升级到 12.2.0。检查包资产筛选规则，Shadcn 桌面主题包现已交付登记资产。[迁移指南](docs/releases/6.3.1-api-changes.zh-CN.md#avalonia-依赖与包资产)
@@ -281,6 +301,8 @@ AtomUI 的重要变更记录在此文件中。
 ## 6.3.0
 
 `2026-11-24`
+
+📖 [Migration Guide](docs/releases/6.3.0-api-changes.md) · [中文迁移指南](docs/releases/6.3.0-api-changes.zh-CN.md)
 
 - Breaking Changes
   - 在启动时显式选择并注册设计语言。为启用的控件包安装对应取值包，包括按需使用的 DataGrid 和 ColorPicker。 [迁移指南](docs/releases/6.3.0-api-changes.zh-CN.md#启用设计语言)
@@ -418,6 +440,8 @@ AtomUI 的重要变更记录在此文件中。
 
 `2026-11-15`
 
+📖 [Migration Guide](docs/releases/6.2.15-api-changes.md) · [中文迁移指南](docs/releases/6.2.15-api-changes.zh-CN.md)
+
 - Breaking Changes
   - 自定义 `IForm` 实现须补齐 `ValidateAsync(FormValidateOptions, CancellationToken)` 重载，并检查本地化默认提示与校验反馈。[迁移指南](docs/releases/6.2.15-api-changes.zh-CN.md#form-校验契约)
   - 星级提示改用桌面 `Rate.ToolTips`。`AbstractRate` 及其共享派生控件不再提供该属性。[迁移指南](docs/releases/6.2.15-api-changes.zh-CN.md#rate-提示)
@@ -452,6 +476,8 @@ AtomUI 的重要变更记录在此文件中。
 ## 6.2.14
 
 `2026-11-13`
+
+📖 [Migration Guide](docs/releases/6.2.14-api-changes.md) · [中文迁移指南](docs/releases/6.2.14-api-changes.zh-CN.md)
 
 - Breaking Changes
   - Dependencies：要求 Avalonia 12.1.6。固定在 12.1.5 的应用须先升级 Avalonia 再安装 AtomUI 6.2.14，详见[迁移指南](docs/releases/6.2.14-api-changes.zh-CN.md#avalonia-依赖升级到-1216)。
@@ -499,6 +525,8 @@ AtomUI 的重要变更记录在此文件中。
 
 `2026-11-06`
 
+📖 [Migration Guide](docs/releases/6.2.13-api-changes.md) · [中文迁移指南](docs/releases/6.2.13-api-changes.zh-CN.md)
+
 - Breaking Changes
   - Dependencies：要求 Avalonia 12.1.5。固定在 12.1.4 的应用须先升级 Avalonia 再安装 AtomUI 6.2.13，详见[迁移指南](docs/releases/6.2.13-api-changes.zh-CN.md)。
   - Registration：生成的 `ControlPackageGroup_*` 身份随程序集版本变化。请同步升级相关包与 Generator、重新编译消费方并重新发布裁剪/NativeAOT 应用，详见[迁移指南](docs/releases/6.2.13-api-changes.zh-CN.md)。
@@ -522,6 +550,8 @@ AtomUI 的重要变更记录在此文件中。
 ## 6.2.12
 
 `2026-11-04`
+
+📖 [Migration Guide](docs/releases/6.2.12-api-changes.md) · [中文迁移指南](docs/releases/6.2.12-api-changes.zh-CN.md)
 
 - Breaking Changes
   - Motion：弹层组件统一默认入场/离场动效，关闭请求可能异步完成；依赖宿主已拆除的逻辑须等待 `Closed`，或禁用相应动效。详见[迁移指南](docs/releases/6.2.12-api-changes.zh-CN.md)。
@@ -547,6 +577,8 @@ AtomUI 的重要变更记录在此文件中。
 ## 6.2.11
 
 `2026-11-01`
+
+📖 [Migration Guide](docs/releases/6.2.11-api-changes.md) · [中文迁移指南](docs/releases/6.2.11-api-changes.zh-CN.md)
 
 - Breaking Changes
   - FloatButtonGroup：即使 `IsOpen` 设置了本地值或绑定，trigger 交互现在也会更新状态，并开始触发 `Clicked`/`Opened`/`Closed`。请检查受控状态处理，详见[迁移指南](docs/releases/6.2.11-api-changes.zh-CN.md)。#518
@@ -578,6 +610,8 @@ AtomUI 的重要变更记录在此文件中。
 ## 6.2.10
 
 `2026-10-30`
+
+📖 [Migration Guide](docs/releases/6.2.10-api-changes.md) · [中文迁移指南](docs/releases/6.2.10-api-changes.zh-CN.md)
 
 - 破坏性变更
   - 动效：公共动效类型由 `AtomUI.MotionScene` 移至 `AtomUI.Animations`；移除 `IMotion`、`MotionSpiritType`、动效 Actor（`BaseMotionActor`、`BaseLayoutAwareMotionActor`、`MotionActor`、`LayoutAwareMotionActor`、`IMotionActor`）以及基于 Actor 的 `Run`/`RunAsync`。`AbstractMotion` 改为抽象类，通过 `Build(MotionBuilder, in MotionContext)` 描述、`PlayAsync(Control)` 播放，`Duration`/`Easing` 默认值改为跟随主题 Token；详见 [6.2.10 迁移指南](docs/releases/6.2.10-api-changes.zh-CN.md)。
@@ -612,6 +646,8 @@ AtomUI 的重要变更记录在此文件中。
 
 `2026-10-25`
 
+📖 [Migration Guide](docs/releases/6.2.9-api-changes.md) · [中文迁移指南](docs/releases/6.2.9-api-changes.zh-CN.md)
+
 - 破坏性变更
   - 注册：生成的 `ControlPackageGroup_*` 标识随 6.2.9 程序集版本变化。请同步升级 AtomUI 包与 Generator、重新构建预编译消费方，并重新发布裁剪/NativeAOT 应用；详见 [6.2.9 迁移指南](docs/releases/6.2.9-api-changes.zh-CN.md)。
 - Splash
@@ -625,6 +661,8 @@ AtomUI 的重要变更记录在此文件中。
 ## 6.2.8
 
 `2026-10-21`
+
+📖 [Migration Guide](docs/releases/6.2.8-api-changes.md) · [中文迁移指南](docs/releases/6.2.8-api-changes.zh-CN.md)
 
 - 破坏性变更
   - 注册：生成的 `ControlPackageGroup_*` 标识随 6.2.8 程序集版本变化。请同步升级 AtomUI 包与 Generator、重新构建预编译消费方，并重新发布裁剪/NativeAOT 应用；详见 [6.2.8 迁移指南](docs/releases/6.2.8-api-changes.zh-CN.md)。
@@ -642,6 +680,8 @@ AtomUI 的重要变更记录在此文件中。
 ## 6.2.7
 
 `2026-10-20`
+
+📖 [Migration Guide](docs/releases/6.2.7-api-changes.md) · [中文迁移指南](docs/releases/6.2.7-api-changes.zh-CN.md)
 
 - 破坏性变更
   - 启动：`UseAtomUI` 应用配置改为在平台服务就绪后、Application 构造前执行。回调副作用及异常发生在平台 setup 阶段，不再发生于登记调用期间；详见 [6.2.7 迁移指南](docs/releases/6.2.7-api-changes.zh-CN.md)。
@@ -662,6 +702,8 @@ AtomUI 的重要变更记录在此文件中。
 ## 6.2.6
 
 `2026-10-19`
+
+📖 [Migration Guide](docs/releases/6.2.6-api-changes.md) · [中文迁移指南](docs/releases/6.2.6-api-changes.zh-CN.md)
 
 - 破坏性变更
   - 启动与主题：将 AtomUI 配置入口移到 `AppBuilder.UseAtomUI`，要求应用类接入生成式启动挂接，将旧 Extras Splash 替换为框架管理的 `AtomUI.Controls` Splash，引入分阶段包加载和生成式编译主题注册，并将启动包清单升级到版本 2。应用和生成式消费方请按 [6.2.6 API 迁移指南](docs/releases/6.2.6-api-changes.zh-CN.md) 完成迁移。
@@ -695,6 +737,8 @@ AtomUI 的重要变更记录在此文件中。
 
 `2026-10-10`
 
+📖 [Migration Guide](docs/releases/6.2.5-api-changes.md) · [中文迁移指南](docs/releases/6.2.5-api-changes.zh-CN.md)
+
 - 破坏性变更
   - 注册：六个控件包公开生成的 `ControlPackageGroup_*` 类型名随版本变化。请同步升级 AtomUI 包、重新编译已编译的消费方，并重新发布裁剪/NativeAOT 应用；详见 [6.2.5 API 迁移指南](docs/releases/6.2.5-api-changes.zh-CN.md)。
 - Window
@@ -703,6 +747,8 @@ AtomUI 的重要变更记录在此文件中。
 ## 6.2.4
 
 `2026-10-07`
+
+📖 [Migration Guide](docs/releases/6.2.4-api-changes.md) · [中文迁移指南](docs/releases/6.2.4-api-changes.zh-CN.md)
 
 - Breaking Changes
   - TimePicker 和 RangeTimePicker：`IsNeedConfirm` 默认启用、24 小时制，普通滚动默认只浏览。需要旧模式时显式设置，并复核提交/Now 时机；详见 [6.2.4 API 迁移指南](docs/releases/6.2.4-api-changes.zh-CN.md)。
@@ -725,6 +771,8 @@ AtomUI 的重要变更记录在此文件中。
 ## 6.2.3
 
 `2026-10-05`
+
+📖 [Migration Guide](docs/releases/6.2.3-api-changes.md) · [中文迁移指南](docs/releases/6.2.3-api-changes.zh-CN.md)
 
 - Breaking Changes
   - Calendar：将 `CalendarCellType` 替换为 `DateViewerCellType`，`CalendarCellContext` 改为继承 `DateViewerCellContext`；自定义单元格上下文和模板需要重新编译。详见 [6.2.3 API 迁移指南](docs/releases/6.2.3-api-changes.zh-CN.md)。
@@ -751,6 +799,8 @@ AtomUI 的重要变更记录在此文件中。
 
 `2026-09-30`
 
+📖 [Migration Guide](docs/releases/6.2.2-api-changes.md) · [中文迁移指南](docs/releases/6.2.2-api-changes.zh-CN.md)
+
 - 破坏性变更
   - Packaging：产品包现在只提供 `lib/net10.0`；面向 `net8.0` 的应用与类库必须改为 `net10.0` 并使用 .NET 10 SDK。详见 [6.2.2 API 迁移指南](docs/releases/6.2.2-api-changes.zh-CN.md)。
   - 注册与主题：以生成的 TypeMap 替换 Unit/Plan/Sidecar AOT 注册 ABI，移除旧注册、单主题 provider 和资产 Schema 契约。第三方控件包必须使用 v6.2.2 生成器重建；迁移步骤见指南。
@@ -776,6 +826,8 @@ AtomUI 的重要变更记录在此文件中。
 
 `2026-09-22`
 
+📖 [Migration Guide](docs/releases/6.2.1-api-changes.md) · [中文迁移指南](docs/releases/6.2.1-api-changes.zh-CN.md)
+
 - 破坏性变更
   - Pagination：固定导航容器与 Semantic Part marker 池由 11 个缩减为 9 个，同时将可见页码窗口与快速跳页行为对齐 Ant Design。依赖旧数量的快照、自动化或主题工具需要同步更新；迁移说明见 [6.2.1 API 变更示例](docs/releases/6.2.1-api-changes.zh-CN.md)。
 - Pagination
@@ -795,6 +847,8 @@ AtomUI 的重要变更记录在此文件中。
 ## 6.2.0
 
 `2026-09-18`
+
+📖 [Migration Guide](docs/releases/6.2.0-api-changes.md) · [中文迁移指南](docs/releases/6.2.0-api-changes.zh-CN.md)
 
 - 破坏性变更
   - SearchEdit：将公共 `SearchEditButtonStyle` 枚举重命名为 `SearchButtonType`。`SearchButtonStyle` 名称和枚举值保持不变，请更新 C# 与 XAML 中的枚举类型引用。详见[6.2.0 API 变更示例](docs/releases/6.2.0-api-changes.zh-CN.md)。
@@ -828,6 +882,8 @@ AtomUI 的重要变更记录在此文件中。
 
 `2026-09-11`
 
+📖 [Migration Guide](docs/releases/6.1.9-api-changes.md) · [中文迁移指南](docs/releases/6.1.9-api-changes.zh-CN.md)
+
 - 破坏性变更
   - Build：AtomUI MSBuild 任务改为通过 SDK 编译器适配器在单次运行的 .NET 进程中执行，不再从影子副本进程内加载 `AtomUI.Build.Tasks`。构建工具以 `net10.0` 程序集交付，因此消费方项目需要使用 .NET 10 SDK 构建；原有的进程内加载入口和影子目录结构不再保留。产品库目标框架不变。迁移示例见 [6.1.9 API 变更示例](docs/releases/6.1.9-api-changes.zh-CN.md)。
 - DataGrid
@@ -850,6 +906,8 @@ AtomUI 的重要变更记录在此文件中。
 ## 6.1.8
 
 `2026-09-08`
+
+📖 [Migration Guide](docs/releases/6.1.8-api-changes.md) · [中文迁移指南](docs/releases/6.1.8-api-changes.zh-CN.md)
 
 - 破坏性变更
   - DataGrid：以基于 Range 的 `IDataGridSource`、不可变 `DataGridQuery`、`DataGridSelectionState` 和 `CurrentRowKey` 契约替代集合型 `ItemsSource` 与可变 CollectionView 状态。本地集合必须包装为 `DataGridLocalSource<T>`，远端数据源需实现 `IDataGridSource`；列查询改为通过 `FieldId` 和 Source Schema 绑定，不再使用成员路径排序/过滤 API。
@@ -890,6 +948,8 @@ AtomUI 的重要变更记录在此文件中。
 ## 6.1.6
 
 `2026-08-29`
+
+📖 [Migration Guide](docs/releases/6.1.6-api-changes.md) · [中文迁移指南](docs/releases/6.1.6-api-changes.zh-CN.md)
 
 - 破坏性变更
   - Avatar：将 `Avatar` 和 `AbstractAvatar` 移至 `AtomUI.Controls`；以强类型 `Source`、`FallbackSource` 和 `RequestOptions` 替代 `Src`、`BitmapSrc`；将 `TextRenderTransform` 调整为内部 API；并将生成的 Avatar Token API 移至 `AtomUI.Controls.DesignTokens`。`CardMetaContent.Avatar` 现在使用基础控件包中的 Avatar 类型。
@@ -945,6 +1005,8 @@ AtomUI 的重要变更记录在此文件中。
 
 `2026-08-18`
 
+📖 [Migration Guide](docs/releases/6.1.4-api-changes.md) · [中文迁移指南](docs/releases/6.1.4-api-changes.zh-CN.md)
+
 - 破坏性变更
   - SearchEdit：以 `SearchRequested` 替代 `SearchButtonClick`。事件处理器需迁移到 `SearchRequestedEventArgs`，从中读取查询文本快照以及 `Button` / `EnterKey` 触发来源；Enter 现在默认发起搜索，可通过 `IsSearchOnEnterEnabled=false` 禁用。
   - Localization：移除 `LanguageCatalogAttribute`、`LanguageCatalogDescriptor` 和 `TranslationBundleDescriptor` 的 `ContractVersion`，包括 Descriptor 构造参数；移除 `AtomUILanguageContractVersion` 和 `AtomUIRequireVerifiedLanguageContract`；并以 `AtomUIBuildTasksAssembly` 替代自定义构建任务路径覆盖属性 `AtomUILocalizationBuildTasksAssembly`。自定义 Catalog 和语言包需改用稳定 Catalog Key 与源文本 fingerprint，并基于 6.1.4 重新构建。迁移写法见 [6.1.4 API 变更示例](docs/releases/6.1.4-api-changes.zh-CN.md)。
@@ -969,6 +1031,8 @@ AtomUI 的重要变更记录在此文件中。
 ## 6.1.3
 
 `2026-08-08`
+
+📖 [Migration Guide](docs/releases/6.1.3-api-changes.md) · [中文迁移指南](docs/releases/6.1.3-api-changes.zh-CN.md)
 
 - 破坏性变更
   - Theme：自定义主题和控件包需要从手工维护 Token/Theme 注册迁移到生成式控件包 descriptor 和 `Themes/**/*.axaml` 资源清单，并在主题 schema 冻结前通过 `Application.UseAtomUI(...)` 完成注册。主题 builder、attribute、descriptor 和状态中的字符串算法 ID 需要改为 `ThemeAlgorithm` 枚举值。
@@ -1024,6 +1088,8 @@ AtomUI 的重要变更记录在此文件中。
 
 `2026-07-25`
 
+📖 [Migration Guide](docs/releases/6.1.1-api-changes.md) · [中文迁移指南](docs/releases/6.1.1-api-changes.zh-CN.md)
+
 - 破坏性变更
   - ListView：将选择状态从可替换的 Avalonia `ISelectionModel` 调整为只读 `IListViewSelection` 门面。直接设置 `Selection`、`SelectedItem`、`SelectedItems` 或 `SelectedValue` 的代码，需要迁移到 `SelectedIndex` 或 `Selection.Select` / `Selection.Deselect` / `Selection.Clear` / `Selection.SelectAll`；`SelectionChanged` 事件参数改为 `ListViewSelectionChangedEventArgs`，并移除旧的 `ListCollectionViewChangedEventArgs` 类型。`ListItemData.IsSelected` 已移除，`ListItemData`、`GroupListItemData` 和 `SelectOption` 从 record 调整为 class。迁移示例见 [6.1.1 API 变更示例](docs/releases/6.1.1-api-changes.zh-CN.md)。
 - Window 和 Dialog
@@ -1052,6 +1118,8 @@ AtomUI 的重要变更记录在此文件中。
 ## 6.1.0
 
 `2026-07-20`
+
+📖 [Migration Guide](docs/releases/6.1.0-api-changes.md) · [中文迁移指南](docs/releases/6.1.0-api-changes.zh-CN.md)
 
 - 破坏性变更
   - Dialog 和 MessageBox：围绕异步 Session 重建静态展示和宿主生命周期。直接引用 `IDialogHost`、`IDialogHostProvider`、`IDialogActionResult` 或 `IMessageBoxActionResult`，或依赖 callback 式宿主关闭 API 的自定义代码，应迁移到 `ShowDialogAsync`、`ShowDialogModalAsync`、`ShowMessageBoxAsync`、`ShowMessageBoxModalAsync`、`Dialog.OpenAsync`、`Dialog.BeforeCloseAsync` 和返回的 `Task<object?>`。迁移示例见 [6.1.0 API 变更示例](docs/releases/6.1.0-api-changes.zh-CN.md)。
@@ -1096,6 +1164,8 @@ AtomUI 的重要变更记录在此文件中。
 ## 6.0.8
 
 `2026-07-10`
+
+📖 [Migration Guide](docs/releases/6.0.8-api-changes.md) · [中文迁移指南](docs/releases/6.0.8-api-changes.zh-CN.md)
 
 - 破坏性变更
   - ImagePreviewer：将 `SourceUri`、`SourceUris`、`FallbackSourceUri` 统一替换为基于 `IImagePreviewSource` 的 `Source`、`Sources`、`FallbackSource`；URI、本地文件和 Avalonia 资源请使用 `UriImagePreviewSource`，按需数据流请使用 `StreamImagePreviewSource`。迁移示例见 [6.0.8 API 变更示例](docs/releases/6.0.8-api-changes.zh-CN.md)。

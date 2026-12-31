@@ -184,16 +184,36 @@ class ApiBreaksTests(unittest.TestCase):
         self.assertEqual({"grid"}, {key for key in before if before[key] != after[key]})
         self.assertRaisesRegex(ValueError, "Core", release.source_receipt, review, [("Core", "source", "src/Core/A.cs", "1")])
 
-    def test_guides_require_exactly_one_anchor_in_each_language(self):
-        with patch.object(release, "DOCS", self.folder):
+    def test_guides_require_bilingual_shortcuts_and_unique_anchors(self):
+        docs = self.folder / "docs/releases"
+        docs.mkdir(parents=True)
+        entry = "## 2.0.0-preview.1\n\n`2026-01-01`\n\n"
+        links = ("📖 [Migration Guide](docs/releases/2.0.0-preview.1-api-changes.md) · "
+                 "[中文迁移指南](docs/releases/2.0.0-preview.1-api-changes.zh-CN.md)\n\n")
+        changes = "- Breaking Changes\n  - [Editor](docs/releases/2.0.0-preview.1-api-changes{lang}.md#clear)\n"
+        current = "## 2.0.0\n\n`2026-01-02`\n\n- Fix layout.\n\n"
+        for lang in ("", ".zh-CN"):
+            log = self.folder / f"CHANGELOG{lang}.md"
+            log.write_text(current + entry + links + changes.format(lang=lang), encoding="utf-8")
+            (docs / f"2.0.0-preview.1-api-changes{lang}.md").write_text('<a id="clear"></a>')
+
+        with patch.object(release, "ROOT", self.folder), patch.object(release, "DOCS", docs):
+            release.check_guides("2.0.0-preview.1", {"clear"})
+            # A release without new breaks must still protect the previous preview's links.
             release.check_guides("2.0.0", set())
-            for lang in ("", ".zh-CN"):
-                file = self.folder / f"2.0.0-api-changes{lang}.md"
-                file.write_text('<a id="clear"></a>')
-            release.check_guides("2.0.0", {"clear"})
+            log = self.folder / "CHANGELOG.zh-CN.md"
+            original = log.read_text(encoding="utf-8")
+            for replacement in ("", links + links, "Notes\n\n" + links, links.replace("-preview.1", "")):
+                with self.subTest(replacement=replacement):
+                    log.write_text(original.replace(links, replacement), encoding="utf-8")
+                    self.assertRaisesRegex(ValueError, "CHANGELOG.zh-CN.md", release.check_guides, "2.0.0", set())
+            log.write_text(original, encoding="utf-8")
+            file = docs / "2.0.0-preview.1-api-changes.zh-CN.md"
             for count in [0, 2]:
                 file.write_text('<a id="clear"></a>' * count)
-                self.assertRaises(ValueError, release.check_guides, "2.0.0", {"clear"})
+                self.assertRaises(ValueError, release.check_guides, "2.0.0-preview.1", {"clear"})
+            file.unlink()
+            self.assertRaises(ValueError, release.check_guides, "2.0.0", set())
 
     def test_shared_edits_need_every_configuration_and_rebinding(self):
         location = {"id": OLD, "file": "Page.axaml", "line": 2, "column": 4}

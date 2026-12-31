@@ -11,7 +11,7 @@ Gallery 独立于 AtomUI 库发布。[Gallery 版本文件](../../controlgallery
 | --- | --- |
 | `GalleryVersion` | Gallery 应用、安装包和 `gallery-v<版本>` 标签的版本 |
 | `GalleryAtomUIVersion` | 正式安装包使用的 AtomUI 包版本，必须已发布到 nuget.org |
-| `GalleryKitVersion` | 两个 GalleryKit 包的版本 |
+| `GalleryKitVersion` | GalleryKit 桌面控件包、设计语言取值包和示例源码生成器的统一版本 |
 | `AtomUIGalleryRuntimeVersion` | Desktop 自包含发布使用的 .NET 运行时版本，主版本须与 Desktop 宿主的目标框架一致 |
 | `AtomUIGalleryBrowserRuntimeVersion` | Browser 宿主使用的 .NET 运行时版本 |
 
@@ -23,11 +23,12 @@ Desktop 宿主及承载它的 GalleryPerformance 使用同一文件中的 `AtomU
 开发时引用仓库内的库源码。传入 `-p:GalleryUsePublishedPackages=true` 后，
 [构建入口](../../controlgallery/Directory.Build.targets) 将库项目引用替换为同名的已发布包。
 
-[Gallery 中央包管理](../../controlgallery/Directory.Packages.props) 将 `AtomUI.GalleryKit.Desktop` 与
-`AtomUI.GalleryKit.Desktop.Generator` 锁定到同一版本。专用生成器以 `PrivateAssets="all"` 参与编译。
-控件包不依赖 GalleryKit。
+[Gallery 中央包管理](../../controlgallery/Directory.Packages.props) 将 `AtomUI.GalleryKit.Desktop`、
+`AtomUI.GalleryKit.Desktop.Themes.*` 和 `AtomUI.GalleryKit.Desktop.Generator` 锁定到同一版本。
+共享 Gallery 项目为两个宿主启用的 AntDesign、PrimeNG 和 Shadcn 分别引用取值包，启动时会校验所有已启用的设计语言。
+专用生成器以 `PrivateAssets="all"` 参与编译。AtomUI 控件包不依赖 GalleryKit。
 
-本地联调时，先将当前控件和依赖项按独立预览版本打到本地 NuGet 源，再由 GalleryKit 用该版本构建并验证两个包。
+本地联调时，先将当前控件和依赖项按独立预览版本打到本地 NuGet 源，再由 GalleryKit 用该版本构建并验证整套包。
 开发机和 CI 都需要能还原所选的预览包。修改控件的二进制接口后需重新构建 GalleryKit 并更新版本，
 否则包内编译后的 AXAML 可能在运行时找不到成员。同一版本的包应保持内容不变。
 

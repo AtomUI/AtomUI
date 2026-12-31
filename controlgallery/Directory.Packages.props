@@ -2,6 +2,9 @@
     <Import Project="$(MSBuildThisFileDirectory)../Directory.Packages.props" />
     <ItemGroup>
         <PackageVersion Include="AtomUI.GalleryKit.Desktop" Version="[$(GalleryKitVersion)]" />
+        <PackageVersion Include="AtomUI.GalleryKit.Desktop.Themes.AntDesign" Version="[$(GalleryKitVersion)]" />
+        <PackageVersion Include="AtomUI.GalleryKit.Desktop.Themes.PrimeNG" Version="[$(GalleryKitVersion)]" />
+        <PackageVersion Include="AtomUI.GalleryKit.Desktop.Themes.Shadcn" Version="[$(GalleryKitVersion)]" />
         <PackageVersion Include="AtomUI.GalleryKit.Desktop.Generator" Version="[$(GalleryKitVersion)]" />
     </ItemGroup>
 </Project>

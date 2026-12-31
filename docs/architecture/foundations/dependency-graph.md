@@ -42,7 +42,7 @@
 | `AtomUI.Desktop.Controls.Extras` | `AtomUI.Desktop.Controls`, `AtomUI.Generator` | Ant Design 之外的稳定补充控件包；当前暂无控件，`UseDesktopExtras()` 只登记空包 |
 | `AtomUI.Icons.AntDesign` | `AtomUI.Core` | Ant Design 图标注册与生成图标 |
 | `AtomUI.Icons.AntDesign.Generator` | `AtomUI.Icons.Shared` | 从 SVG 生成 Ant Design 图标源码 |
-| `AtomUIGallery` | `AtomUI.GalleryKit.Desktop` (NuGet), `AtomUI.GalleryKit.Desktop.Generator` (Analyzer), `AtomUI.Desktop.Controls`, `AtomUI.Desktop.Controls.DataGrid`, `AtomUI.Desktop.Controls.ColorPicker`, `AtomUI.Generator` | AtomUI 产品示例主体 |
+| `AtomUIGallery` | `AtomUI.GalleryKit.Desktop` (NuGet), `AtomUI.GalleryKit.Desktop.Themes.*` (NuGet), `AtomUI.GalleryKit.Desktop.Generator` (Analyzer), `AtomUI.Desktop.Controls`, `AtomUI.Desktop.Controls.DataGrid`, `AtomUI.Desktop.Controls.ColorPicker`, `AtomUI.Generator` | AtomUI 产品示例主体 |
 | `AtomUIGallery.Desktop` | `AtomUIGallery`, `AtomUI.Fonts.AlibabaSans` (NuGet) | 桌面宿主 |
 | `AtomUIGallery.Browser` | `AtomUIGallery`, `AtomUI.Fonts.AlibabaSans`, `AtomUI.Fonts.AlibabaPuHuiTi` (NuGet) | 浏览器宿主 |
 

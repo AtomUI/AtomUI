@@ -46,6 +46,9 @@
 
     <ItemGroup>
         <PackageReference Include="AtomUI.GalleryKit.Desktop" />
+        <PackageReference Include="AtomUI.GalleryKit.Desktop.Themes.AntDesign" />
+        <PackageReference Include="AtomUI.GalleryKit.Desktop.Themes.PrimeNG" />
+        <PackageReference Include="AtomUI.GalleryKit.Desktop.Themes.Shadcn" />
         <PackageReference Include="AtomUI.GalleryKit.Desktop.Generator" PrivateAssets="all" />
         <PackageReference Include="Avalonia" />
     </ItemGroup>
